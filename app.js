@@ -48,13 +48,24 @@
   function go(fn) { try { fn(); } catch (e) { toast('حصلت مشكلة'); } }
 
   /* ===== nav ===== */
-  function nav(on) {
-    NAV.style.display = '';
-    var items = [['home', 'الرئيسية', 'home'], ['subjects', 'منهجي', 'book'], ['library', 'مكتبتي', 'card'], ['account', 'حسابي', 'user']];
-    NAV.innerHTML = items.map(function (x) {
+  var NAVITEMS = [['home', 'الرئيسية', 'home'], ['subjects', 'منهجي', 'book'], ['library', 'مكتبتي', 'card'], ['account', 'حسابي', 'user']];
+  function navHtml(on) {
+    return NAVITEMS.map(function (x) {
       return '<a class="' + (on === x[0] ? 'on' : '') + '" onclick="YN.go(YN.' + x[0] + ')">' + ic(x[2], 20) + x[1] + '</a>';
     }).join('');
   }
+  /* يخلي آخر عنصر في أي شاشة فوق الشريط السفلي — بيقيس ارتفاع الشريط الحقيقي */
+  function fitNav() {
+    if (!NAV || NAV.style.display === 'none' || !NAV.children.length) { document.body.style.paddingBottom = ''; return; }
+    var h = NAV.offsetHeight || 0;
+    document.body.style.paddingBottom = (h ? h + 34 : 118) + 'px';
+  }
+  function nav(on) {
+    NAV.style.display = '';
+    NAV.innerHTML = navHtml(on);
+    fitNav();
+  }
+  window.addEventListener('resize', fitNav);
 
 
   /* ===== شاشة الدخول ===== */
@@ -602,7 +613,7 @@
     window.scrollTo(0, 0);
   }
 
-  window.YN = { go: go, settings: settings, setRow: setRow, googleLink: googleLink, deleteAccount: deleteAccount, plans: plans, privacy: privacy, c2write: c2write, c2check: c2check, c2quiz: c2quiz, c2ans: c2ans, c2next: c2next, c2back: c2back, card2: card2, c2edit: c2edit, c2flag: c2flag, c2more2: c2more2, c2ask: c2ask, c2sheet: c2sheet, c2act: c2act, afterLogin: afterLogin, home: home, login: login, doLogin: doLogin, guest: guest, read: read, account: account, rename: rename, about: about, clearData: clearData, logout: logout, examPick: examPick, examUnits: examUnits, examStart: examStart, pickAnswer: pickAnswer, submitExam: submitExam, subjects: subjects, subject: subject, lesson: lessonScreen, finish: finish, cardScreen: cardScreen, cardStep: cardStep, flag: flag, correct: correct, studio: studio, play: play, answer: answer, card: cardScreen };
+  window.YN = { fitNav: fitNav, navHtml: navHtml, go: go, settings: settings, setRow: setRow, googleLink: googleLink, deleteAccount: deleteAccount, plans: plans, privacy: privacy, c2write: c2write, c2check: c2check, c2quiz: c2quiz, c2ans: c2ans, c2next: c2next, c2back: c2back, card2: card2, c2edit: c2edit, c2flag: c2flag, c2more2: c2more2, c2ask: c2ask, c2sheet: c2sheet, c2act: c2act, afterLogin: afterLogin, home: home, login: login, doLogin: doLogin, guest: guest, read: read, account: account, rename: rename, about: about, clearData: clearData, logout: logout, examPick: examPick, examUnits: examUnits, examStart: examStart, pickAnswer: pickAnswer, submitExam: submitExam, subjects: subjects, subject: subject, lesson: lessonScreen, finish: finish, cardScreen: cardScreen, cardStep: cardStep, flag: flag, correct: correct, studio: studio, play: play, answer: answer, card: cardScreen };
   if (LS('v2_user')) { home(); if (window.maybeFollow) window.maybeFollow(); } else login();
 })();
 
