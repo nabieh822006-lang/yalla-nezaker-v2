@@ -210,12 +210,75 @@
         return '<button class="c2f' + (on ? ' on' : '') + '" onclick="YN.c2flag(\'' + f[0] + '\')">' + ic(on ? 'check' : f[2], 13) + ' ' + f[1] + '</button>';
       }).join('') + '</div>';
     if (c2.part < parts.length - 1) h += '<button class="c2cont" onclick="YN.c2more2()">كمّل <i>-١</i></button>';
+    h += '<div style="display:flex;gap:8px;margin-top:10px"><button class="c2f" style="flex:1;justify-content:center" onclick="YN.c2write()">اكتبها بنفسك</button><button class="c2f" style="flex:1;justify-content:center" onclick="YN.c2quiz()">اختبرني</button></div>';
     h += '</div></div>';
     h += '<div class="c2askbar"><button class="cam" onclick="YN.c2ask(\'صوّر سؤال\')">' + ic('exam', 18) + '</button>' +
       '<input id="c2ask" placeholder="اسأل عن الكارت · ' + left + ' متبقي" onkeydown="if(event.key===\'Enter\')YN.c2ask(this.value)">' +
       '<button class="mic" onclick="YN.c2ask(\'سؤال بالصوت\')">' + ic('spark', 18) + '</button></div>';
     APP.innerHTML = h; NAV.style.display = 'none'; window.scrollTo(0, 0);
   }
+
+  /* ===== حالات الكارت: اكتبها بنفسك + اختبرني ===== */
+  function c2write() {
+    var c2 = ST.c2, parts = c2parts(c2.i, c2.j, c2.k), p = parts[c2.part] || parts[0];
+    c2.mode = 'write';
+    var h = '<div class="c2hdr"><span onclick="YN.c2back()" style="cursor:pointer;color:#5A6B80">' + ic('back', 15) + '</span><i class="c2bar"></i><div class="c2path"><b>اكتبها بنفسك</b></div><button class="c2more" onclick="YN.c2sheet()">⋯</button></div>';
+    h += '<div class="c2wrap"><div class="c2card">';
+    h += '<div class="c2q"><span>Q:</span><b dir="auto">' + esc(c2.q || p.q) + '</b></div>';
+    h += '<div class="c2big" style="background:#F1F5FA;color:#7A8798">الإجابة مخفية · اكتبها من دماغك</div>';
+    h += '<textarea id="c2w" dir="auto" placeholder="اكتبها بالطريقة اللي هتكتبها في الامتحان" style="width:100%;min-height:150px;margin-top:14px;border:1px solid var(--bd);border-radius:12px;padding:14px;font-family:inherit;font-size:14px;line-height:1.9;color:#202C42"></textarea>';
+    h += '<button class="c2cont" style="justify-content:center;background:var(--nv);color:#fff;border:0;margin-top:12px" onclick="YN.c2check()">صحّح إجابتي</button>';
+    h += '<div id="c2res"></div></div></div>';
+    APP.innerHTML = h; NAV.style.display = 'none'; window.scrollTo(0, 0);
+  }
+  function c2check() {
+    var c2 = ST.c2, parts = c2parts(c2.i, c2.j, c2.k), p = parts[c2.part] || parts[0];
+    var val = ((document.getElementById('c2w') || {}).value || '').trim();
+    var box = document.getElementById('c2res'); if (!box) return;
+    if (val.length < 12) { box.innerHTML = '<div class="c2ex" style="border-color:#F0C9C9"><p style="color:#A32A2A">اكتب إجابة أطول شوية الأول.</p></div>'; return; }
+    var key = (p.big + ' ' + (p.idea || []).join(' ')).toLowerCase().replace(/[^\w\u0600-\u06FF\s]/g, ' ').split(/\s+/).filter(function (w) { return w.length > 4; });
+    var uniq = key.filter(function (w, i) { return key.indexOf(w) === i; }).slice(0, 12);
+    var low = val.toLowerCase(), got = uniq.filter(function (w) { return low.indexOf(w) >= 0; }), miss = uniq.filter(function (w) { return low.indexOf(w) < 0; });
+    var score = Math.max(1, Math.min(5, Math.round(got.length / Math.max(1, uniq.length) * 5)));
+    box.innerHTML = '<div class="c2ex" style="border-style:solid;border-color:#DCE6F5;margin-top:14px">' +
+      '<h5>تقدير: ' + score + ' من ٥ نقاط</h5><p style="font-size:11.5px;color:#7A8798">تقدير مش درجة رسمية</p>' +
+      '<p style="font-size:12.5px;color:#2A7A4B">لقيت: ' + (got.slice(0, 6).join('، ') || '—') + '</p>' +
+      '<p style="font-size:12.5px;color:#A32A2A">ناقص: ' + (miss.slice(0, 6).join('، ') || 'مفيش') + '</p></div>' +
+      '<button class="c2cont" onclick="YN.c2back()">رجوع للكارت</button>';
+  }
+  function c2quiz() {
+    var c2 = ST.c2, l = lesson(c2.i, c2.j, c2.k) || ['', '', []];
+    var qs = (l[2] || []).filter(function (q) { return q.length >= 3; });
+    if (!qs.length) { toast('مفيش أسئلة على الدرس ده'); return; }
+    c2.mode = 'quiz'; c2.qz = { list: qs.slice(0, 4), n: 0, right: 0 };
+    renderQuiz();
+  }
+  function renderQuiz() {
+    var c2 = ST.c2, z = c2.qz, q = z.list[z.n];
+    var h = '<div class="c2hdr"><span onclick="YN.c2back()" style="cursor:pointer;color:#5A6B80">' + ic('back', 15) + '</span><i class="c2bar"></i><div class="c2path"><b>اختبرني</b> · ' + z.right + ' من ' + z.n + ' صح</div><button class="c2more" onclick="YN.c2sheet()">⋯</button></div>';
+    h += '<div class="c2wrap"><div class="c2card"><div class="c2q"><span>Q:</span><b dir="auto">' + esc(q[0]) + '</b></div><div style="margin-top:14px">';
+    q.slice(1).forEach(function (o, oi) {
+      h += '<div class="c2f" style="width:100%;justify-content:flex-start;margin-bottom:8px;padding:13px" onclick="YN.c2ans(' + oi + ',this)">' + esc(o) + '</div>';
+    });
+    h += '</div><div id="c2fb" style="margin-top:10px"></div></div></div>';
+    APP.innerHTML = h; NAV.style.display = 'none'; window.scrollTo(0, 0);
+  }
+  function c2ans(oi, el) {
+    var z = ST.c2.qz, q = z.list[z.n], ok = q[1] === q.slice(1)[oi];
+    if (ok) z.right++;
+    var fb = document.getElementById('c2fb');
+    fb.innerHTML = '<div class="c2ex" style="border-style:solid;border-color:' + (ok ? '#BFE3CD' : '#F0C9C9') + '">' +
+      '<p style="color:' + (ok ? '#2A7A4B' : '#A32A2A') + '">' + (ok ? 'صح' : 'مش دي · الصح: ' + esc(q[1])) + '</p>' +
+      '<p style="font-size:11.5px;color:#7A8798">اللي بياخد الدرجة: ' + esc(q[1]) + '</p></div>' +
+      '<button class="c2cont" style="justify-content:center" onclick="YN.c2next()">' + (z.n < z.list.length - 1 ? 'السؤال اللي بعده' : 'خلص') + '</button>';
+  }
+  function c2next() {
+    var z = ST.c2.qz;
+    if (z.n >= z.list.length - 1) { toast(z.right + ' من ' + z.list.length + ' صح ✓'); ST.c2.mode = null; return renderCard2(); }
+    z.n++; renderQuiz();
+  }
+  function c2back() { ST.c2.mode = null; renderCard2(); }
+
   function c2edit() {
     var v = prompt('عدّل صيغة السؤال:', ST.c2.q || (c2parts(ST.c2.i, ST.c2.j, ST.c2.k)[ST.c2.part] || {}).q || '');
     if (v && v.trim()) { ST.c2.q = v.trim(); renderCard2(); }
@@ -488,6 +551,6 @@
     window.scrollTo(0, 0);
   }
 
-  window.YN = { go: go, card2: card2, c2edit: c2edit, c2flag: c2flag, c2more2: c2more2, c2ask: c2ask, c2sheet: c2sheet, c2act: c2act, afterLogin: afterLogin, home: home, login: login, doLogin: doLogin, guest: guest, read: read, account: account, rename: rename, about: about, clearData: clearData, logout: logout, examPick: examPick, examUnits: examUnits, examStart: examStart, pickAnswer: pickAnswer, submitExam: submitExam, subjects: subjects, subject: subject, lesson: lessonScreen, finish: finish, cardScreen: cardScreen, cardStep: cardStep, flag: flag, correct: correct, studio: studio, play: play, answer: answer, card: cardScreen };
+  window.YN = { go: go, c2write: c2write, c2check: c2check, c2quiz: c2quiz, c2ans: c2ans, c2next: c2next, c2back: c2back, card2: card2, c2edit: c2edit, c2flag: c2flag, c2more2: c2more2, c2ask: c2ask, c2sheet: c2sheet, c2act: c2act, afterLogin: afterLogin, home: home, login: login, doLogin: doLogin, guest: guest, read: read, account: account, rename: rename, about: about, clearData: clearData, logout: logout, examPick: examPick, examUnits: examUnits, examStart: examStart, pickAnswer: pickAnswer, submitExam: submitExam, subjects: subjects, subject: subject, lesson: lessonScreen, finish: finish, cardScreen: cardScreen, cardStep: cardStep, flag: flag, correct: correct, studio: studio, play: play, answer: answer, card: cardScreen };
   if (LS('v2_user')) { home(); if (window.maybeFollow) window.maybeFollow(); } else login();
 })();
