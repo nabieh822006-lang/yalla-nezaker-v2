@@ -16,6 +16,7 @@
     home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V21h13V9.5"/><path d="M10 21v-6h4v6"/>',
     book: '<rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="M12 3.5v17"/><path d="M7 8h2.5M14.5 8H17M7 12h2.5M14.5 12H17"/>',
     card: '<rect x="2.5" y="5.5" width="19" height="13" rx="3"/><path d="M6.5 10h6M6.5 14h9"/>',
+    grid: '<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>',
     play: '<path d="M7 4.5 19.5 12 7 19.5z"/>',
     back: '<path d="M9 5l7 7-7 7"/>',
     chev: '<path d="M15 5l-7 7 7 7"/>',
@@ -48,7 +49,7 @@
   function go(fn) { try { fn(); } catch (e) { toast('حصلت مشكلة'); } }
 
   /* ===== nav ===== */
-  var NAVITEMS = [['home', 'الرئيسية', 'home'], ['subjects', 'منهجي', 'book'], ['library', 'مكتبتي', 'card'], ['account', 'حسابي', 'user']];
+  var NAVITEMS = [['home', 'الرئيسية', 'home'], ['subjects', 'منهجي', 'book'], ['library', 'مكتبتي', 'card'], ['tools', 'الأدوات', 'grid'], ['account', 'حسابي', 'user']];
   function navHtml(on) {
     return NAVITEMS.map(function (x) {
       return '<a class="' + (on === x[0] ? 'on' : '') + '" onclick="YN.go(YN.' + x[0] + ')">' + ic(x[2], 20) + x[1] + '</a>';
