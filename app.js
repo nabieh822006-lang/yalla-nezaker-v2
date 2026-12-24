@@ -262,12 +262,11 @@
     var out = m[1] + '. ' + body;
     return lat > ara ? '\u2066' + out + '\u2069' : out;
   };
-  function daysWord(n) {
-    if (n === 0) return 'النهاردة';
+  function daysUnit(n) {
     if (n === 1) return 'يوم';
     if (n === 2) return 'يومين';
-    if (n >= 3 && n <= 10) return n + ' أيام';
-    return n + ' يوم';
+    if (n >= 3 && n <= 10) return 'أيام';
+    return 'يوم';
   }
   /* تصريف الأيام بالعربي */
   function daysAr(n) {
@@ -307,7 +306,7 @@
       '<div class="hm-card hm-card-exam"><div class="hm-eh"><b>عداد الامتحانات</b></div>' +
       (nextExam ? (function () {
         var ed = Math.max(0, Math.ceil((new Date(nextExam.date) - t0) / 86400000));
-        return '<div class="hm-big"><b>' + ed + '</b><small dir="auto">' + (ed === 0 ? esc(nextExam.name) : daysWord(ed) + ' على ' + esc(nextExam.name)) + '</small></div>';
+        return '<div class="hm-big"><b>' + ed + '</b><small dir="auto">' + (ed === 0 ? esc(nextExam.name) : daysUnit(ed) + ' على ' + esc(nextExam.name)) + '</small></div>';
       })() : '<div class="hm-big"><b>—</b><small>مفيش امتحانات مسجلة</small></div>') +
       '<button class="hm-mini" onclick="YN.hAddExam()">ضيف ميعاد امتحانك</button></div>' +
       '</div>';
