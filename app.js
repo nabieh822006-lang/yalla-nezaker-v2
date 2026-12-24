@@ -13,22 +13,25 @@
   function clean(h) { return String(h == null ? '' : h).replace(/^\s+/, ''); }
   function plain(h) { return String(h == null ? '' : h).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(); }
   var IC = {
-    home: '<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z"/>',
-    book: '<path d="M4 5h7v15H4zM13 5h7v15h-7z"/>',
-    card: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 10h6M7 14h4"/>',
-    play: '<path d="M8 5l11 7-11 7z"/>',
-    back: '<path d="M9 6l6 6-6 6"/>',
-    chev: '<path d="M15 6l-6 6 6 6"/>',
-    flag: '<path d="M6 21V4h12l-2 5 2 5H6"/>',
-    check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
-    spark: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>',
-    bulb: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 1 4 10.5V16H8v-2.5A6 6 0 0 1 12 3z"/>',
-    user: '<circle cx="12" cy="8" r="3.6"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/>',
-    people: '<circle cx="9" cy="9" r="3"/><path d="M3 19a6 6 0 0 1 12 0"/><circle cx="17.5" cy="10" r="2.4"/>',
-    star: '<path d="M12 3l2.6 5.6 6.1.8-4.5 4.2 1.2 6L12 16.8 6.6 19.6l1.2-6L3.3 9.4l6.1-.8z"/>',
-    exam: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 10l2 2 4-4M8 16h8"/>',
-    timer: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>'
+    home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V21h13V9.5"/><path d="M10 21v-6h4v6"/>',
+    book: '<rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="M12 3.5v17"/><path d="M7 8h2.5M14.5 8H17M7 12h2.5M14.5 12H17"/>',
+    card: '<rect x="2.5" y="5.5" width="19" height="13" rx="3"/><path d="M6.5 10h6M6.5 14h9"/>',
+    play: '<path d="M7 4.5 19.5 12 7 19.5z"/>',
+    back: '<path d="M9 5l7 7-7 7"/>',
+    chev: '<path d="M15 5l-7 7 7 7"/>',
+    flag: '<path d="M6 21V3.5h12l-2.2 4.6L18 12.7H6"/>',
+    check: '<path d="M4.5 12.5l5 5L20 6.5"/>',
+    spark: '<path d="M12 3.2l1.9 5.4 5.4 1.9-5.4 1.9L12 17.8l-1.9-5.4L4.7 10.5l5.4-1.9z"/>',
+    bulb: '<path d="M9 18.5h6M10 21.5h4"/><path d="M12 2.5a6.5 6.5 0 0 1 4 11.6V17H8v-2.9A6.5 6.5 0 0 1 12 2.5z"/>',
+    user: '<circle cx="12" cy="8" r="3.8"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+    people: '<circle cx="9" cy="8.5" r="3.2"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17.8" cy="10" r="2.4"/><path d="M15.5 20a5.5 5.5 0 0 1 6.5-4.3"/>',
+    star: '<path d="M12 2.8l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.7l-5.9 3.1 1.2-6.5L2.5 9.7l6.6-.9z"/>',
+    exam: '<rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="M8 9.5l2 2 4-4"/><path d="M8 16.5h8"/>',
+    timer: '<circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 1.8"/><path d="M9 2.5h6"/>',
+    trash: '<path d="M4 6.5h16M9 6.5V4h6v2.5M6.5 6.5 7.5 21h9l1-14.5"/>',
+    lock: '<rect x="4.5" y="10" width="15" height="10.5" rx="2.5"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/>'
   };
+
   function ic(n, s) { s = s || 18; return '<svg viewBox="0 0 24 24" width="' + s + '" height="' + s + '" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' + (IC[n] || '') + '</svg>'; }
 
   /* ===== state ===== */
@@ -87,7 +90,8 @@
       '<div class="kdots" style="justify-content:flex-start;margin-top:12px"><i class="on" style="width:' + Math.max(6, p) + '%;height:7px;border-radius:4px;background:#F5B942"></i></div></div>';
     h += '<div class="grid2">' +
       '<div class="tile click" onclick="YN.go(YN.subjects)"><b>' + totalLessons() + '</b><small>درس في المنهج</small></div>' +
-      '<div class="tile click" onclick="YN.go(YN.studio)"><b>' + VIDS.length + '</b><small>فيديو شرح</small></div></div>';
+      '<div class="tile click" onclick="YN.go(YN.studio)"><b>' + VIDS.length + '</b><small>فيديو شرح</small></div></div>' +
+      '<div class="card click" onclick="YN.go(YN.examPick)"><div style="display:flex;align-items:center;gap:10px"><span class="ic" style="width:34px;height:34px;border-radius:11px;background:var(--soft);color:var(--nv);display:grid;place-items:center">' + ic('exam', 17) + '</span><div style="flex:1"><b style="font-size:13.5px">امتحان سريع</b><small class="muted" style="display:block;margin-top:2px">١٠ أسئلة ومؤقت ومراجعة أخطاء</small></div><span style="color:#B6C0CE">' + ic('chev', 16) + '</span></div></div>';
     if (last) {
       var l = lesson(last.i, last.j, last.k);
       h += '<h2 class="h">كمّل من حيث ما وقفت</h2><div class="card click" onclick="YN.go(function(){YN.lesson(' + last.i + ',' + last.j + ',' + last.k + ')})">' +
@@ -231,6 +235,85 @@
     if (right) { el.className = 'qopt right'; } else { el.className = 'qopt wrong'; }
   }
 
+
+  /* ===== الامتحانات ===== */
+  function examPick() {
+    nav('home'); ST.screen = 'examPick';
+    var res = JS('v2_results', []), last = res.length ? res[res.length - 1] : null;
+    var h = '<div class="hero"><h1>الامتحانات</h1><p>اختار المادة، وحدد الوحدة أو المنهج كله</p></div>';
+    if (last) h += '<div class="card"><b style="font-size:13px">آخر امتحان</b><div style="display:flex;justify-content:space-between;margin-top:8px"><span class="muted" dir="auto">' + esc(last.name) + '</span><span class="chip gold">' + last.score + ' / ' + last.total + '</span></div></div>';
+    h += S.map(function (s, i) {
+      return '<div class="row click" onclick="YN.go(function(){YN.examUnits(' + i + ')})"><span class="ic">' + ic('exam', 17) + '</span><div style="flex:1"><b dir="auto">' + esc(s.ar || s.n) + '</b><small>' + s.u.length + ' وحدة</small></div><span style="color:#B6C0CE">' + ic('chev', 16) + '</span></div>';
+    }).join('');
+    APP.innerHTML = h; window.scrollTo(0, 0);
+  }
+  function examUnits(i) {
+    nav('home'); ST.screen = 'examUnits';
+    var s = S[i];
+    var h = '<div class="hero"><span class="back" onclick="YN.go(YN.examPick)">' + ic('back', 14) + ' الامتحانات</span><h1 dir="auto">' + esc(s.ar || s.n) + '</h1><p>اختار نطاق الامتحان</p></div>';
+    h += '<div class="card click" onclick="YN.go(function(){YN.examStart(' + i + ',-1)})"><b style="font-size:14px">المنهج كله</b><small class="muted" style="display:block;margin-top:4px">أسئلة من كل الوحدات</small></div>';
+    s.u.forEach(function (u, j) {
+      h += '<div class="card click" onclick="YN.go(function(){YN.examStart(' + i + ',' + j + ')})"><b dir="auto" style="font-size:13.5px">' + esc(u.n) + '</b><small class="muted" style="display:block;margin-top:4px">' + u.l.length + ' درس</small></div>';
+    });
+    APP.innerHTML = h; window.scrollTo(0, 0);
+  }
+  function examStart(i, j) {
+    nav('home'); ST.screen = 'exam';
+    var pool = [];
+    S[i].u.forEach(function (u, uj) { if (j >= 0 && uj !== j) return; u.l.forEach(function (l, k) { (l[2] || []).forEach(function (q) { pool.push({ q: q, i: i, j: uj, k: k }); }); }); });
+    pool.sort(function () { return Math.random() - 0.5; });
+    var qs = pool.slice(0, 10);
+    ST.exam = { i: i, j: j, qs: qs, answers: {}, t0: Date.now() };
+    renderExam();
+  }
+  function renderExam() {
+    var e = ST.exam; if (!e) return examPick();
+    var name = (S[e.i].ar || S[e.i].n) + (e.j >= 0 ? ' — ' + S[e.i].u[e.j].n : '');
+    var h = '<div class="hero"><span class="back" onclick="YN.go(YN.examPick)">' + ic('back', 14) + ' الامتحانات</span><h1>امتحان</h1><p dir="auto">' + esc(name) + '</p></div>';
+    h += '<div class="card" style="display:flex;justify-content:space-between;align-items:center"><span class="muted">' + e.qs.length + ' سؤال</span><span class="chip" id="etimer">0:00</span></div>';
+    h += e.qs.map(function (x, n) {
+      var q = x.q;
+      return '<div class="card"><b dir="auto" style="font-size:13.5px;display:block;margin-bottom:10px">' + (n + 1) + '. ' + esc(q[0]) + '</b>' +
+        q.slice(2).map(function (o, oi) {
+          var on = e.answers[n] === o;
+          return '<div class="qopt' + (on ? ' right' : '') + '" dir="auto" onclick="YN.pickAnswer(' + n + ',\'' + esc(o).replace(/'/g, "\\'") + '\',this)">' + esc(o) + '</div>';
+        }).join('') + '</div>';
+    }).join('');
+    h += '<button class="btn gr" onclick="YN.submitExam()">سلّم الامتحان</button>';
+    APP.innerHTML = h; window.scrollTo(0, 0);
+    clearInterval(renderExam._t);
+    renderExam._t = setInterval(function () {
+      var el = document.getElementById('etimer'); if (!el || !ST.exam) return;
+      var sec = Math.floor((Date.now() - ST.exam.t0) / 1000);
+      el.textContent = Math.floor(sec / 60) + ':' + ('0' + (sec % 60)).slice(-2);
+    }, 1000);
+  }
+  function pickAnswer(n, val, el) {
+    ST.exam.answers[n] = val;
+    var parent = el.parentNode;
+    Array.prototype.forEach.call(parent.querySelectorAll('.qopt'), function (o) { o.className = 'qopt'; });
+    el.className = 'qopt right';
+  }
+  function submitExam() {
+    var e = ST.exam; if (!e) return;
+    clearInterval(renderExam._t);
+    var score = 0;
+    e.qs.forEach(function (x, n) { if (e.answers[n] === x.q[1]) score++; });
+    var res = JS('v2_results', []); res.push({ name: (S[e.i].ar || S[e.i].n) + (e.j >= 0 ? ' — ' + S[e.i].u[e.j].n : ''), score: score, total: e.qs.length, at: Date.now() });
+    LS('v2_results', JSON.stringify(res.slice(-20)));
+    var h = '<div class="hero"><h1>نتيجتك</h1><p>' + score + ' من ' + e.qs.length + '</p></div>';
+    h += '<div class="grid2"><div class="tile"><b>' + Math.round(score / e.qs.length * 100) + '%</b><small>النسبة</small></div><div class="tile"><b>' + (e.qs.length - score) + '</b><small>غلط</small></div></div>';
+    h += '<h2 class="h">مراجعة</h2>' + e.qs.map(function (x, n) {
+      var ok = e.answers[n] === x.q[1];
+      return '<div class="card"><b dir="auto" style="font-size:13px;display:block">' + (n + 1) + '. ' + esc(x.q[0]) + '</b>' +
+        '<div style="margin-top:8px;font-size:12.5px;color:' + (ok ? 'var(--green)' : '#A32A2A') + '" dir="auto">' + (ok ? 'إجابتك صح: ' : 'إجابتك: ') + esc(e.answers[n] || '—') + '</div>' +
+        (ok ? '' : '<div style="margin-top:4px;font-size:12.5px;color:var(--green)" dir="auto">الصح: ' + esc(x.q[1]) + '</div>') + '</div>';
+    }).join('');
+    h += '<button class="btn" onclick="YN.go(YN.examPick)">امتحان تاني</button>';
+    APP.innerHTML = h; window.scrollTo(0, 0);
+    ST.exam = null;
+  }
+
   /* ===== studio ===== */
   function studio() {
     nav('studio'); ST.screen = 'studio';
@@ -249,6 +332,6 @@
     window.scrollTo(0, 0);
   }
 
-  window.YN = { go: go, home: home, login: login, doLogin: doLogin, guest: guest, subjects: subjects, subject: subject, lesson: lessonScreen, finish: finish, cardScreen: cardScreen, cardStep: cardStep, flag: flag, correct: correct, studio: studio, play: play, answer: answer, card: cardScreen };
+  window.YN = { go: go, home: home, login: login, doLogin: doLogin, guest: guest, examPick: examPick, examUnits: examUnits, examStart: examStart, pickAnswer: pickAnswer, submitExam: submitExam, subjects: subjects, subject: subject, lesson: lessonScreen, finish: finish, cardScreen: cardScreen, cardStep: cardStep, flag: flag, correct: correct, studio: studio, play: play, answer: answer, card: cardScreen };
   if (LS('v2_user')) home(); else login();
 })();
