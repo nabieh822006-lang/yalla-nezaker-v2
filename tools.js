@@ -21,6 +21,7 @@
   function esc(x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
   function JS(k, d) { try { var v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch (e) { return d; } }
   function LS(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function killToast() { var t = document.getElementById('toast'); if (t) t.className = 'toast'; }
   function toast(m) { if (window.YN && YN.toast) return YN.toast(m); var t = document.getElementById('toast'); if (t) { t.textContent = m; t.className = 'toast on'; setTimeout(function () { t.className = 'toast'; }, 2200); } }
   function S() { return window.S || []; }
   function ttl(x) { return String(x || '').replace(/^\s*\d+\s*[.)\-]\s*/, '').trim(); }
@@ -89,6 +90,8 @@
     var cur = lastLesson(), d = L(cur.i, cur.j, cur.k);
     var h = '<div class="tl-page">' + head('حدد واشرح', d.subj + ' · ' + d.title);
     h += '<div class="tl-note">' + ic('sel', 14) + ' علّم على أي جملة في الدرس بإصبعك أو بالماوس، وبعدين دوس «اشرح الجزء المحدد».</div>';
+    h += '<div class="tl-pdfrow"><label class="tl-ghost tl-filelbl">' + ic('file', 15) + ' ارفع PDF<input type="file" accept="application/pdf" id="tlPdf" onchange="YN.tPdf(this)"></label>' +
+      '<span id="tlPdfName" class="tl-pdfname">أو علّم على نص الدرس تحت</span></div>';
     h += lessonPick('tlPick', cur);
     h += '<div class="tl-body" id="tlText" dir="' + tdir(d.text) + '" style="text-align:' + (tdir(d.text) === 'ltr' ? 'left' : 'right') + '">' + d.text.split(/(?<=[.!?؟])\s+/).map(function (s) {
       return '<span class="tl-s">' + esc(s) + '</span> ';
@@ -96,6 +99,33 @@
     h += '<div class="tl-selbar"><span id="tlSelInfo">مفيش تحديد</span><button class="tl-primary" id="tlGo" disabled>اشرح الجزء المحدد</button></div>';
     h += '<div id="tlOut"></div></div>';
     APP.innerHTML = h; window.scrollTo(0, 0); wireSel();
+  }
+  /* PDF بيطلع الحروف العربية مشكّلة ومتفرّقة — نرجّعها لشكلها الطبيعي */
+  function fixAr(t) {
+    return String(t).replace(/[\uFB50-\uFDFF\uFE70-\uFEFF]/g, function (c) { try { return c.normalize('NFKC'); } catch (e) { return c; } })
+      .replace(/(?:[\u0621-\u064A]\s){2,}[\u0621-\u064A]/g, function (run) { return run.replace(/\s/g, '').split('').reverse().join(''); });
+  }
+  function tPdf(inp) {
+    var f = inp.files && inp.files[0];
+    if (!f) return;
+    if (!window.pdfjsLib) return toast('قارئ PDF لسه بيحمّل — جرّب تاني');
+    var nm = document.getElementById('tlPdfName'); if (nm) nm.textContent = f.name;
+    var box = document.getElementById('tlText');
+    if (box) box.innerHTML = '<span class="tl-wait">بقرا الملف…</span>';
+    var fr = new FileReader();
+    fr.onload = function () {
+      window.pdfjsLib.getDocument({ data: new Uint8Array(fr.result) }).promise.then(function (pdf) {
+        var jobs = [];
+        for (var i = 1; i <= Math.min(pdf.numPages, 30); i++) jobs.push(pdf.getPage(i).then(function (pg) { return pg.getTextContent(); }));
+        return Promise.all(jobs);
+      }).then(function (pages) {
+        var txt = pages.map(function (p) { return p.items.map(function (it) { return it.str; }).join(' '); }).join('\n\n').replace(/\s+/g, ' ').trim();
+        txt = fixAr(txt);
+        LS('v2_pdftext', txt);
+        if (box) { box.setAttribute('dir', tdir(txt)); box.style.textAlign = tdir(txt) === 'ltr' ? 'left' : 'right'; box.innerHTML = txt.split(/(?<=[.!?؟])\s+/).map(function (s) { return '<span class="tl-s">' + esc(s) + '</span> '; }).join(''); }
+      }).catch(function () { if (box) box.innerHTML = '<span class="tl-err">مش قادر أقرا الملف ده — جرّب PDF تاني.</span>'; });
+    };
+    fr.readAsArrayBuffer(f);
   }
   function tPick(sel) {
     var p = sel.value.split('-').map(Number);
@@ -161,6 +191,7 @@
 
   /* ===== ٣. حفظ الكلمات ===== */
   function tWords() {
+    killToast();
     var list = JS('v2_words', []);
     var h = '<div class="tl-page">' + head('حفظ الكلمات', list.length + ' كلمة محفوظة');
     h += '<div class="tl-form"><input id="twWord" placeholder="الكلمة" dir="auto"><input id="twMean" placeholder="معناها أو تعريفها" dir="auto">' +
@@ -183,7 +214,7 @@
     if (!m) return toast('اكتب معناها');
     var list = JS('v2_words', []);
     list.unshift({ w: w, m: m, t: Date.now() });
-    LS('v2_words', JSON.stringify(list)); toast('اتحفظت'); tWords();
+    LS('v2_words', JSON.stringify(list)); tWords();
   }
   function tDelWord(n) {
     var list = JS('v2_words', []); list.splice(n, 1); LS('v2_words', JSON.stringify(list)); tWords();
@@ -192,6 +223,7 @@
 
   /* ===== ٤. التدريب على المقالي ===== */
   function tEssay() {
+    killToast();
     var cur = lastLesson(), d = L(cur.i, cur.j, cur.k);
     var q = (d.qs[0] || [])[0] || ('اكتب عن: ' + d.title);
     var h = '<div class="tl-page">' + head('التدريب على المقالي', d.subj + ' · ' + d.title);
@@ -217,7 +249,7 @@
   }
 
   window.YN = window.YN || {};
-  YN.tools = tools; YN.tSel = tSel; YN.tPick = tPick; YN.tCover = tCover;
+  YN.tools = tools; YN.tSel = tSel; YN.tPdf = tPdf; YN.tPick = tPick; YN.tCover = tCover;
   YN.tReveal = tReveal; YN.tRevealAll = tRevealAll;
   YN.tWords = tWords; YN.tAddWord = tAddWord; YN.tDelWord = tDelWord; YN.tWordsList = tWordsList;
   YN.tEssay = tEssay; YN.tEssayCheck = tEssayCheck;
