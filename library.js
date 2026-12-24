@@ -22,7 +22,7 @@
   function lessonsOf(s) { var n = 0; (s.u || []).forEach(function (u) { n += (u.l || []).length; }); return n; }
   function doneIn(i) { var d = JS('v2_done', {}), n = 0; Object.keys(d).forEach(function (k) { if (k.indexOf(i + '-') === 0) n++; }); return n; }
 
-  var TABS = [['book', 'جوز كتابك', 'book'], ['files', 'ملفاتي', 'file'], ['bag', 'شنطتي', 'bag'], ['fav', 'المفضلة', 'heart']];
+  var TABS = [['book', 'كتبك', 'book'], ['files', 'ملفاتي', 'file'], ['bag', 'شنطتي', 'bag'], ['fav', 'المفضلة', 'heart']];
 
   function library(tab) {
     if (tab) TAB = tab;
@@ -58,7 +58,13 @@
       return '<div class="lib-list">' + rows + '</div>';
     }
     if (TAB === 'files') {
-      return empty('file', 'مفيش ملفات لسه', 'ارفع PDF أو صورة من درسك وهتلاقيها هنا', ['+ ارفع ملف', "YN.libUpload()"]);
+      var mf = JS('v2_myfiles', []);
+      if (!mf.length) return empty('file', 'مفيش ملفات لسه', 'أي درس تفتح كارت أو ملخص بتاعه هيتسجل هنا', ['افتح منهجي', 'YN.subjects()']);
+      return '<div class="lib-list">' + mf.map(function (f) {
+        var d = new Date(f.at), ds = d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear();
+        return '<div class="lib-fav" onclick="YN.card2(' + f.i + ',' + f.j + ',' + f.k + ')"><span class="lib-sico">' + ic('card', 16) + '</span>' +
+          '<div class="lib-sbody"><b dir="auto">' + esc(window.lName ? window.lName(f.t) : f.t) + '</b><small>' + esc(f.sub) + ' · ' + ds + '</small></div></div>';
+      }).join('') + '</div>';
     }
     if (TAB === 'bag') return (window.YN && YN.bagBody) ? YN.bagBody() : '';
     /* المفضلة */
