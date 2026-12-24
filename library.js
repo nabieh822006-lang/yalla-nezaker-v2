@@ -60,13 +60,7 @@
     if (TAB === 'files') {
       return empty('file', 'مفيش ملفات لسه', 'ارفع PDF أو صورة من درسك وهتلاقيها هنا', ['+ ارفع ملف', "YN.libUpload()"]);
     }
-    if (TAB === 'bag') {
-      var subs = s.map(function (sub, i) {
-        return '<div class="lib-bagrow" onclick="YN.subject(' + i + ')"><span class="lib-sico">' + ic('book', 17) + '</span>' +
-          '<div class="lib-sbody"><b>' + esc(sub.ar || sub.n) + '</b><small>' + lessonsOf(sub) + ' درس</small></div></div>';
-      }).join('');
-      return '<div class="lib-list">' + subs + '</div><button class="lib-add" onclick="YN.libNewSubject()">+ مادة جديدة</button>';
-    }
+    if (TAB === 'bag') return (window.YN && YN.bagBody) ? YN.bagBody() : '';
     /* المفضلة */
     var favs = [];
     Object.keys(fl).forEach(function (k) {
