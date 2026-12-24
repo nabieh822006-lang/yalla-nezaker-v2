@@ -78,7 +78,7 @@
       (sub.u || []).forEach(function (u, j) {
         (u.l || []).forEach(function (l, k) {
           var on = (cur && cur.i === i && cur.j === j && cur.k === k) ? ' selected' : '';
-          opts += '<option value="' + i + '-' + j + '-' + k + '"' + on + '>' + esc((sub.ar || sub.n) + ' · ' + ttl(l[0])) + '</option>';
+          opts += '<option value="' + i + '-' + j + '-' + k + '"' + on + '>' + esc((sub.ar || sub.n) + ' · ' + window.lName(l[0])) + '</option>';
         });
       });
     });
