@@ -608,14 +608,19 @@
 
   /* ===== عزل الاتجاه: أي نص لاتيني أو رقم جوه سطر عربي ===== */
   (function () {
-    var LAT = /([A-Za-z][A-Za-z0-9&'’()\/\-:,. ]*[A-Za-z0-9)]|[A-Za-z])|([0-9]+(?:[.,][0-9]+)?[%]?)/g;
+    var LAT = /([A-Za-z0-9][A-Za-z0-9&'’()\/\-:,.% ]*[A-Za-z0-9)%]?)/g;
     function walk(node) {
       for (var i = 0; i < node.childNodes.length; i++) {
         var c = node.childNodes[i];
         if (c.nodeType === 3) {
           var t = c.nodeValue;
           if (!/[A-Za-z0-9]/.test(t)) continue;
-          if (!/[\u0600-\u06FF]/.test(t)) continue; /* سطر لاتيني خالص: سيبه زي ما هو */
+          if (!/[\u0600-\u06FF]/.test(t)) { /* نص لاتيني خالص جوه سياق عربي: اعزله كله */
+            if (t.trim().length > 1 && node.childNodes.length >= 1) {
+              var bb = document.createElement('bdi'); bb.textContent = t; node.replaceChild(bb, c);
+            }
+            continue;
+          }
           LAT.lastIndex = 0;
           if (!LAT.test(t)) continue;
           LAT.lastIndex = 0;
