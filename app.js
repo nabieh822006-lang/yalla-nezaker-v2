@@ -29,6 +29,9 @@
     star: '<path d="M12 2.8l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.7l-5.9 3.1 1.2-6.5L2.5 9.7l6.6-.9z"/>',
     exam: '<rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="M8 9.5l2 2 4-4"/><path d="M8 16.5h8"/>',
     timer: '<circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 1.8"/><path d="M9 2.5h6"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    bag: '<path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
+    eye: '<path d="M2.5 12s3.6-6 9.5-6 9.5 6 9.5 6-3.6 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.6"/>',
     trash: '<path d="M4 6.5h16M9 6.5V4h6v2.5M6.5 6.5 7.5 21h9l1-14.5"/>',
     lock: '<rect x="4.5" y="10" width="15" height="10.5" rx="2.5"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/>'
   };
@@ -272,45 +275,86 @@
     nav('home'); ST.screen = 'home';
     var last = JS(KEYS.last, null), p = pct(), nm = (LS('v2_user') || '').trim();
     var done = JS('v2_done', {}), doneN = Object.keys(done).length, tot = totalLessons();
-    var exams = JS('v2_exams', []);
-    var h = '';
+    var exams = JS('v2_exams', []), h = '';
+    var t0 = new Date(); t0.setHours(0, 0, 0, 0);
+    var t1 = new Date(t0.getTime() + 86400000);
+    var todayN = taskItems().filter(function (x) { return x.at >= t0 && x.at < t1; }).length;
+    var nextExam = exams.filter(function (e) { return new Date(e.date) >= t0; }).sort(function (a, b) { return new Date(a.date) - new Date(b.date); })[0];
+
     h += '<div class="hm-top"><div class="hm-hi"><small>' + (nm ? 'أهلاً ' + esc(nm.slice(0, 14)) : 'أهلاً بيك') + '</small><b>عايز تعمل إيه النهاردة؟</b></div>' +
       '<button class="hm-av" onclick="YN.go(YN.account)">' + avIn((nm || 'ي').slice(0, 1)) + '</button></div>';
     h += '<div class="hm-search">' + ic('search', 17) + '<input id="hmQ" placeholder="دوّر على درس أو مادة" oninput="YN.hSearch(this.value)" onkeydown="if(event.key===\'Enter\')YN.hSearch(this.value,1)"></div><div id="hmRes"></div>';
+
+    /* تايلز سريعة */
     h += '<div class="hm-quick">' +
-      '<button class="hm-q" onclick="YN.faheem()"><span class="hm-qico q-blue">' + ic('spark', 20) + '</span><b>المساعد الذكي</b><small>فهيم</small></button>' +
-      '<button class="hm-q" onclick="YN.library()"><span class="hm-qico q-green">' + ic('card', 20) + '</span><b>ملفاتي</b><small>كتبك وشنطتك</small></button>' +
-      '<button class="hm-q" onclick="YN.tasks()"><span class="hm-qico q-gold">' + ic('check', 20) + '</span><b>مهامي</b><small>واجباتك وامتحاناتك</small></button>' +
+      '<button class="hm-q qk-blue" onclick="YN.tasks()"><span class="hm-qt"><b>مهامي</b><small>رتب مهام يومك</small></span><span class="hm-qarr">' + ic('back', 14) + '</span></button>' +
+      '<button class="hm-q qk-green" onclick="YN.library(\'files\')"><span class="hm-qt"><b>ملفاتي</b><small>ملخصات وكروت</small></span><span class="hm-qarr">' + ic('back', 14) + '</span></button>' +
+      '<button class="hm-q qk-purple" onclick="YN.faheem()"><span class="hm-qt"><b>المساعد الذكي</b><small>اسأل عن أي حاجة</small></span><span class="hm-qarr">' + ic('back', 14) + '</span></button>' +
       '</div>';
+
+    /* مهام النهاردة + عداد الامتحانات */
+    h += '<div class="hm-two">' +
+      '<div class="hm-card hm-card-tasks"><div class="hm-eh"><b>مهام النهاردة</b></div>' +
+      '<div class="hm-big"><b>' + todayN + '</b><small>' + (todayN === 1 ? 'مهمة' : 'مهام') + ' النهاردة</small></div>' +
+      '<button class="hm-mini" onclick="YN.tasks()">رتب يومك</button></div>' +
+      '<div class="hm-card hm-card-exam"><div class="hm-eh"><b>عداد الامتحانات</b></div>' +
+      (nextExam ? (function () {
+        var ed = Math.max(0, Math.ceil((new Date(nextExam.date) - t0) / 86400000));
+        return '<div class="hm-big"><b>' + ed + '</b><small dir="auto">' + (ed === 1 ? 'يوم على ' : 'يوم على ') + esc(nextExam.name) + '</small></div>';
+      })() : '<div class="hm-big"><b>—</b><small>مفيش امتحانات مسجلة</small></div>') +
+      '<button class="hm-mini" onclick="YN.hAddExam()">ضيف ميعاد امتحانك</button></div>' +
+      '</div>';
+
     if (last) {
       var l = lesson(last.i, last.j, last.k);
       if (l) h += '<div class="hm-cont click" onclick="YN.go(function(){YN.lesson(' + last.i + ',' + last.j + ',' + last.k + ')})">' +
         '<span class="hm-cico">' + ic('play', 16) + '</span><div class="hm-cb"><small>كمّل من حيث ما وقفت</small><b dir="auto">' + esc(l[0]) + '</b>' +
         '<span class="hm-bar"><i style="width:' + Math.max(4, p) + '%"></i></span></div></div>';
     }
-    h += '<div class="hm-exam"><div class="hm-eh"><b>عداد الامتحانات</b></div>';
-    if (!exams.length) h += '<div class="hm-eempty"><small>مفيش امتحانات مسجلة</small><button class="hm-add" onclick="YN.hAddExam()">+ أضف امتحان</button></div>';
-    else h += '<div class="hm-elist">' + exams.slice(0, 3).map(function (e) {
-      var d = Math.ceil((new Date(e.date) - new Date()) / 86400000);
-      return '<div class="hm-erow"><b dir="auto">' + esc(e.name) + '</b><span>' + (d >= 0 ? daysAr(d) : 'فات') + '</span></div>';
-    }).join('') + '<button class="hm-add" onclick="YN.hAddExam()">+ أضف امتحان</button></div>';
-    h += '</div>';
-    h += timelineCard();
+
+    /* الأقسام */
     var SEC = [
-      ['subjects', 'مذاكرة وملخصات', 'book', '٩ مواد · ' + tot + ' درس'],
-      ['faheem', 'اشرح وفهم', 'spark', 'شرح أي حاجة مش فاهمها'],
-      ['examPick', 'الواجب والامتحانات', 'exam', 'امتحان سريع ومراجعة'],
-      ['tasks', 'التنبيه والمتذكّر', 'check', 'مهامك وواجباتك'],
-      ['studio', 'استوديو الشرح', 'play', VIDS.length + ' فيديو شرح'],
-      ['library', 'مكتبتي', 'card', 'كتبك وشنطتك'],
-      ['tools', 'الأدوات', 'grid', '٤ أدوات على دروسك'],
-      ['rooms', 'غرفة المذاكرة', 'people', 'ذاكر مع أصحابك']
+      ['faheem', 'الشرح والفهم', 'bulb', 'اسأل عن درسك وافهيمه بطريقتك', 'g'],
+      ['subjects', 'منهجي', 'book', 'كتب صفك جاهزة للمذاكرة', 'b'],
+      ['tools', 'التلخيص والملازم', 'card', 'لخص درسك وجهز ملزمتك', 'b'],
+      ['examPick', 'الواجب والامتحانات', 'exam', 'حل واجبك واختبر نفسك', 'r'],
+      ['studio', 'الدروس والمحاضرات', 'play', VIDS.length + ' فيديو شرح', 'm'],
+      ['rooms', 'غرفة المذاكرة', 'people', 'ذاكر مع أصحابك', 'p'],
+      ['card2last', 'الحفظ والمراجعة', 'star', 'كروت مراجعة سريعة', 'p'],
+      ['library', 'مكتبتي', 'bag', 'كتبك وشنطتك', 'b']
     ];
-    h += '<div class="hm-sh">الأقسام</div>';
-    h += '<div class="hm-secs">' + SEC.map(function (x) {
-      var fn = x[0] === 'faheem' ? 'YN.faheem()' : (x[0] === 'rooms' ? 'YN.rooms()' : 'YN.go(YN.' + x[0] + ')');
-      return '<button class="hm-sec" onclick="' + fn + '"><span class="hm-sico">' + ic(x[2], 18) + '</span><b>' + x[1] + '</b><small>' + x[3] + '</small></button>';
+    h += '<div class="hm-sh">الأقسام</div><div class="hm-secs">' + SEC.map(function (x) {
+      var fn = x[0] === 'faheem' ? 'YN.faheem()' : (x[0] === 'rooms' ? 'YN.rooms()' : (x[0] === 'card2last' ? 'YN.go(YN.subjects)' : 'YN.go(YN.' + x[0] + ')'));
+      return '<button class="hm-sec sc-' + x[4] + '" onclick="' + fn + '"><span class="hm-sico">' + ic(x[2], 20) + '</span><span class="hm-st"><b>' + x[1] + '</b><small>' + x[3] + '</small></span><i class="hm-deco"></i></button>';
     }).join('') + '</div>';
+
+    /* مصادر ومساعدين */
+    h += '<div class="hm-sh">مصادر ومساعدين</div><div class="hm-chips">' +
+      '<button class="hm-chip" onclick="YN.go(YN.studio)"><span class="hm-cico2">' + ic('play', 15) + '</span>فيديوهات المنهج</button>' +
+      '<button class="hm-chip" onclick="YN.faheem()"><span class="hm-cico2">' + ic('spark', 15) + '</span>فهيم</button>' +
+      '<button class="hm-chip" onclick="YN.rooms()"><span class="hm-cico2">' + ic('people', 15) + '</span>غرفة المذاكرة</button>' +
+      '</div>';
+
+    /* أدوات سرعة */
+    h += '<div class="hm-sh">أدوات سرعة</div><div class="hm-chips">' +
+      '<button class="hm-chip" onclick="YN.go(YN.examPick)"><span class="hm-cico2">' + ic('exam', 15) + '</span>امتحان سريع</button>' +
+      '<button class="hm-chip" onclick="YN.tWords()"><span class="hm-cico2">' + ic('card', 15) + '</span>راجع كلماتك</button>' +
+      '<button class="hm-chip" onclick="YN.planOpen()"><span class="hm-cico2">' + ic('plus', 15) + '</span>جلسة مذاكرة</button>' +
+      '<button class="hm-chip" onclick="YN.hAddExam()"><span class="hm-cico2">' + ic('plus', 15) + '</span>ميعاد امتحان</button>' +
+      '</div>';
+
+    /* معرض الأدوات */
+    var TOOLS = [
+      ['tSel', 'حدد واشرح', 'علّم على أي جزء وهشرحه لك', 'bulb'],
+      ['tCover', 'غطّي وافكّر', 'الكلمات المهمة تتغطى وافتكرها', 'eye'],
+      ['tWords', 'حفظ الكلمات', 'كلمة ومعناها للمراجعة', 'card'],
+      ['tEssay', 'التدريب على المقالي', 'اكتب وهتلاقي تصحيح', 'check']
+    ];
+    h += '<div class="hm-sh">معرض الأدوات</div><div class="hm-tools">' + TOOLS.map(function (t) {
+      return '<button class="hm-tool" onclick="YN.' + t[0] + '()"><span class="hm-toolic">' + ic(t[3], 18) + '</span><b>' + t[1] + '</b><small>' + t[2] + '</small></button>';
+    }).join('') + '</div>';
+
+    h += timelineCard();
     h += '<div class="hm-plan"><div class="hm-ph"><b>خطتي</b><small>' + doneN + ' من ' + tot + ' درس</small></div>' +
       '<div class="hm-pbar"><i style="width:' + p + '%"></i></div>' +
       '<div class="hm-prow">' + S.slice(0, 4).map(function (sub, i) {
