@@ -99,24 +99,75 @@
   }
   function home() {
     nav('home'); ST.screen = 'home';
-    var last = JS(KEYS.last, null), p = pct();
-    var h = '<div class="hero"><div style="display:flex;justify-content:space-between;align-items:flex-start"><h1>عايز تعمل إيه النهاردة؟</h1><span class="chip click" onclick="YN.go(YN.account)" style="background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.22);color:#fff;white-space:nowrap">' + ic('user', 14) + ' ' + esc((LS('v2_user') || 'حسابي').slice(0, 12)) + '</span></div><p>' + S.length + ' مواد · ' + totalLessons() + ' درس · إنجازك ' + p + '%</p>' +
-      '<div class="kdots" style="justify-content:flex-start;margin-top:12px"><i class="on" style="width:' + Math.max(6, p) + '%;height:7px;border-radius:4px;background:#F5B942"></i></div></div>';
-    h += '<div class="grid2">' +
-      '<div class="tile click" onclick="YN.go(YN.subjects)"><b>' + totalLessons() + '</b><small>درس في المنهج</small></div>' +
-      '<div class="tile click" onclick="YN.go(YN.studio)"><b>' + VIDS.length + '</b><small>فيديو شرح</small></div></div>' +
-      '<div class="card click" onclick="YN.faheem()"><div style="display:flex;align-items:center;gap:10px"><span class="ic" style="width:34px;height:34px;border-radius:11px;background:#E7F6EE;color:var(--nv);display:grid;place-items:center">' + ic('grid', 16) + '</span><div style="flex:1"><b style="font-size:13.5px">فهيم</b><small class="muted" style="display:block;margin-top:2px">المساعد الذكي — اسألني في أي حاجة</small></div><span style="color:#B6C0CE">' + ic('chev', 16) + '</span></div></div>' +
-      '<div class="card click" onclick="YN.go(YN.examPick)"><div style="display:flex;align-items:center;gap:10px"><span class="ic" style="width:34px;height:34px;border-radius:11px;background:var(--soft);color:var(--nv);display:grid;place-items:center">' + ic('exam', 17) + '</span><div style="flex:1"><b style="font-size:13.5px">امتحان سريع</b><small class="muted" style="display:block;margin-top:2px">١٠ أسئلة ومؤقت ومراجعة أخطاء</small></div><span style="color:#B6C0CE">' + ic('chev', 16) + '</span></div></div>';
+    var last = JS(KEYS.last, null), p = pct(), nm = (LS('v2_user') || '').trim();
+    var done = JS('v2_done', {}), doneN = Object.keys(done).length, tot = totalLessons();
+    var exams = JS('v2_exams', []);
+    var h = '';
+    h += '<div class="hm-top"><div class="hm-hi"><small>' + (nm ? 'أهلاً ' + esc(nm.slice(0, 14)) : 'أهلاً بيك') + '</small><b>عايز تعمل إيه النهاردة؟</b></div>' +
+      '<button class="hm-av" onclick="YN.go(YN.account)">' + esc((nm || 'ي').slice(0, 1)) + '</button></div>';
+    h += '<div class="hm-search">' + ic('search', 17) + '<input id="hmQ" placeholder="دوّر على درس أو مادة" oninput="YN.hSearch(this.value)" onkeydown="if(event.key===\'Enter\')YN.hSearch(this.value,1)"></div><div id="hmRes"></div>';
     if (last) {
       var l = lesson(last.i, last.j, last.k);
-      h += '<h2 class="h">كمّل من حيث ما وقفت</h2><div class="card click" onclick="YN.go(function(){YN.lesson(' + last.i + ',' + last.j + ',' + last.k + ')})">' +
-        '<b dir="auto" style="font-size:14px;display:block">' + esc(l ? l[0] : '') + '</b><small class="muted" style="display:block;margin-top:4px">' + esc(S[last.i].ar || S[last.i].n) + '</small></div>';
+      if (l) h += '<div class="hm-cont click" onclick="YN.go(function(){YN.lesson(' + last.i + ',' + last.j + ',' + last.k + ')})">' +
+        '<span class="hm-cico">' + ic('play', 16) + '</span><div class="hm-cb"><small>كمّل من حيث ما وقفت</small><b dir="auto">' + esc(l[0]) + '</b>' +
+        '<span class="hm-bar"><i style="width:' + Math.max(4, p) + '%"></i></span></div></div>';
     }
-    h += '<h2 class="h">المواد</h2>' + S.map(function (s, i) {
-      var n = 0; s.u.forEach(function (u) { n += u.l.length; });
-      return '<div class="row click" onclick="YN.go(function(){YN.subject(' + i + ')})"><span class="ic">' + ic('book', 17) + '</span><div style="flex:1;min-width:0"><b dir="auto">' + esc(s.ar || s.n) + '</b><small>' + n + ' درس · ' + s.u.length + ' وحدة</small></div><span style="color:#B6C0CE">' + ic('chev', 16) + '</span></div>';
-    }).join('');
+    h += '<div class="hm-exam"><div class="hm-eh"><b>عداد الامتحانات</b><button class="hm-lnk" onclick="YN.go(YN.examPick)">الامتحانات</button></div>';
+    if (!exams.length) h += '<div class="hm-eempty"><small>مفيش امتحانات مسجلة</small><button class="hm-add" onclick="YN.hAddExam()">+ أضف امتحان</button></div>';
+    else h += '<div class="hm-elist">' + exams.slice(0, 3).map(function (e) {
+      var d = Math.ceil((new Date(e.date) - new Date()) / 86400000);
+      return '<div class="hm-erow"><b dir="auto">' + esc(e.name) + '</b><span>' + (d >= 0 ? 'باقي ' + d + ' يوم' : 'فات') + '</span></div>';
+    }).join('') + '<button class="hm-add" onclick="YN.hAddExam()">+ أضف امتحان</button></div>';
+    h += '</div>';
+    var SEC = [
+      ['subjects', 'منهجي', 'book', '٩ مواد · ' + tot + ' درس'],
+      ['library', 'مكتبتي', 'card', 'جوز كتابك وملفاتك'],
+      ['tools', 'الأدوات', 'grid', '٤ أدوات على دروسك'],
+      ['faheem', 'فهيم', 'grid', 'المساعد الذكي'],
+      ['examPick', 'الامتحانات', 'exam', 'امتحان سريع ومراجعة'],
+      ['studio', 'الفيديوهات', 'play', VIDS.length + ' فيديو شرح']
+    ];
+    h += '<div class="hm-secs">' + SEC.map(function (x) {
+      var fn = x[0] === 'faheem' ? 'YN.faheem()' : 'YN.go(YN.' + x[0] + ')';
+      return '<button class="hm-sec" onclick="' + fn + '"><span class="hm-sico">' + ic(x[2], 18) + '</span><b>' + x[1] + '</b><small>' + x[3] + '</small></button>';
+    }).join('') + '</div>';
+    h += '<div class="hm-plan"><div class="hm-ph"><b>خطتي</b><small>' + doneN + ' من ' + tot + ' درس</small></div>' +
+      '<div class="hm-pbar"><i style="width:' + p + '%"></i></div>' +
+      '<div class="hm-prow">' + S.slice(0, 4).map(function (sub, i) {
+        var n = 0; (sub.u || []).forEach(function (u) { n += (u.l || []).length; });
+        var d2 = doneIn(i);
+        return '<div class="hm-pitem"><b dir="auto">' + esc(sub.ar || sub.n) + '</b><small>' + d2 + '/' + n + '</small><span class="hm-pb"><i style="width:' + (n ? Math.round(d2 / n * 100) : 0) + '%"></i></span></div>';
+      }).join('') + '</div></div>';
     APP.innerHTML = h; window.scrollTo(0, 0);
+  }
+  function doneIn(i) { var d = JS('v2_done', {}), n = 0; Object.keys(d).forEach(function (k) { if (k.indexOf(i + '-') === 0) n++; }); return n; }
+  function hSearch(q, goFirst) {
+    var box = document.getElementById('hmRes'); if (!box) return;
+    q = (q || '').trim().toLowerCase();
+    if (!q) { box.innerHTML = ''; return; }
+    var out = [];
+    S.forEach(function (sub, i) {
+      if ((sub.ar || sub.n || '').toLowerCase().indexOf(q) >= 0) out.push({ i: i, sub: sub.ar || sub.n, t: 'مادة', fn: 'YN.subject(' + i + ')' });
+      (sub.u || []).forEach(function (u, j) {
+        (u.l || []).forEach(function (l, k) {
+          if ((l[0] || '').toLowerCase().indexOf(q) >= 0) out.push({ i: i, sub: sub.ar || sub.n, t: l[0], fn: 'YN.card2(' + i + ',' + j + ',' + k + ')' });
+        });
+      });
+    });
+    if (goFirst && out[0]) { eval(out[0].fn); return; }
+    box.innerHTML = out.length ? '<div class="hm-reslist">' + out.slice(0, 6).map(function (r) {
+      return '<button class="hm-res" onclick="' + r.fn + '"><b dir="auto">' + esc(r.t) + '</b><small>' + esc(r.sub) + '</small></button>';
+    }).join('') + '</div>' : '<div class="hm-reslist"><div class="hm-res"><b>مفيش نتيجة</b><small>جرّب كلمة تانية</small></div></div>';
+  }
+  function hAddExam() {
+    var name = prompt('اسم الامتحان؟');
+    if (!name) return;
+    var d = prompt('التاريخ؟ (سنة-شهر-يوم) مثال 2027-01-15');
+    if (!d) return;
+    var list = JS('v2_exams', []);
+    list.push({ name: name.trim(), date: d.trim() });
+    LS('v2_exams', JSON.stringify(list));
+    toast('اتضاف'); home();
   }
   function totalLessons() { var n = 0; S.forEach(function (s) { s.u.forEach(function (u) { n += u.l.length; }); }); return n; }
 
@@ -615,7 +666,7 @@
     window.scrollTo(0, 0);
   }
 
-  window.YN = { fitNav: fitNav, navHtml: navHtml, go: go, settings: settings, setRow: setRow, googleLink: googleLink, deleteAccount: deleteAccount, plans: plans, privacy: privacy, c2write: c2write, c2check: c2check, c2quiz: c2quiz, c2ans: c2ans, c2next: c2next, c2back: c2back, card2: card2, c2edit: c2edit, c2flag: c2flag, c2more2: c2more2, c2ask: c2ask, c2sheet: c2sheet, c2act: c2act, afterLogin: afterLogin, home: home, login: login, doLogin: doLogin, guest: guest, read: read, account: account, rename: rename, about: about, clearData: clearData, logout: logout, examPick: examPick, examUnits: examUnits, examStart: examStart, pickAnswer: pickAnswer, submitExam: submitExam, subjects: subjects, subject: subject, lesson: lessonScreen, finish: finish, cardScreen: cardScreen, cardStep: cardStep, flag: flag, correct: correct, studio: studio, play: play, answer: answer, card: cardScreen };
+  window.YN = { fitNav: fitNav, navHtml: navHtml, go: go, settings: settings, setRow: setRow, googleLink: googleLink, deleteAccount: deleteAccount, plans: plans, privacy: privacy, c2write: c2write, c2check: c2check, c2quiz: c2quiz, c2ans: c2ans, c2next: c2next, c2back: c2back, card2: card2, c2edit: c2edit, c2flag: c2flag, c2more2: c2more2, c2ask: c2ask, c2sheet: c2sheet, c2act: c2act, afterLogin: afterLogin, home: home, hSearch: hSearch, hAddExam: hAddExam, login: login, doLogin: doLogin, guest: guest, read: read, account: account, rename: rename, about: about, clearData: clearData, logout: logout, examPick: examPick, examUnits: examUnits, examStart: examStart, pickAnswer: pickAnswer, submitExam: submitExam, subjects: subjects, subject: subject, lesson: lessonScreen, finish: finish, cardScreen: cardScreen, cardStep: cardStep, flag: flag, correct: correct, studio: studio, play: play, answer: answer, card: cardScreen };
   if (LS('v2_user')) { home(); if (window.maybeFollow) window.maybeFollow(); } else login();
 })();
 
