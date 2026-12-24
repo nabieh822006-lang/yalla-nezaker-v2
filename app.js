@@ -126,10 +126,11 @@
       ['tools', 'الأدوات', 'grid', '٤ أدوات على دروسك'],
       ['faheem', 'فهيم', 'spark', 'المساعد الذكي'],
       ['examPick', 'الامتحانات', 'exam', 'امتحان سريع ومراجعة'],
+      ['rooms', 'غرفة المذاكرة', 'people', 'ذاكر مع أصحابك'],
       ['studio', 'الفيديوهات', 'play', VIDS.length + ' فيديو شرح']
     ];
     h += '<div class="hm-secs">' + SEC.map(function (x) {
-      var fn = x[0] === 'faheem' ? 'YN.faheem()' : 'YN.go(YN.' + x[0] + ')';
+      var fn = x[0] === 'faheem' ? 'YN.faheem()' : (x[0] === 'rooms' ? 'YN.rooms()' : 'YN.go(YN.' + x[0] + ')');
       return '<button class="hm-sec" onclick="' + fn + '"><span class="hm-sico">' + ic(x[2], 18) + '</span><b>' + x[1] + '</b><small>' + x[3] + '</small></button>';
     }).join('') + '</div>';
     h += '<div class="hm-plan"><div class="hm-ph"><b>خطتي</b><small>' + doneN + ' من ' + tot + ' درس</small></div>' +
