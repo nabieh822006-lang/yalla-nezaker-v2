@@ -125,10 +125,11 @@
     }).join('');
     var lbl = C.mode === 'check' ? 'صحح' : (C.mode === 'model' ? 'هات الإجابة' : 'اسأل');
     return '<div class="tc-composer"><div class="tc-chips">' + chips + '</div>' +
-      '<div class="tc-askbar"><button class="tc-askico" data-act="photo">' + ic('cam', 18) + '</button>' +
+      '<div class="tc-askbar">' +
+      '<button class="tc-send" data-act="send">' + esc(lbl) + (C.mode === 'summarize' || C.mode === 'quiz' ? ' -1' : '') + '</button>' +
       '<input id="tcAsk" dir="auto" placeholder="' + esc('اسأل عن الكارت · ' + left() + ' متبقي') + '">' +
-      '<button class="tc-askico" data-act="voice">' + ic('mic', 18) + '</button>' +
-      '<button class="tc-send" data-act="send">' + esc(lbl) + (C.mode === 'summarize' || C.mode === 'quiz' ? ' -1' : '') + '</button></div></div>';
+      '<button class="tc-askico" data-act="voice" title="صوت">' + ic('mic', 18) + '</button>' +
+      '<button class="tc-askico" data-act="photo" title="صورة">' + ic('cam', 18) + '</button></div></div>';
   }
 
   /* ===== الأحداث ===== */
