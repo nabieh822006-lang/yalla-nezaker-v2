@@ -95,23 +95,38 @@
     bootJitsi();
   }
 
+  /* meet.jit.si بيحقن بانر إضافة كروم جوّه الفيديو — ffmuc نسخة مجتمعية نضيفة */
+  var JITSI_DOMAIN = 'meet.ffmuc.net';
   function bootJitsi() {
     var box = document.getElementById('jitsiBox');
     if (!box) return;
     function make() {
       try {
-        R.api = new window.JitsiMeetExternalAPI('meet.jit.si', {
+        R.api = new window.JitsiMeetExternalAPI(JITSI_DOMAIN, {
           roomName: 'YallaNezaker-' + R.code,
           parentNode: box,
           width: '100%', height: '100%',
           userInfo: { displayName: myName() },
           configOverwrite: {
-            startWithAudioMuted: true, startWithVideoMuted: true, prejoinPageEnabled: false,
+            startWithAudioMuted: true, startWithVideoMuted: true,
+            prejoinPageEnabled: false, prejoinConfig: { enabled: false },
             disableDeepLinking: true, requireDisplayName: false, enableWelcomePage: false,
             toolbarButtons: [], notifications: [], disableThirdPartyRequests: true,
-            enableCalendarIntegration: false, hideConferenceSubject: true, enableInsecureRoomNameWarning: false, disableProfile: true
+            enableCalendarIntegration: false, chromeExtensionBanner: { disabled: true }, chromeExtensionId: '', desktopSharingChromeExtId: '', hideConferenceSubject: true, hideConferenceTimer: true,
+            hideParticipantsStats: true, enableInsecureRoomNameWarning: false, disableProfile: true,
+            defaultLanguage: 'ar', brandingRoom: '', disableInviteFunctions: true,
+            hideDisplayName: false, readOnlyName: true, disableTileEnlargement: false,
+            deeplinking: { disabled: true }, welcomePage: { disabled: true },
+            disablePolls: true, disableReactions: true, disableChat: true, disableFilmstrip: false,
+            filmstrip: { disableTopPanel: true }
           },
-          interfaceConfigOverwrite: { TOOLBAR_BUTTONS: [], SHOW_JITSI_WATERMARK: false, DISABLE_JOIN_LEAVE_NOTIFICATIONS: true, MOBILE_APP_PROMO: false, HIDE_INVITE_MORE_HEADER: true }
+          interfaceConfigOverwrite: {
+            TOOLBAR_BUTTONS: [], SHOW_JITSI_WATERMARK: false, SHOW_BRAND_WATERMARK: false,
+            SHOW_WATERMARK_FOR_GUESTS: false, SHOW_POWERED_BY: false,
+            DISABLE_JOIN_LEAVE_NOTIFICATIONS: true, MOBILE_APP_PROMO: false,
+            HIDE_INVITE_MORE_HEADER: true, DISABLE_FOCUS_INDICATOR: true,
+            DEFAULT_BACKGROUND: '#081B31', GENERATE_ROOMNAMES_ON_WELCOME_PAGE: false
+          }
         });
         R.cam = false; R.mic = false;
         paintBar();
@@ -138,7 +153,7 @@
     }
     if (window.JitsiMeetExternalAPI) return make();
     var s = document.createElement('script');
-    s.src = 'https://meet.jit.si/external_api.js';
+    s.src = 'https://' + JITSI_DOMAIN + '/external_api.js';
     s.onload = make;
     s.onerror = function () { box.innerHTML = '<div class="rm-jerr">مش قادر أحمّل المكالمة — اتأكد من النت</div>'; };
     document.head.appendChild(s);
@@ -183,13 +198,18 @@
   function roomPanel() {
     var parts = [];
     try { parts = R.api.getParticipantsInfo() || []; } catch (e) {}
+    var rows = parts.slice();
+    var hasSelf = rows.some(function (p) { return (p.displayName || '') === myName(); });
+    if (!hasSelf) rows.unshift({ participantId: 'self', displayName: myName() + ' (أنت)', self: true });
     var h = '<div class="rm-sheet" id="rmSheet"><div class="rm-sh"><b>المشاركين</b><button class="rm-x" onclick="YN.roomPanelClose()">×</button></div>' +
       '<button class="rm-all" onclick="YN.roomMuteAll()">' + ic('micoff', 16) + ' اكتم الكل</button>' +
-      parts.map(function (p) {
+      rows.map(function (p) {
+        var self = p.self || p.participantId === 'self';
         return '<div class="rm-prow"><b dir="auto">' + esc(p.displayName || 'مشارك') + '</b>' +
+          (self ? '<small class="rm-self">صاحب الغرفة</small>' :
           '<button class="rm-mini" onclick="YN.roomCtrl(\'' + p.participantId + '\',\'cam\')">' + ic('camoff', 15) + ' كام</button>' +
           '<button class="rm-mini" onclick="YN.roomCtrl(\'' + p.participantId + '\',\'mic\')">' + ic('micoff', 15) + ' مايك</button>' +
-          '<button class="rm-mini rm-k" onclick="YN.roomKick(\'' + p.participantId + '\')">' + ic('kick', 15) + '</button></div>';
+          '<button class="rm-mini rm-k" onclick="YN.roomKick(\'' + p.participantId + '\')">' + ic('kick', 15) + '</button>') + '</div>';
       }).join('') + '</div>';
     var w = document.createElement('div'); w.className = 'rm-modal'; w.id = 'rmModal'; w.innerHTML = h;
     document.body.appendChild(w);
