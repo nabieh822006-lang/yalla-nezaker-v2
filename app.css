@@ -381,3 +381,4 @@ bdi{unicode-bidi:isolate}
 .tl-filelbl{position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:6px}
 .tl-filelbl input{position:absolute;inset:0;opacity:0;cursor:pointer}
 .tl-pdfname{font-size:12px;color:#7A8798;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tl-line{margin-bottom:7px}
