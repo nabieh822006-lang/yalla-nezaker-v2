@@ -171,9 +171,22 @@ bdi{unicode-bidi:isolate}
 .tc-paper-chip{background:#fff;border:1px solid #E3E7EF;border-radius:4px;padding:2px 8px;font-size:12px;color:#0A2440;font-weight:600}
 .tc-paper-lbl{font-size:12.5px;color:#626E82}
 .tc-paper-body{font-size:17px;line-height:1.9;color:#202C42;margin:0}
-.tc-steps{list-style:none;margin:0;padding:0;counter-reset:st}
-.tc-steps li{counter-increment:st;position:relative;padding:0 0 0 34px;margin-bottom:10px;font-size:17px;line-height:1.9;color:#202C42}
-.tc-steps li::before{content:counter(st);position:absolute;left:0;top:6px;width:22px;height:22px;border-radius:50%;background:#fff;border:1px solid #C6CEDD;color:#0A2440;font-size:12px;font-weight:600;display:grid;place-items:center;font-family:inherit}
+.tc-steps{display:flex;flex-direction:column;gap:9px}
+.tc-steps-hd{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:center;font-size:11.5px;font-weight:600;color:#8A94A3;padding-bottom:7px;border-bottom:1px solid #E3E7EF}
+.tc-steps.has-r .tc-steps-hd{grid-template-columns:28px 1fr auto}
+.tc-step{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start}
+.tc-steps.has-r .tc-step{grid-template-columns:28px 1fr auto}
+.tc-stepn{width:28px;height:28px;border-radius:9px;background:#fff;border:1px solid #DDE3EC;color:#0A2440;font-size:12.5px;font-weight:700;display:grid;place-items:center;direction:ltr;font-variant-numeric:tabular-nums}
+.tc-stept{font-size:17px;line-height:1.85;color:#202C42;padding-top:2px}
+.tc-stepr::before{content:'= ';opacity:.45;font-weight:700}
+.tc-stepr{font-size:15px;line-height:1.7;font-weight:700;color:#0A2440;background:#E7F6EE;border-radius:10px;padding:2px 10px;margin-top:3px;white-space:nowrap;direction:ltr;font-variant-numeric:tabular-nums}
+@media(max-width:600px){
+.tc-steps.has-r .tc-step{grid-template-columns:28px 1fr}
+.tc-steps.has-r .tc-steps-hd{grid-template-columns:28px 1fr}
+.tc-steps.has-r .tc-steps-hd span:nth-child(3){display:none}
+.tc-stepr{grid-column:2;justify-self:start;margin-top:6px;white-space:normal;direction:ltr;max-width:100%}
+.tc-stept{font-size:16px}
+}
 .tc-sum{margin:0;padding:0 0 0 18px}
 .tc-sum li{font-size:16px;line-height:1.85;color:#202C42;margin-bottom:8px}
 .tc-idea{margin-top:18px;border-top:1px solid #EFF2F7}
