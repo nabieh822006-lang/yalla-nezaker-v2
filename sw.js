@@ -1,7 +1,7 @@
 /* يلا نذاكر — offline shell */
-var C = 'yn-v2-1';
+var C = 'yn-g1372';
 var SHELL = ['./', 'index.html', 'app.css', 'curriculum.js', 'videos.js', 'follow.js', 'app.js', 'strings.js', 'card.js', 'library.js', 'tools.js', 'faheem.js', 'rooms.js', 'manifest.webmanifest',
-  'vendor/pdfjs/pdf.min.js', 'vendor/pdfjs/pdf.worker.min.js', 'fonts/sans-arabic.woff2', 'fonts/sans-latin.woff2'];
+  'vendor/pdfjs/pdf.min.js', 'vendor/pdfjs/pdf.worker.min.js', 'vendor/firebase/firebase-app-compat.js', 'vendor/firebase/firebase-auth-compat.js', 'fonts/sans-arabic.woff2', 'fonts/sans-latin.woff2'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(C).then(function (c) { return c.addAll(SHELL).catch(function () {}); }).then(function () { return self.skipWaiting(); }));
 });
