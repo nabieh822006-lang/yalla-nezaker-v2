@@ -74,15 +74,19 @@
   function login() {
     NAV.innerHTML = ''; ST.screen = 'login';
     var nm = LS('v2_user') || '';
-    APP.innerHTML = '<div style="padding:40px 6px 0;text-align:center">' +
+    var gi = '<svg viewBox="0 0 48 48" width="19" height="19"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
+    APP.innerHTML = '<div style="padding:34px 6px 0;text-align:center">' +
       '<div style="width:74px;height:74px;border-radius:22px;background:var(--nv);color:var(--gold);display:grid;place-items:center;margin:0 auto 16px">' + ic('book', 34) + '</div>' +
       '<h1 style="font-size:24px;margin-bottom:8px">يلا نذاكر</h1>' +
-      '<p style="font-size:13px;color:var(--mut);line-height:1.8;margin-bottom:26px">رفيقك في المذاكرة — ٩ مواد، ' + totalLessons() + ' درس، و' + VIDS.length + ' فيديو شرح</p>' +
-      '<div class="card" style="text-align:right"><b style="font-size:13.5px;display:block;margin-bottom:8px">اسمك إيه؟</b>' +
+      '<p style="font-size:13px;color:var(--mut);line-height:1.8;margin-bottom:20px">رفيقك في المذاكرة — ٩ مواد، ' + totalLessons() + ' درس، و' + VIDS.length + ' فيديو شرح</p>' +
+      '<div class="card" style="text-align:right">' +
+      '<button class="btn gsign" onclick="YN.googleSignIn()">' + gi + '<span>الدخول بحساب جوجل</span></button>' +
+      '<div class="or"><i></i><span>أو بالاسم</span><i></i></div>' +
+      '<b style="font-size:13.5px;display:block;margin-bottom:8px">اسمك إيه؟</b>' +
       '<input id="lname" type="text" value="' + esc(nm) + '" placeholder="اكتب اسمك">' +
       '<button class="btn" style="margin-top:12px" onclick="YN.doLogin()">ابدأ المذاكرة</button>' +
       '<button class="btn gh" style="margin-top:8px" onclick="YN.guest()">دخول كضيف</button></div>' +
-      '<p style="font-size:11.5px;color:var(--mut);margin-top:16px;line-height:1.7">حسابك محفوظ على جهازك — تقدر تربطه بإيميل بعدين.</p></div>';
+      '<p style="font-size:11.5px;color:var(--mut);margin-top:16px;line-height:1.7">حسابك محفوظ على جهازك — تقدر تربطه بجوجل بعدين من «حسابي».</p></div>';
   }
   function doLogin() {
     var v = (document.getElementById('lname') || {}).value || '';
@@ -92,12 +96,48 @@
   function guest() { LS('v2_user', 'ضيف'); home(); }
   function afterLogin() { home(); if (window.maybeFollow) window.maybeFollow(); }
 
+  /* ===== الدخول بجوجل (Firebase Auth) ===== */
+  var FBC = { apiKey: 'AIzaSyBU-yVhdMtaXyos7CqLsp30CWb3JODPIZI', authDomain: 'yalla-nezaker.firebaseapp.com', projectId: 'yalla-nezaker' };
+  var fbAuth = null;
+  function fbReady() {
+    if (fbAuth) return fbAuth;
+    if (!window.firebase || !firebase.initializeApp) return null;
+    try { if (!firebase.apps.length) firebase.initializeApp(FBC); fbAuth = firebase.auth(); } catch (e) { return null; }
+    return fbAuth;
+  }
+  function saveProfile(u) {
+    var nm = (u.displayName || '').trim() || (u.email || '').split('@')[0] || 'صاحب الحساب';
+    LS('v2_user', nm); LS('v2_email', u.email || ''); LS('v2_photo', u.photoURL || ''); LS('v2_uid', u.uid || '');
+  }
+  function googleSignIn() {
+    var a = fbReady();
+    if (!a) return toast('محتاج نت عشان تدخل بحساب جوجل');
+    var pr = new firebase.auth.GoogleAuthProvider();
+    pr.setCustomParameters({ prompt: 'select_account' });
+    var andr = /Android|wv\)/i.test(navigator.userAgent);
+    if (andr) { a.signInWithRedirect(pr).catch(function () { toast('حصلت مشكلة في الدخول — جرّب بالاسم'); }); return; }
+    toast('بنجهز الدخول…');
+    a.signInWithPopup(pr).then(function (r) {
+      if (r && r.user) { saveProfile(r.user); afterLogin(); toast('أهلاً ' + (LS('v2_user') || '') + ' ✓'); }
+    }).catch(function (e) {
+      var c = (e && e.code) || '';
+      if (c === 'auth/popup-blocked' || c === 'auth/operation-not-supported-in-this-environment' || c === 'auth/cancelled-popup-request') { a.signInWithRedirect(pr); return; }
+      if (c === 'auth/popup-closed-by-user') return;
+      toast('الدخول بجوجل مش شغال دلوقتي — جرّب بالاسم');
+    });
+  }
+  function fbWatch() {
+    var a = fbReady(); if (!a) return;
+    a.getRedirectResult().then(function (r) { if (r && r.user) { saveProfile(r.user); afterLogin(); } }).catch(function () {});
+  }
+
   /* ===== home ===== */
   function pct() {
     var d = done(), n = 0, t = 0;
     S.forEach(function (s, i) { s.u.forEach(function (u, j) { u.l.forEach(function (l, k) { t++; if (d[lkey(i, j, k)]) n++; }); }); });
     return t ? Math.round(n / t * 100) : 0;
   }
+  function avIn(ch) { var ph = LS('v2_photo') || ''; return ph ? '<img src="' + esc(ph) + '" alt="" referrerpolicy="no-referrer">' : esc(ch); }
   function home() {
     nav('home'); ST.screen = 'home';
     var last = JS(KEYS.last, null), p = pct(), nm = (LS('v2_user') || '').trim();
@@ -105,7 +145,7 @@
     var exams = JS('v2_exams', []);
     var h = '';
     h += '<div class="hm-top"><div class="hm-hi"><small>' + (nm ? 'أهلاً ' + esc(nm.slice(0, 14)) : 'أهلاً بيك') + '</small><b>عايز تعمل إيه النهاردة؟</b></div>' +
-      '<button class="hm-av" onclick="YN.go(YN.account)">' + esc((nm || 'ي').slice(0, 1)) + '</button></div>';
+      '<button class="hm-av" onclick="YN.go(YN.account)">' + avIn((nm || 'ي').slice(0, 1)) + '</button></div>';
     h += '<div class="hm-search">' + ic('search', 17) + '<input id="hmQ" placeholder="دوّر على درس أو مادة" oninput="YN.hSearch(this.value)" onkeydown="if(event.key===\'Enter\')YN.hSearch(this.value,1)"></div><div id="hmRes"></div>';
     if (last) {
       var l = lesson(last.i, last.j, last.k);
@@ -633,7 +673,10 @@
     if (v == null) return;
     var st = JS('v2_set', {}); st[k] = v.trim(); LS('v2_set', JSON.stringify(st)); settings();
   }
-  function googleLink() { toast('ربط جوجل هيشتغل بعد ما نضيف الحساب'); }
+  function googleLink() {
+    if (LS('v2_email')) return toast('حسابك مربوط بجوجل: ' + LS('v2_email'));
+    googleSignIn();
+  }
   function deleteAccount() {
     if (!confirm('حذف الحساب نهائي؟ كل بياناتك هتتمسح ومفيش رجوع.')) return;
     if (!confirm('تأكيد أخير: امسح الحساب؟')) return;
@@ -643,7 +686,8 @@
   function privacy() { nav('home'); APP.innerHTML = '<div class="c2hdr"><span onclick="YN.go(YN.account)" style="cursor:pointer;color:#5A6B80">' + ic('back', 15) + '</span><i class="c2bar"></i><div class="c2path"><b>سياسة الخصوصية</b></div></div><div class="accBody"><div class="accCard"><div class="body-text" dir="auto" style="font-size:13.5px;line-height:2">بياناتك (اسمك، تقدّمك، نتائج امتحاناتك) بتتخزن على جهازك. مش بنبيع بياناتك ولا بنشاركها مع أي حد. لو مسحت التطبيق أو مسحت بيانات التقدّم، البيانات بتتمسح نهائياً.</div></div></div>'; window.scrollTo(0, 0); }
   function logout() {
     if (!confirm('تسجيل الخروج؟ بيانات التقدّم هتفضل محفوظة على الجهاز.')) return;
-    LS('v2_user', ''); login();
+    var a = fbReady(); if (a) { try { a.signOut().catch(function () { }); } catch (e) { } }
+    LS('v2_user', ''); LS('v2_email', ''); LS('v2_photo', ''); LS('v2_uid', ''); login();
   }
   function clearData() {
     if (!confirm('متأكد إنك عايز تمسح كل بيانات التقدّم والامتحانات؟')) return;
@@ -668,8 +712,9 @@
     window.scrollTo(0, 0);
   }
 
-  window.YN = { fitNav: fitNav, navHtml: navHtml, go: go, settings: settings, setRow: setRow, googleLink: googleLink, deleteAccount: deleteAccount, plans: plans, privacy: privacy, c2write: c2write, c2check: c2check, c2quiz: c2quiz, c2ans: c2ans, c2next: c2next, c2back: c2back, card2: card2, c2edit: c2edit, c2flag: c2flag, c2more2: c2more2, c2ask: c2ask, c2sheet: c2sheet, c2act: c2act, afterLogin: afterLogin, home: home, hSearch: hSearch, hAddExam: hAddExam, login: login, doLogin: doLogin, guest: guest, read: read, account: account, rename: rename, about: about, clearData: clearData, logout: logout, examPick: examPick, examUnits: examUnits, examStart: examStart, pickAnswer: pickAnswer, submitExam: submitExam, subjects: subjects, subject: subject, lesson: lessonScreen, finish: finish, cardScreen: cardScreen, cardStep: cardStep, flag: flag, correct: correct, studio: studio, play: play, answer: answer, card: cardScreen };
+  window.YN = { fitNav: fitNav, navHtml: navHtml, go: go, settings: settings, setRow: setRow, googleLink: googleLink, googleSignIn: googleSignIn, deleteAccount: deleteAccount, plans: plans, privacy: privacy, c2write: c2write, c2check: c2check, c2quiz: c2quiz, c2ans: c2ans, c2next: c2next, c2back: c2back, card2: card2, c2edit: c2edit, c2flag: c2flag, c2more2: c2more2, c2ask: c2ask, c2sheet: c2sheet, c2act: c2act, afterLogin: afterLogin, home: home, hSearch: hSearch, hAddExam: hAddExam, login: login, doLogin: doLogin, guest: guest, read: read, account: account, rename: rename, about: about, clearData: clearData, logout: logout, examPick: examPick, examUnits: examUnits, examStart: examStart, pickAnswer: pickAnswer, submitExam: submitExam, subjects: subjects, subject: subject, lesson: lessonScreen, finish: finish, cardScreen: cardScreen, cardStep: cardStep, flag: flag, correct: correct, studio: studio, play: play, answer: answer, card: cardScreen };
   if (LS('v2_user')) { home(); if (window.maybeFollow) window.maybeFollow(); } else login();
+  fbWatch();
 })();
 
   /* ===== عزل الاتجاه: أي نص لاتيني أو رقم جوه سطر عربي ===== */
