@@ -27,10 +27,7 @@
   function library(tab) {
     if (tab) TAB = tab;
     NAV.style.display = '';
-    var items = [['home', 'الرئيسية', 'home'], ['subjects', 'منهجي', 'book'], ['library', 'مكتبتي', 'card'], ['account', 'حسابي', 'user']];
-    NAV.innerHTML = items.map(function (x) {
-      return '<a class="' + (x[0] === 'library' ? 'on' : '') + '" onclick="YN.go(YN.' + x[0] + ')">' + ic(x[2], 20) + x[1] + '</a>';
-    }).join('');
+    NAV.innerHTML = YN.navHtml ? YN.navHtml('library') : '';
     var h = '<div class="lib-hdr"><h1>مكتبتي</h1></div>';
     h += '<div class="lib-search">' + ic('search', 17) + '<input id="libQ" placeholder="دوّر في مكتبتك" oninput="YN.libSearch(this.value)"></div>';
     h += '<div class="lib-tabs">' + TABS.map(function (t) {
@@ -39,6 +36,7 @@
     h += '<div id="libBody">' + body() + '</div>';
     APP.innerHTML = h;
     window.scrollTo(0, 0);
+    if (YN.fitNav) YN.fitNav();
   }
 
   function empty(icon, title, sub, btn) {
