@@ -224,7 +224,7 @@
     var next = list.filter(function (x) { return x.at >= t1; });
     function row(x) {
       var hh = ('0' + x.at.getHours()).slice(-2) + ':' + ('0' + x.at.getMinutes()).slice(-2);
-      var dd = x.at.getDate() + '/' + (x.at.getMonth() + 1);
+      var dd = (x.at >= t0 && x.at < t1) ? 'النهاردة' : (x.at.getDate() + '/' + (x.at.getMonth() + 1));
       return '<div class="tk-row"' + (x.fn ? ' onclick="' + x.fn + '"' : '') + '>' +
         '<span class="tk-time"><b dir="ltr">' + hh + '</b><small>' + dd + '</small></span>' +
         '<span class="tk-dot' + (x.k === 'امتحانات' ? ' is-exam' : '') + '"></span>' +
