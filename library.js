@@ -62,7 +62,7 @@
       if (!mf.length) return empty('file', 'مفيش ملفات لسه', 'أي درس تفتح كارت أو ملخص بتاعه هيتسجل هنا', ['افتح منهجي', 'YN.subjects()']);
       return '<div class="lib-list">' + mf.map(function (f) {
         var d = new Date(f.at), ds = d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear();
-        return '<div class="lib-fav" onclick="YN.card2(' + f.i + ',' + f.j + ',' + f.k + ')"><span class="lib-sico">' + ic('card', 16) + '</span>' +
+        return '<div class="lib-fav" onclick="YN.card2(' + f.i + ',' + f.j + ',' + f.k + ')"><span class="lib-sico">' + ic('file', 16) + '</span>' +
           '<div class="lib-sbody"><b dir="auto">' + esc(window.lName ? window.lName(f.t) : f.t) + '</b><small>' + esc(f.sub) + ' · ' + ds + '</small></div></div>';
       }).join('') + '</div>';
     }
