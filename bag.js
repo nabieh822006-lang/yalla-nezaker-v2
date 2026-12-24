@@ -76,6 +76,6 @@
       return '<div class="bag-row"><span class="bag-ico">' + ic(isImg ? 'img' : 'file', 18) + '</span>' +
         '<div class="bag-b" onclick="YN.bagOpen(\'' + f.id + '\')"><b dir="auto">' + esc(f.name) + '</b><small>' + size(f.size) + ' · ' + ds + '</small></div>' +
         '<button class="bag-del" onclick="YN.bagDelete(\'' + f.id + '\')" aria-label="مسح">' + ic('trash', 16) + '</button></div>';
-    }).join('') + '</div><button class="lib-add" onclick="YN.bagUpload()">+ ضيف ملف</button>';
+    }).join('') + '</div>';
   };
 })();
