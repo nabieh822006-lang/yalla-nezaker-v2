@@ -105,6 +105,39 @@
     return String(t).replace(/[\uFB50-\uFDFF\uFE70-\uFEFF]/g, function (c) { try { return c.normalize('NFKC'); } catch (e) { return c; } })
       .replace(/(?:[\u0621-\u064A]\s){2,}[\u0621-\u064A]/g, function (run) { return run.replace(/\s/g, '').split('').reverse().join(''); });
   }
+  /* يبني سطور من items بمواضعها: نفس الـy = سطر، والفرق في x = مسافة */
+  function pageText(pg) {
+    var its = (pg.items || []).filter(function (it) { return it && it.str && it.str.trim(); });
+    var lines = [];
+    its.forEach(function (it) {
+      var y = Math.round(it.transform[5]), x = it.transform[4];
+      var str = it.str;
+      try { str = str.normalize('NFKC'); } catch (e) {}
+      var w = it.width || 0;
+      var line = null;
+      for (var i = 0; i < lines.length; i++) { if (Math.abs(lines[i].y - y) <= 2) { line = lines[i]; break; } }
+      if (!line) { line = { y: y, items: [] }; lines.push(line); }
+      line.items.push({ x: x, w: w, s: str });
+    });
+    lines.sort(function (a, b) { return b.y - a.y; });
+    return lines.map(function (ln) {
+      var ar = 0, la = 0;
+      ln.items.forEach(function (t) { ar += (t.s.match(/[\u0600-\u06FF]/g) || []).length; la += (t.s.match(/[A-Za-z]/g) || []).length; });
+      var rtl = ar > la;
+      ln.items.sort(function (a, b) { return rtl ? b.x - a.x : a.x - b.x; });
+      var out = '', prev = null;
+      ln.items.forEach(function (t) {
+        if (prev) {
+          var cw = Math.max(1, (prev.w || 0) / Math.max(1, prev.s.length));
+          var gap = rtl ? (prev.x - (t.x + (t.w || 0))) : (t.x - (prev.x + (prev.w || 0)));
+          if (gap > 0.25 * cw) out += ' ';
+        }
+        out += t.s;
+        prev = t;
+      });
+      return out.replace(/\s+/g, ' ').trim();
+    }).filter(function (x) { return x; }).join('\n');
+  }
   function tPdf(inp) {
     var f = inp.files && inp.files[0];
     if (!f) return;
@@ -119,8 +152,7 @@
         for (var i = 1; i <= Math.min(pdf.numPages, 30); i++) jobs.push(pdf.getPage(i).then(function (pg) { return pg.getTextContent(); }));
         return Promise.all(jobs);
       }).then(function (pages) {
-        var txt = pages.map(function (p) { return p.items.map(function (it) { return it.str; }).join(' '); }).join('\n\n').replace(/\s+/g, ' ').trim();
-        txt = fixAr(txt);
+        var txt = pages.map(pageText).join('\n\n').trim();
         LS('v2_pdftext', txt);
         if (box) { box.setAttribute('dir', tdir(txt)); box.style.textAlign = tdir(txt) === 'ltr' ? 'left' : 'right'; box.innerHTML = txt.split(/(?<=[.!?؟])\s+/).map(function (s) { return '<span class="tl-s">' + esc(s) + '</span> '; }).join(''); }
       }).catch(function () { if (box) box.innerHTML = '<span class="tl-err">مش قادر أقرا الملف ده — جرّب PDF تاني.</span>'; });
