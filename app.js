@@ -491,27 +491,29 @@
     APP.innerHTML = h; window.scrollTo(0, 0);
   }
 
-  /* ===== حسابي ===== */
+  /* ===== حسابي (شكل ذاكرلي) ===== */
   function account() {
     nav('home'); ST.screen = 'account';
     var name = LS('v2_user') || 'طالب', done = JS(KEYS.done, {}), res = JS('v2_results', []);
     var doneN = Object.keys(done).length, tot = 0, sum = 0;
     res.forEach(function (r) { tot += r.total; sum += r.score; });
     var pct = tot ? Math.round(sum / tot * 100) : 0;
-    var h = '<div class="hero"><h1>حسابي</h1><p>بياناتك وتقدّمك على الجهاز ده</p></div>';
-    h += '<div class="card" style="display:flex;align-items:center;gap:12px"><div style="width:52px;height:52px;border-radius:16px;background:var(--nv);color:#fff;display:grid;place-items:center;font-size:20px;font-weight:700">' + esc(name.slice(0, 1)) + '</div><div style="flex:1"><b style="font-size:15px">' + esc(name) + '</b><small class="muted" style="display:block;margin-top:3px">حساب محفوظ على الجهاز</small></div></div>';
-    h += '<div class="grid2"><div class="tile"><b>' + doneN + '</b><small>درس خلصته</small></div><div class="tile"><b>' + res.length + '</b><small>امتحان</small></div></div>';
-    h += '<div class="grid2"><div class="tile"><b>' + pct + '%</b><small>متوسط الامتحانات</small></div><div class="tile"><b>' + S.length + '</b><small>مواد</small></div></div>';
-    if (res.length) {
-      h += '<h2 class="h">آخر الامتحانات</h2>' + res.slice(-6).reverse().map(function (r) {
-        return '<div class="row"><span class="ic">' + ic('exam', 16) + '</span><div style="flex:1"><b dir="auto" style="font-size:13px">' + esc(r.name) + '</b><small>' + new Date(r.at).toLocaleDateString('ar-EG') + '</small></div><span class="chip' + (r.score / r.total >= .5 ? ' gold' : '') + '">' + r.score + '/' + r.total + '</span></div>';
-      }).join('');
-    }
-    h += '<h2 class="h">إعدادات</h2>';
-    h += '<div class="row click" onclick="YN.rename()"><span class="ic">' + ic('user', 16) + '</span><div style="flex:1"><b style="font-size:13px">تغيير الاسم</b></div><span style="color:#B6C0CE">' + ic('chev', 15) + '</span></div>';
-    h += '<div class="row click" onclick="YN.go(YN.about)"><span class="ic">' + ic('bulb', 16) + '</span><div style="flex:1"><b style="font-size:13px">عن البرنامج</b></div><span style="color:#B6C0CE">' + ic('chev', 15) + '</span></div>';
-    h += '<div class="row click" onclick="YN.clearData()"><span class="ic" style="color:#A32A2A">' + ic('trash', 16) + '</span><div style="flex:1"><b style="font-size:13px;color:#A32A2A">مسح بيانات التقدّم</b></div></div>';
-    h += '<button class="btn gh" onclick="YN.logout()" style="margin-top:14px">' + ic('lock', 16) + ' تسجيل الخروج</button>';
+    var email = LS('v2_email') || 'حساب على الجهاز';
+    var h = '<div class="accHero"><div class="accAv">' + esc(name.slice(0, 1)) + '<span class="accCam">' + ic('user', 11) + '</span></div><b class="accName">' + esc(name) + '</b><span class="accMail">' + esc(email) + '</span></div>';
+    h += '<div class="accBody">';
+    h += '<div class="accRow2">' +
+      '<div class="accCard click" onclick="YN.rename()"><span class="accIc">' + ic('user', 16) + '</span><b>تعديل البيانات</b><small>الاسم والإيميل</small></div>' +
+      '<div class="accCard click" onclick="YN.googleLink()"><span class="accIc">' + ic('lock', 16) + '</span><b>حساب جوجل</b><small>' + (LS('v2_email') ? 'مربوط' : 'مش مربوط') + '</small></div></div>';
+    h += '<div class="accCard click" style="margin-top:10px" onclick="YN.go(YN.settings)"><span class="accIc">' + ic('bulb', 16) + '</span><b>الإعدادات</b><small>مذكرتك والشرح والشكل</small><span class="accChev">' + ic('chev', 15) + '</span></div>';
+    h += '<div class="accSec">عن يلا نذاكر</div>';
+    h += '<div class="accList">' +
+      '<div class="accItem" onclick="YN.go(YN.plans)"><span class="accIc">' + ic('star', 15) + '</span><div><b>الباقات والاشتراك</b><small>النسخة المجانية والمدفوعة</small></div><span class="accChev">' + ic('chev', 15) + '</span></div>' +
+      '<div class="accItem" onclick="YN.go(YN.privacy)"><span class="accIc">' + ic('lock', 15) + '</span><div><b>سياسة الخصوصية</b><small>كيف نتعامل مع بياناتك</small></div><span class="accChev">' + ic('chev', 15) + '</span></div>' +
+      '<div class="accItem" onclick="YN.go(YN.about)"><span class="accIc">' + ic('bulb', 15) + '</span><div><b>عن التطبيق</b><small>يلا نذاكر — رفيقك في المذاكرة</small></div><span class="accChev">' + ic('chev', 15) + '</span></div></div>';
+    h += '<div class="accStats"><div><b>' + doneN + '</b><small>درس خلصته</small></div><div><b>' + res.length + '</b><small>امتحان</small></div><div><b>' + pct + '%</b><small>المتوسط</small></div></div>';
+    h += '<button class="btn gh" style="margin-top:14px" onclick="YN.logout()">تسجيل الخروج</button>';
+    h += '<div class="accDanger"><b>منطقة الخطر</b><small>حذف الحساب نهائي — حسابك وكل بياناتك بيتمسحوا ومالهمش رجوع.</small><button onclick="YN.deleteAccount()">حذف الحساب</button></div>';
+    h += '</div>';
     APP.innerHTML = h; window.scrollTo(0, 0);
   }
   function rename() {
@@ -524,6 +526,55 @@
       '<div class="card"><div class="body-text" dir="auto" style="font-size:14px;line-height:2">يلا نذاكر — رفيقك في المذاكرة: شرح لكل درس، كارت تلخيص، أسئلة، فيديوهات، وامتحانات بمؤقت ومراجعة أخطاء.<br><br>' + S.length + ' مواد · ' + S.reduce(function (a, s) { return a + s.u.reduce(function (b, u) { return b + u.l.length; }, 0); }, 0) + ' درس · ' + VIDS.length + ' فيديو شرح.<br><br>النسخة: 2.0</div></div>';
     window.scrollTo(0, 0);
   }
+  function clearData() {
+    if (!confirm('متأكد إنك عايز تمسح كل بيانات التقدّم والامتحانات؟')) return;
+    LS(KEYS.done, '{}'); LS('v2_results', '[]'); account();
+  }
+
+  /* ===== studio ===== */
+  function settings() {
+    nav('home'); ST.screen = 'settings';
+    var st = JS('v2_set', {});
+    var rows = [
+      ['مذكرتك', [
+        ['school', 'عنك ومذكرتك', st.school || 'مدرسة', 'school'],
+        ['bulb', 'الشرح والمخرجات', st.out || 'عربي · عامية مصرية', 'out']
+      ]],
+      ['الشكل والصوت', [
+        ['star', 'الشكل والخط', st.theme || 'فاتح', 'theme'],
+        ['play', 'الصوت', st.voice || 'القراءة: عادي', 'voice']
+      ]],
+      ['التطبيق والحساب', [
+        ['user', 'التطبيق والمساعدة', 'الدليل والجولة التعريفية والمشاركة', 'help'],
+        ['lock', 'الأمان والنسخ الاحتياطي', 'البصمة وربط جوجل ونسخة على درايف', 'backup']
+      ]]
+    ];
+    var h = '<div class="c2hdr"><span onclick="YN.go(YN.account)" style="cursor:pointer;color:#5A6B80">' + ic('back', 15) + '</span><i class="c2bar"></i><div class="c2path"><b>الإعدادات</b></div></div>';
+    h += '<div class="accBody">';
+    rows.forEach(function (g) {
+      h += '<div class="accSec">' + g[0] + '</div><div class="accList">' + g[1].map(function (r) {
+        return '<div class="accItem" onclick="YN.setRow(\'' + r[3] + '\')"><span class="accIc">' + ic(r[0], 15) + '</span><div><b>' + r[1] + '</b><small>' + esc(r[2]) + '</small></div><span class="accChev">' + ic('chev', 15) + '</span></div>';
+      }).join('') + '</div>';
+    });
+    h += '</div>';
+    APP.innerHTML = h; window.scrollTo(0, 0);
+  }
+  function setRow(k) {
+    if (k === 'theme') { toast('الوضع الفاتح هو الوحيد المتاح حالياً'); return; }
+    if (k === 'help') { return about(); }
+    if (k === 'backup') { toast('النسخة الاحتياطية بتحصل تلقائياً على الجهاز'); return; }
+    var v = prompt('اكتب القيمة:', (JS('v2_set', {}) || {})[k] || '');
+    if (v == null) return;
+    var st = JS('v2_set', {}); st[k] = v.trim(); LS('v2_set', JSON.stringify(st)); settings();
+  }
+  function googleLink() { toast('ربط جوجل هيشتغل بعد ما نضيف الحساب'); }
+  function deleteAccount() {
+    if (!confirm('حذف الحساب نهائي؟ كل بياناتك هتتمسح ومفيش رجوع.')) return;
+    if (!confirm('تأكيد أخير: امسح الحساب؟')) return;
+    localStorage.clear(); login();
+  }
+  function plans() { nav('home'); APP.innerHTML = '<div class="c2hdr"><span onclick="YN.go(YN.account)" style="cursor:pointer;color:#5A6B80">' + ic('back', 15) + '</span><i class="c2bar"></i><div class="c2path"><b>الباقات والاشتراك</b></div></div><div class="accBody"><div class="accCard"><b>النسخة المجانية</b><small>كل الدروس والفيديوهات والكارت والامتحانات — بدون مقابل.</small></div><div class="accCard" style="margin-top:10px"><b>النسخة المدفوعة</b><small>قيد التجهيز — هتعرف أول ما تفتح.</small></div></div>'; window.scrollTo(0, 0); }
+  function privacy() { nav('home'); APP.innerHTML = '<div class="c2hdr"><span onclick="YN.go(YN.account)" style="cursor:pointer;color:#5A6B80">' + ic('back', 15) + '</span><i class="c2bar"></i><div class="c2path"><b>سياسة الخصوصية</b></div></div><div class="accBody"><div class="accCard"><div class="body-text" dir="auto" style="font-size:13.5px;line-height:2">بياناتك (اسمك، تقدّمك، نتائج امتحاناتك) بتتخزن على جهازك. مش بنبيع بياناتك ولا بنشاركها مع أي حد. لو مسحت التطبيق أو مسحت بيانات التقدّم، البيانات بتتمسح نهائياً.</div></div></div>'; window.scrollTo(0, 0); }
   function logout() {
     if (!confirm('تسجيل الخروج؟ بيانات التقدّم هتفضل محفوظة على الجهاز.')) return;
     LS('v2_user', ''); login();
@@ -551,6 +602,42 @@
     window.scrollTo(0, 0);
   }
 
-  window.YN = { go: go, c2write: c2write, c2check: c2check, c2quiz: c2quiz, c2ans: c2ans, c2next: c2next, c2back: c2back, card2: card2, c2edit: c2edit, c2flag: c2flag, c2more2: c2more2, c2ask: c2ask, c2sheet: c2sheet, c2act: c2act, afterLogin: afterLogin, home: home, login: login, doLogin: doLogin, guest: guest, read: read, account: account, rename: rename, about: about, clearData: clearData, logout: logout, examPick: examPick, examUnits: examUnits, examStart: examStart, pickAnswer: pickAnswer, submitExam: submitExam, subjects: subjects, subject: subject, lesson: lessonScreen, finish: finish, cardScreen: cardScreen, cardStep: cardStep, flag: flag, correct: correct, studio: studio, play: play, answer: answer, card: cardScreen };
+  window.YN = { go: go, settings: settings, setRow: setRow, googleLink: googleLink, deleteAccount: deleteAccount, plans: plans, privacy: privacy, c2write: c2write, c2check: c2check, c2quiz: c2quiz, c2ans: c2ans, c2next: c2next, c2back: c2back, card2: card2, c2edit: c2edit, c2flag: c2flag, c2more2: c2more2, c2ask: c2ask, c2sheet: c2sheet, c2act: c2act, afterLogin: afterLogin, home: home, login: login, doLogin: doLogin, guest: guest, read: read, account: account, rename: rename, about: about, clearData: clearData, logout: logout, examPick: examPick, examUnits: examUnits, examStart: examStart, pickAnswer: pickAnswer, submitExam: submitExam, subjects: subjects, subject: subject, lesson: lessonScreen, finish: finish, cardScreen: cardScreen, cardStep: cardStep, flag: flag, correct: correct, studio: studio, play: play, answer: answer, card: cardScreen };
   if (LS('v2_user')) { home(); if (window.maybeFollow) window.maybeFollow(); } else login();
 })();
+
+  /* ===== عزل الاتجاه: أي نص لاتيني أو رقم جوه سطر عربي ===== */
+  (function () {
+    var LAT = /([A-Za-z][A-Za-z0-9&'’()\/\-:,. ]*[A-Za-z0-9)]|[A-Za-z])|([0-9]+(?:[.,][0-9]+)?[%]?)/g;
+    function walk(node) {
+      for (var i = 0; i < node.childNodes.length; i++) {
+        var c = node.childNodes[i];
+        if (c.nodeType === 3) {
+          var t = c.nodeValue;
+          if (!/[A-Za-z0-9]/.test(t)) continue;
+          if (!/[\u0600-\u06FF]/.test(t)) continue; /* سطر لاتيني خالص: سيبه زي ما هو */
+          LAT.lastIndex = 0;
+          if (!LAT.test(t)) continue;
+          LAT.lastIndex = 0;
+          var frag = document.createDocumentFragment(), last = 0, m;
+          while ((m = LAT.exec(t))) {
+            if (m.index > last) frag.appendChild(document.createTextNode(t.slice(last, m.index)));
+            var b = document.createElement('bdi');
+            b.textContent = m[0].replace(/[ ]+$/, '');
+            frag.appendChild(b);
+            last = m.index + m[0].replace(/[ ]+$/, '').length;
+          }
+          if (last < t.length) frag.appendChild(document.createTextNode(t.slice(last)));
+          node.replaceChild(frag, c);
+        } else if (c.nodeType === 1 && !/^(BDI|SCRIPT|STYLE|TEXTAREA|INPUT|svg|SVG)$/.test(c.nodeName)) {
+          walk(c);
+        }
+      }
+    }
+    var pend = false;
+    function run() { pend = false; try { walk(document.body); } catch (e) {} }
+    new MutationObserver(function () { if (!pend) { pend = true; setTimeout(run, 0); } })
+      .observe(document.body, { childList: true, subtree: true });
+    document.addEventListener('DOMContentLoaded', run);
+  })();
+
