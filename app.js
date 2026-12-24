@@ -57,9 +57,10 @@
   }
   /* يخلي آخر عنصر في أي شاشة فوق الشريط السفلي — بيقيس ارتفاع الشريط الحقيقي */
   function fitNav() {
-    if (!NAV || NAV.style.display === 'none' || !NAV.children.length) { document.body.style.paddingBottom = ''; return; }
+    if (!NAV || NAV.style.display === 'none' || !NAV.children.length) { document.body.classList.remove('has-nav'); document.body.style.paddingBottom = ''; return; }
     var h = NAV.offsetHeight || 0;
-    document.body.style.paddingBottom = (h ? h + 34 : 118) + 'px';
+    document.body.classList.add('has-nav');
+    document.body.style.paddingBottom = (h ? h + 48 : 132) + 'px';
   }
   function nav(on) {
     NAV.style.display = '';
@@ -112,7 +113,7 @@
         '<span class="hm-cico">' + ic('play', 16) + '</span><div class="hm-cb"><small>كمّل من حيث ما وقفت</small><b dir="auto">' + esc(l[0]) + '</b>' +
         '<span class="hm-bar"><i style="width:' + Math.max(4, p) + '%"></i></span></div></div>';
     }
-    h += '<div class="hm-exam"><div class="hm-eh"><b>عداد الامتحانات</b><button class="hm-lnk" onclick="YN.go(YN.examPick)">الامتحانات</button></div>';
+    h += '<div class="hm-exam"><div class="hm-eh"><b>عداد الامتحانات</b></div>';
     if (!exams.length) h += '<div class="hm-eempty"><small>مفيش امتحانات مسجلة</small><button class="hm-add" onclick="YN.hAddExam()">+ أضف امتحان</button></div>';
     else h += '<div class="hm-elist">' + exams.slice(0, 3).map(function (e) {
       var d = Math.ceil((new Date(e.date) - new Date()) / 86400000);
@@ -121,9 +122,9 @@
     h += '</div>';
     var SEC = [
       ['subjects', 'منهجي', 'book', '٩ مواد · ' + tot + ' درس'],
-      ['library', 'مكتبتي', 'card', 'جوز كتابك وملفاتك'],
+      ['library', 'مكتبتي', 'card', 'كتبك وملفاتك'],
       ['tools', 'الأدوات', 'grid', '٤ أدوات على دروسك'],
-      ['faheem', 'فهيم', 'grid', 'المساعد الذكي'],
+      ['faheem', 'فهيم', 'spark', 'المساعد الذكي'],
       ['examPick', 'الامتحانات', 'exam', 'امتحان سريع ومراجعة'],
       ['studio', 'الفيديوهات', 'play', VIDS.length + ' فيديو شرح']
     ];
