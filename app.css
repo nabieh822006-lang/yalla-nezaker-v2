@@ -540,3 +540,14 @@ body.has-nav::after{content:"";position:fixed;left:0;right:0;bottom:0;height:cal
 .bag-vhead{display:flex;justify-content:space-between;align-items:center;color:#fff;font-size:13px;margin-bottom:8px;gap:10px}
 .bag-vhead button{background:rgba(255,255,255,.16);border:0;color:#fff;width:30px;height:30px;border-radius:50%;font-size:16px;cursor:pointer}
 .bag-view img{max-width:100%;max-height:100%;object-fit:contain;border-radius:12px;margin:auto}
+
+/* ===== الرئيسية: تايلز سريعة + شبكة الأقسام ===== */
+.hm-quick{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin-bottom:14px}
+.hm-q{background:#fff;border:1px solid #E9EEF5;border-radius:16px;padding:12px 8px;font-family:inherit;cursor:pointer;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}
+.hm-qico{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;color:#0A2440}
+.hm-qico.q-blue{background:#EAF0FF}
+.hm-qico.q-green{background:#E7F6EE}
+.hm-qico.q-gold{background:#FDF3DC}
+.hm-q b{font-size:12.5px;color:#0A2440}
+.hm-q small{font-size:10.5px;color:#7A8798}
+.hm-sh{font-size:14px;font-weight:700;color:#0A2440;margin:4px 0 9px}
