@@ -428,3 +428,5 @@ bdi{unicode-bidi:isolate}
 .hm-pitem small{font-size:11.5px;color:#7A8798;direction:ltr}
 .hm-pb{grid-column:1 / -1;height:4px;background:#EFF2F7;border-radius:99px;overflow:hidden}
 .hm-pb i{display:block;height:100%;background:#F5B942;border-radius:99px}
+
+body.has-nav::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(var(--navh,96px) + 18px);background:#F7F8FC;z-index:29;pointer-events:none}
