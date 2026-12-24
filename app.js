@@ -73,9 +73,10 @@
   function doLogin() {
     var v = (document.getElementById('lname') || {}).value || '';
     if (!v.trim()) return toast('اكتب اسمك الأول');
-    LS('v2_user', v.trim()); home(); toast('أهلاً ' + v.trim() + ' ✓');
+    LS('v2_user', v.trim()); afterLogin(); toast('أهلاً ' + v.trim() + ' ✓');
   }
   function guest() { LS('v2_user', 'ضيف'); home(); }
+  function afterLogin() { home(); if (window.maybeFollow) window.maybeFollow(); }
 
   /* ===== home ===== */
   function pct() {
@@ -86,7 +87,7 @@
   function home() {
     nav('home'); ST.screen = 'home';
     var last = JS(KEYS.last, null), p = pct();
-    var h = '<div class="hero"><h1>عايز تعمل إيه النهاردة؟</h1><p>' + S.length + ' مواد · ' + totalLessons() + ' درس · إنجازك ' + p + '%</p>' +
+    var h = '<div class="hero"><div style="display:flex;justify-content:space-between;align-items:flex-start"><h1>عايز تعمل إيه النهاردة؟</h1><span class="chip click" onclick="YN.go(YN.account)" style="background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.22);color:#fff;white-space:nowrap">' + ic('user', 14) + ' ' + esc((LS('v2_user') || 'حسابي').slice(0, 12)) + '</span></div><p>' + S.length + ' مواد · ' + totalLessons() + ' درس · إنجازك ' + p + '%</p>' +
       '<div class="kdots" style="justify-content:flex-start;margin-top:12px"><i class="on" style="width:' + Math.max(6, p) + '%;height:7px;border-radius:4px;background:#F5B942"></i></div></div>';
     h += '<div class="grid2">' +
       '<div class="tile click" onclick="YN.go(YN.subjects)"><b>' + totalLessons() + '</b><small>درس في المنهج</small></div>' +
@@ -143,7 +144,8 @@
     h += '<div class="tabs">' + tabs.map(function (t) { return '<button class="' + (t === ST.tab ? 'on' : '') + '" onclick="YN.go(function(){YN.lesson(' + i + ',' + j + ',' + k + ',\'' + t + '\')})">' + t + '</button>'; }).join('') + '</div>';
     if (ST.tab === 'شرح') {
       h += '<div class="card"><div class="body-text" dir="auto">' + clean(l[1] || '') + '</div></div>';
-      h += '<button class="btn gr" onclick="YN.finish()">' + ic('check', 18) + ' خلصت الدرس</button>';
+      h += '<button class="btn gr" onclick="YN.finish()">' + ic('check', 18) + ' خلصت الدرس</button>' +
+      '<button class="btn gh" onclick="YN.go(function(){YN.read(' + i + ',' + j + ',' + k + ')})">' + ic('book', 17) + ' اقرا الدرس كصفحة كتاب</button>';
     } else if (ST.tab === 'الكارت') {
       h += '<div id="kbox"></div>';
     } else if (ST.tab === 'أسئلة') {
@@ -314,6 +316,66 @@
     ST.exam = null;
   }
 
+
+  /* ===== وضع القراءة (صفحات الكتاب) ===== */
+  function read(i, j, k) {
+    nav('subjects'); ST.screen = 'read';
+    var l = lesson(i, j, k); if (!l) return subjects();
+    var flat = [];
+    S[i].u.forEach(function (u, uj) { u.l.forEach(function (x, xk) { flat.push([uj, xk]); }); });
+    var pos = flat.findIndex(function (f) { return f[0] === j && f[1] === k; });
+    var prev = pos > 0 ? flat[pos - 1] : null, next = pos < flat.length - 1 ? flat[pos + 1] : null;
+    var h = '<div class="hero"><span class="back" onclick="YN.go(function(){YN.lesson(' + i + ',' + j + ',' + k + ')})">' + ic('back', 14) + ' رجوع للدرس</span><h1 dir="auto">' + esc(l[0]) + '</h1><p dir="auto">' + esc(S[i].ar || S[i].n) + ' · ' + esc(S[i].u[j].n) + ' · صفحة ' + (pos + 1) + ' من ' + flat.length + '</p></div>';
+    h += '<div class="card"><div class="body-text" dir="auto" style="font-size:15px;line-height:2">' + clean(l[1] || '') + '</div></div>';
+    h += '<div style="display:flex;gap:10px">' +
+      (prev ? '<button class="btn gh" style="flex:1" onclick="YN.go(function(){YN.read(' + i + ',' + prev[0] + ',' + prev[1] + ')})">' + ic('chev', 15) + ' السابق</button>' : '') +
+      (next ? '<button class="btn gh" style="flex:1" onclick="YN.go(function(){YN.read(' + i + ',' + next[0] + ',' + next[1] + ')})">التالي ' + ic('back', 15) + '</button>' : '') + '</div>';
+    h += '<button class="btn gr" onclick="YN.go(function(){YN.lesson(' + i + ',' + j + ',' + k + ',\'أسئلة\')})">امتحن نفسك في الدرس</button>';
+    APP.innerHTML = h; window.scrollTo(0, 0);
+  }
+
+  /* ===== حسابي ===== */
+  function account() {
+    nav('home'); ST.screen = 'account';
+    var name = LS('v2_user') || 'طالب', done = JS(KEYS.done, {}), res = JS('v2_results', []);
+    var doneN = Object.keys(done).length, tot = 0, sum = 0;
+    res.forEach(function (r) { tot += r.total; sum += r.score; });
+    var pct = tot ? Math.round(sum / tot * 100) : 0;
+    var h = '<div class="hero"><h1>حسابي</h1><p>بياناتك وتقدّمك على الجهاز ده</p></div>';
+    h += '<div class="card" style="display:flex;align-items:center;gap:12px"><div style="width:52px;height:52px;border-radius:16px;background:var(--nv);color:#fff;display:grid;place-items:center;font-size:20px;font-weight:700">' + esc(name.slice(0, 1)) + '</div><div style="flex:1"><b style="font-size:15px">' + esc(name) + '</b><small class="muted" style="display:block;margin-top:3px">حساب محفوظ على الجهاز</small></div></div>';
+    h += '<div class="grid2"><div class="tile"><b>' + doneN + '</b><small>درس خلصته</small></div><div class="tile"><b>' + res.length + '</b><small>امتحان</small></div></div>';
+    h += '<div class="grid2"><div class="tile"><b>' + pct + '%</b><small>متوسط الامتحانات</small></div><div class="tile"><b>' + S.length + '</b><small>مواد</small></div></div>';
+    if (res.length) {
+      h += '<h2 class="h">آخر الامتحانات</h2>' + res.slice(-6).reverse().map(function (r) {
+        return '<div class="row"><span class="ic">' + ic('exam', 16) + '</span><div style="flex:1"><b dir="auto" style="font-size:13px">' + esc(r.name) + '</b><small>' + new Date(r.at).toLocaleDateString('ar-EG') + '</small></div><span class="chip' + (r.score / r.total >= .5 ? ' gold' : '') + '">' + r.score + '/' + r.total + '</span></div>';
+      }).join('');
+    }
+    h += '<h2 class="h">إعدادات</h2>';
+    h += '<div class="row click" onclick="YN.rename()"><span class="ic">' + ic('user', 16) + '</span><div style="flex:1"><b style="font-size:13px">تغيير الاسم</b></div><span style="color:#B6C0CE">' + ic('chev', 15) + '</span></div>';
+    h += '<div class="row click" onclick="YN.go(YN.about)"><span class="ic">' + ic('bulb', 16) + '</span><div style="flex:1"><b style="font-size:13px">عن البرنامج</b></div><span style="color:#B6C0CE">' + ic('chev', 15) + '</span></div>';
+    h += '<div class="row click" onclick="YN.clearData()"><span class="ic" style="color:#A32A2A">' + ic('trash', 16) + '</span><div style="flex:1"><b style="font-size:13px;color:#A32A2A">مسح بيانات التقدّم</b></div></div>';
+    h += '<button class="btn gh" onclick="YN.logout()" style="margin-top:14px">' + ic('lock', 16) + ' تسجيل الخروج</button>';
+    APP.innerHTML = h; window.scrollTo(0, 0);
+  }
+  function rename() {
+    var v = prompt('اسمك إيه؟', LS('v2_user') || '');
+    if (v && v.trim()) { LS('v2_user', v.trim()); account(); }
+  }
+  function about() {
+    nav('home'); ST.screen = 'about';
+    APP.innerHTML = '<div class="hero"><span class="back" onclick="YN.go(YN.account)">' + ic('back', 14) + ' حسابي</span><h1>عن البرنامج</h1><p>يلا نذاكر</p></div>' +
+      '<div class="card"><div class="body-text" dir="auto" style="font-size:14px;line-height:2">يلا نذاكر — رفيقك في المذاكرة: شرح لكل درس، كارت تلخيص، أسئلة، فيديوهات، وامتحانات بمؤقت ومراجعة أخطاء.<br><br>' + S.length + ' مواد · ' + S.reduce(function (a, s) { return a + s.u.reduce(function (b, u) { return b + u.l.length; }, 0); }, 0) + ' درس · ' + VIDS.length + ' فيديو شرح.<br><br>النسخة: 2.0</div></div>';
+    window.scrollTo(0, 0);
+  }
+  function logout() {
+    if (!confirm('تسجيل الخروج؟ بيانات التقدّم هتفضل محفوظة على الجهاز.')) return;
+    LS('v2_user', ''); login();
+  }
+  function clearData() {
+    if (!confirm('متأكد إنك عايز تمسح كل بيانات التقدّم والامتحانات؟')) return;
+    LS(KEYS.done, '{}'); LS('v2_results', '[]'); account();
+  }
+
   /* ===== studio ===== */
   function studio() {
     nav('studio'); ST.screen = 'studio';
@@ -332,6 +394,6 @@
     window.scrollTo(0, 0);
   }
 
-  window.YN = { go: go, home: home, login: login, doLogin: doLogin, guest: guest, examPick: examPick, examUnits: examUnits, examStart: examStart, pickAnswer: pickAnswer, submitExam: submitExam, subjects: subjects, subject: subject, lesson: lessonScreen, finish: finish, cardScreen: cardScreen, cardStep: cardStep, flag: flag, correct: correct, studio: studio, play: play, answer: answer, card: cardScreen };
-  if (LS('v2_user')) home(); else login();
+  window.YN = { go: go, afterLogin: afterLogin, home: home, login: login, doLogin: doLogin, guest: guest, read: read, account: account, rename: rename, about: about, clearData: clearData, logout: logout, examPick: examPick, examUnits: examUnits, examStart: examStart, pickAnswer: pickAnswer, submitExam: submitExam, subjects: subjects, subject: subject, lesson: lessonScreen, finish: finish, cardScreen: cardScreen, cardStep: cardStep, flag: flag, correct: correct, studio: studio, play: play, answer: answer, card: cardScreen };
+  if (LS('v2_user')) { home(); if (window.maybeFollow) window.maybeFollow(); } else login();
 })();
