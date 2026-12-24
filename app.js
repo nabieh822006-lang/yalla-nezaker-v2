@@ -281,9 +281,9 @@
     var todayN = taskItems().filter(function (x) { return x.at >= t0 && x.at < t1; }).length;
     var nextExam = exams.filter(function (e) { return new Date(e.date) >= t0; }).sort(function (a, b) { return new Date(a.date) - new Date(b.date); })[0];
 
-    h += '<div class="hm-top"><div class="hm-hi"><small>' + (nm ? 'أهلاً ' + esc(nm.slice(0, 14)) : 'أهلاً بيك') + '</small><b>عايز تعمل إيه النهاردة؟</b></div>' +
+    h += '<div class="hm-hero"><div class="hm-top"><div class="hm-hi"><small>' + (nm ? 'أهلاً ' + esc(nm.slice(0, 14)) : 'أهلاً بيك') + '</small><b>عايز تعمل إيه النهاردة؟</b></div>' +
       '<button class="hm-av" onclick="YN.go(YN.account)">' + avIn((nm || 'ي').slice(0, 1)) + '</button></div>';
-    h += '<div class="hm-search">' + ic('search', 17) + '<input id="hmQ" placeholder="دوّر على درس أو مادة" oninput="YN.hSearch(this.value)" onkeydown="if(event.key===\'Enter\')YN.hSearch(this.value,1)"></div><div id="hmRes"></div>';
+    h += '<div class="hm-search">' + ic('search', 17) + '<input id="hmQ" placeholder="دوّر على درس أو مادة" oninput="YN.hSearch(this.value)" onkeydown="if(event.key===\'Enter\')YN.hSearch(this.value,1)"></div></div><div id="hmRes"></div>';
 
     /* تايلز سريعة */
     h += '<div class="hm-quick">' +
