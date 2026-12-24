@@ -102,11 +102,39 @@
     shell(h, d);
     wire();
   }
+  function plSteps(n) {
+    if (n === 1) return T('card.paper.step1');
+    if (n === 2) return T('card.paper.step2');
+    if (n <= 10) return T('card.paper.steps', { n: n });
+    return T('card.paper.stepsMany', { n: n });
+  }
+  function plPoints(n) {
+    if (n === 1) return T('card.paper.point1', { n: n });
+    if (n === 2) return T('card.paper.point2', { n: n });
+    if (n <= 10) return T('card.paper.points', { n: n });
+    return T('card.paper.pointsMany', { n: n });
+  }
+  /* الخطوة = نص + ناتج (اللي بعد آخر = أو ⇒) */
+  function stepParts(s) {
+    var t = String(s || '').replace(/\s+/g, ' ').trim(), r = '';
+    var m = t.match(/^(.*?)\s*(?:⇒|→|=>|=)\s*([^=⇒→]{1,48})$/);
+    if (m && m[1].trim().length > 2) { t = m[1].trim(); r = m[2].trim(); }
+    return { t: t, r: r };
+  }
   function paperBlock(st, points) {
-    var chip = st.length === 1 ? T('card.paper.step1') : T('card.paper.steps', { n: st.length });
-    var h = '<div class="tc-paper"><div class="tc-paper-head"><span class="tc-paper-chip">' + chip + '</span><span class="tc-paper-lbl">' + T('card.paper') + '</span></div><ol class="tc-steps">';
-    st.forEach(function (s) { h += '<li dir="auto">' + esc(s) + '</li>'; });
-    h += '</ol></div>';
+    var parts = st.map(stepParts);
+    var hasR = parts.some(function (p) { return p.r; });
+    var chip = points ? plPoints(points) : plSteps(st.length);
+    var h = '<div class="tc-paper"><div class="tc-paper-head"><span class="tc-paper-chip">' + chip + '</span><span class="tc-paper-lbl">' + T('card.paper') + '</span></div>' +
+      '<div class="tc-steps' + (hasR ? ' has-r' : '') + '">';
+    if (parts.length > 1) {
+      h += '<div class="tc-steps-hd"><span>' + T('card.steps.num') + '</span><span>' + T('card.steps.what') + '</span>' + (hasR ? '<span>' + T('card.steps.res') + '</span>' : '') + '</div>';
+    }
+    parts.forEach(function (p, n) {
+      h += '<div class="tc-step"><span class="tc-stepn">' + (n + 1) + '</span><span class="tc-stept" dir="auto">' + esc(p.t) + '</span>' +
+        (hasR ? '<span class="tc-stepr" dir="auto">' + (p.r ? esc(p.r) : '—') + '</span>' : '') + '</div>';
+    });
+    h += '</div></div>';
     return h;
   }
 
@@ -229,7 +257,7 @@
     var h = '<article class="tc-card">';
     h += '<div class="tc-qrow"><span class="tc-qmark">' + T('card.q') + '</span><div class="tc-qbody"><div class="tc-qtext" dir="auto">' + esc((d.qs[0] || [])[0] || ('الإجابة النموذجية: ' + d.title)) + '</div></div></div>';
     h += '<div class="tc-stamprow"><span class="tc-tag">نموذجية</span><span class="tc-pg">' + esc(d.unit) + '</span></div>';
-    h += '<div class="tc-paper"><div class="tc-paper-head"><span class="tc-paper-chip">' + T('card.paper.point1', { n: 1 }) + '</span><span class="tc-paper-lbl">' + T('card.paper') + '</span></div>' +
+    h += '<div class="tc-paper"><div class="tc-paper-head"><span class="tc-paper-chip">' + plPoints(1) + '</span><span class="tc-paper-lbl">' + T('card.paper') + '</span></div>' +
       '<p class="tc-paper-body" dir="auto">' + esc(ans) + '</p>' +
       '<button class="tc-writeit" data-act="writeit">' + T('card.writeit') + '<i class="tc-free">free</i></button></div>';
     h += marks(d, C.i + '|' + C.j + '|' + C.k);
@@ -241,7 +269,7 @@
     var d = C.d;
     var h = '<article class="tc-card">';
     h += '<div class="tc-qrow"><span class="tc-qmark">' + T('card.q') + '</span><div class="tc-qbody"><div class="tc-qtext" dir="auto">' + esc((d.qs[0] || [])[0] || d.title) + '</div></div></div>';
-    h += '<div class="tc-paper"><div class="tc-paper-head"><span class="tc-paper-chip">' + T('card.paper.point1', { n: 1 }) + '</span><span class="tc-paper-lbl">' + T('card.paper') + '</span></div>' +
+    h += '<div class="tc-paper"><div class="tc-paper-head"><span class="tc-paper-chip">' + plPoints(1) + '</span><span class="tc-paper-lbl">' + T('card.paper') + '</span></div>' +
       '<div class="tc-paper-hidden">' + T('card.writeit.hidden') + '</div>' +
       '<label class="tc-anslbl">' + T('card.answer.label') + '</label>' +
       '<textarea id="tcW" class="tc-ansin" dir="auto" placeholder="' + esc(T('card.answer.ph')) + '"></textarea>' +
@@ -276,7 +304,7 @@
       return '<span class="tc-gotrow">' + ic('check', 13) + '<span dir="auto">' + esc(g) + '</span></span>';
     }).join('') + '</div>';
     h += '<div class="tc-paper tc-rewrite"><div class="tc-paper-head"><span class="tc-paper-chip">' + T('card.check.rewrite') + '</span><span class="tc-paper-lbl">' + T('card.paper') + '</span></div>' +
-      '<p class="tc-paper-body" dir="auto">' + esc((C.modelText || paras(d.html).slice(0, 2).join(' '))) + '</p></div>';
+      '<div class="tc-paper-body" dir="auto">' + (steps(paras(d.html)).length > 1 ? '<div class="tc-steps">' + steps(paras(d.html)).map(function (x, n) { var q = stepParts(x); return '<div class="tc-step"><span class="tc-stepn">' + (n + 1) + '</span><span class="tc-stept" dir="auto">' + esc(q.t) + '</span>' + (q.r ? '<span class="tc-stepr" dir="auto">' + esc(q.r) + '</span>' : '') + '</div>'; }).join('') + '</div>' : esc((C.modelText || paras(d.html).slice(0, 2).join(' ')))) + '</div></div>';
     h += '<div class="tc-norub">' + T('card.check.norubric') + '</div>';
     h += '<div class="tc-exam"><b>' + T('card.examtip') + ':</b> اكتب القانون، بعدين التعويض بالوحدات، وبعدين الناتج بالوحدة.</div>';
     h += marks(d, C.i + '|' + C.j + '|' + C.k);
