@@ -136,7 +136,11 @@
         prev = t;
       });
       return out.replace(/\s+/g, ' ').trim();
-    }).filter(function (x) { return x; }).join('\n');
+    }).filter(function (x) { return x; }).reduce(function (acc, ln) {
+      if (acc.length && /^[.,;:!?،؛]/.test(ln)) acc[acc.length - 1] += ln;
+      else acc.push(ln);
+      return acc;
+    }, []).join('\n');
   }
   function tPdf(inp) {
     var f = inp.files && inp.files[0];
