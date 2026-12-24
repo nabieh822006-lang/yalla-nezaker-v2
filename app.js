@@ -276,6 +276,11 @@
     h += '<div class="hm-top"><div class="hm-hi"><small>' + (nm ? 'أهلاً ' + esc(nm.slice(0, 14)) : 'أهلاً بيك') + '</small><b>عايز تعمل إيه النهاردة؟</b></div>' +
       '<button class="hm-av" onclick="YN.go(YN.account)">' + avIn((nm || 'ي').slice(0, 1)) + '</button></div>';
     h += '<div class="hm-search">' + ic('search', 17) + '<input id="hmQ" placeholder="دوّر على درس أو مادة" oninput="YN.hSearch(this.value)" onkeydown="if(event.key===\'Enter\')YN.hSearch(this.value,1)"></div><div id="hmRes"></div>';
+    h += '<div class="hm-quick">' +
+      '<button class="hm-q" onclick="YN.faheem()"><span class="hm-qico q-blue">' + ic('spark', 20) + '</span><b>المساعد الذكي</b><small>فهيم</small></button>' +
+      '<button class="hm-q" onclick="YN.library()"><span class="hm-qico q-green">' + ic('card', 20) + '</span><b>ملفاتي</b><small>كتبك وشنطتك</small></button>' +
+      '<button class="hm-q" onclick="YN.tasks()"><span class="hm-qico q-gold">' + ic('check', 20) + '</span><b>مهامي</b><small>واجباتك وامتحاناتك</small></button>' +
+      '</div>';
     if (last) {
       var l = lesson(last.i, last.j, last.k);
       if (l) h += '<div class="hm-cont click" onclick="YN.go(function(){YN.lesson(' + last.i + ',' + last.j + ',' + last.k + ')})">' +
@@ -291,15 +296,16 @@
     h += '</div>';
     h += timelineCard();
     var SEC = [
-      ['subjects', 'منهجي', 'book', '٩ مواد · ' + tot + ' درس'],
-      ['library', 'مكتبتي', 'card', 'كتبك وملفاتك'],
+      ['subjects', 'مذاكرة وملخصات', 'book', '٩ مواد · ' + tot + ' درس'],
+      ['faheem', 'اشرح وفهم', 'spark', 'فهيم — المساعد الذكي'],
+      ['examPick', 'الواجب والامتحانات', 'exam', 'امتحان سريع ومراجعة'],
+      ['tasks', 'التنبيه والمتذكّر', 'check', 'مهامك وواجباتك'],
+      ['studio', 'استوديو الشرح', 'play', VIDS.length + ' فيديو شرح'],
+      ['library', 'مكتبتي', 'card', 'كتبك وشنطتك'],
       ['tools', 'الأدوات', 'grid', '٤ أدوات على دروسك'],
-      ['faheem', 'فهيم', 'spark', 'المساعد الذكي'],
-      ['examPick', 'الامتحانات', 'exam', 'امتحان سريع ومراجعة'],
-      ['rooms', 'غرفة المذاكرة', 'people', 'ذاكر مع أصحابك'],
-      ['tasks', 'مهامي', 'check', 'مهامك وواجباتك'],
-      ['studio', 'الفيديوهات', 'play', VIDS.length + ' فيديو شرح']
+      ['rooms', 'غرفة المذاكرة', 'people', 'ذاكر مع أصحابك']
     ];
+    h += '<div class="hm-sh">الأقسام</div>';
     h += '<div class="hm-secs">' + SEC.map(function (x) {
       var fn = x[0] === 'faheem' ? 'YN.faheem()' : (x[0] === 'rooms' ? 'YN.rooms()' : 'YN.go(YN.' + x[0] + ')');
       return '<button class="hm-sec" onclick="' + fn + '"><span class="hm-sico">' + ic(x[2], 18) + '</span><b>' + x[1] + '</b><small>' + x[3] + '</small></button>';
