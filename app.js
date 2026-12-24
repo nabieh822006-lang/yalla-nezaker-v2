@@ -131,6 +131,74 @@
     a.getRedirectResult().then(function (r) { if (r && r.user) { saveProfile(r.user); afterLogin(); } }).catch(function () {});
   }
 
+  /* ===== الجدول الزمني ===== */
+  function planList() { return JS('v2_plan', []); }
+  function planSave(l) { LS('v2_plan', JSON.stringify(l.slice(0, 60))); }
+  function timelineCard() {
+    var plan = planList(), exams = JS('v2_exams', []);
+    var now = new Date();
+    var items = [];
+    plan.forEach(function (p) {
+      var dt = new Date((p.date || '') + 'T' + (p.time || '00:00'));
+      if (isNaN(dt.getTime())) dt = new Date(p.date || '');
+      items.push({ at: dt, t: p.title || 'جلسة مذاكرة', k: 'مذاكرة', fn: p.l ? 'YN.card2(' + p.l.split('-').join(',') + ')' : '' });
+    });
+    exams.forEach(function (e) {
+      var dt = new Date((e.date || '') + 'T09:00');
+      items.push({ at: dt, t: e.name, k: 'امتحان', fn: 'YN.go(YN.examPick)' });
+    });
+    items = items.filter(function (x) { return x.at && !isNaN(x.at.getTime()) && x.at.getTime() > now.getTime() - 86400000; })
+      .sort(function (a, b) { return a.at - b.at; }).slice(0, 5);
+    var h = '<div class="hm-tl"><div class="hm-eh"><b>الجدول الزمني</b><button class="hm-lnk2" onclick="YN.planOpen()">+ أضف</button></div>';
+    if (!items.length) {
+      h += '<div class="hm-tlempty"><small>مفيش حاجة في الجدول — ضيف جلسة مذاكرة أو امتحان</small></div>';
+    } else {
+      h += '<div class="hm-tllist">' + items.map(function (x) {
+        var dd = x.at, today = new Date();
+        var sameDay = dd.toDateString() === today.toDateString();
+        var lbl = sameDay ? 'النهاردة' : (dd.getDate() + '/' + (dd.getMonth() + 1));
+        var hh = ('0' + dd.getHours()).slice(-2) + ':' + ('0' + dd.getMinutes()).slice(-2);
+        return '<div class="hm-tlrow"' + (x.fn ? ' onclick="' + x.fn + '"' : '') + '>' +
+          '<span class="hm-tltime"><b dir="ltr">' + hh + '</b><small>' + lbl + '</small></span>' +
+          '<span class="hm-tldot ' + (x.k === 'امتحان' ? 'is-exam' : '') + '"></span>' +
+          '<span class="hm-tlb"><b dir="auto">' + esc(x.t) + '</b><small>' + x.k + '</small></span></div>';
+      }).join('') + '</div>';
+    }
+    h += '</div>';
+    return h;
+  }
+  function planOpen() {
+    var opts = '';
+    S.forEach(function (sub, i) {
+      (sub.u || []).forEach(function (u, j) {
+        (u.l || []).forEach(function (l, k) {
+          opts += '<option value="' + i + '-' + j + '-' + k + '">' + esc((sub.ar || sub.n) + ' · ' + l[0]) + '</option>';
+        });
+      });
+    });
+    var d = new Date(), iso = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+    var w = document.createElement('div');
+    w.className = 'rm-modal'; w.id = 'planModal';
+    w.innerHTML = '<div class="rm-sheet"><div class="rm-sh"><b>أضف للجدول</b><button class="rm-x" onclick="YN.planClose()">×</button></div>' +
+      '<label class="rm-lbl">الدرس</label><select class="rm-sel" id="plLesson">' + opts + '</select>' +
+      '<div class="rm-row" style="margin-bottom:10px"><input class="rm-in" id="plDate" type="date" value="' + iso + '"><input class="rm-in" id="plTime" type="time" value="18:00"></div>' +
+      '<button class="rm-primary" onclick="YN.planAdd()">حفظ في الجدول</button></div>';
+    document.body.appendChild(w);
+  }
+  function planClose() { var m = document.getElementById('planModal'); if (m) m.remove(); }
+  function planAdd() {
+    var v = (document.getElementById('plLesson') || {}).value || '0-0-0';
+    var dt = (document.getElementById('plDate') || {}).value || '';
+    var tm = (document.getElementById('plTime') || {}).value || '18:00';
+    var p = v.split('-').map(Number);
+    var sub = S[p[0]] || {}, l = ((sub.u || [])[p[1]] || {}).l || [];
+    var title = (l[p[2]] || ['جلسة مذاكرة'])[0];
+    var list = planList();
+    list.push({ id: 'p' + Date.now(), date: dt, time: tm, l: v, title: title });
+    planSave(list);
+    planClose(); home(); toast('اتضاف للجدول');
+  }
+
   /* ===== home ===== */
   function pct() {
     var d = done(), n = 0, t = 0;
@@ -160,6 +228,7 @@
       return '<div class="hm-erow"><b dir="auto">' + esc(e.name) + '</b><span>' + (d >= 0 ? 'باقي ' + d + ' يوم' : 'فات') + '</span></div>';
     }).join('') + '<button class="hm-add" onclick="YN.hAddExam()">+ أضف امتحان</button></div>';
     h += '</div>';
+    h += timelineCard();
     var SEC = [
       ['subjects', 'منهجي', 'book', '٩ مواد · ' + tot + ' درس'],
       ['library', 'مكتبتي', 'card', 'كتبك وملفاتك'],
@@ -712,7 +781,7 @@
     window.scrollTo(0, 0);
   }
 
-  window.YN = { fitNav: fitNav, navHtml: navHtml, go: go, settings: settings, setRow: setRow, googleLink: googleLink, googleSignIn: googleSignIn, deleteAccount: deleteAccount, plans: plans, privacy: privacy, c2write: c2write, c2check: c2check, c2quiz: c2quiz, c2ans: c2ans, c2next: c2next, c2back: c2back, card2: card2, c2edit: c2edit, c2flag: c2flag, c2more2: c2more2, c2ask: c2ask, c2sheet: c2sheet, c2act: c2act, afterLogin: afterLogin, home: home, hSearch: hSearch, hAddExam: hAddExam, login: login, doLogin: doLogin, guest: guest, read: read, account: account, rename: rename, about: about, clearData: clearData, logout: logout, examPick: examPick, examUnits: examUnits, examStart: examStart, pickAnswer: pickAnswer, submitExam: submitExam, subjects: subjects, subject: subject, lesson: lessonScreen, finish: finish, cardScreen: cardScreen, cardStep: cardStep, flag: flag, correct: correct, studio: studio, play: play, answer: answer, card: cardScreen };
+  window.YN = { fitNav: fitNav, navHtml: navHtml, go: go, settings: settings, setRow: setRow, googleLink: googleLink, googleSignIn: googleSignIn, deleteAccount: deleteAccount, plans: plans, privacy: privacy, c2write: c2write, c2check: c2check, c2quiz: c2quiz, c2ans: c2ans, c2next: c2next, c2back: c2back, card2: card2, c2edit: c2edit, c2flag: c2flag, c2more2: c2more2, c2ask: c2ask, c2sheet: c2sheet, c2act: c2act, afterLogin: afterLogin, home: home, hSearch: hSearch, hAddExam: hAddExam, planOpen: planOpen, planClose: planClose, planAdd: planAdd, timelineCard: timelineCard, login: login, doLogin: doLogin, guest: guest, read: read, account: account, rename: rename, about: about, clearData: clearData, logout: logout, examPick: examPick, examUnits: examUnits, examStart: examStart, pickAnswer: pickAnswer, submitExam: submitExam, subjects: subjects, subject: subject, lesson: lessonScreen, finish: finish, cardScreen: cardScreen, cardStep: cardStep, flag: flag, correct: correct, studio: studio, play: play, answer: answer, card: cardScreen };
   if (LS('v2_user')) { home(); if (window.maybeFollow) window.maybeFollow(); } else login();
   fbWatch();
 })();
