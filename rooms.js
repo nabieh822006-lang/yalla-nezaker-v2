@@ -81,7 +81,9 @@
     if (YN.fitNav) YN.fitNav();
     var d = R.lesson || { subj: '', title: '', text: '' };
     var h = '<div class="rm-room"><div class="rm-stage" id="rmStage"><div id="jitsiBox" class="rm-jitsi"></div>' +
-      '<div class="rm-badge"><span class="rm-dot"></span><b id="rmCount">1</b><small>في الغرفة</small></div></div>' +
+      '<div class="rm-badge"><span class="rm-dot"></span><b id="rmCount">1</b><small>في الغرفة</small></div>' +
+      '<div class="rm-ph" id="rmPh"><span class="rm-phav">' + esc(myName().slice(0, 1)) + '</span><b>' + esc(myName()) + '</b><small>الكاميرا مقفولة</small>' +
+      '<button class="rm-phbtn" onclick="YN.roomCam()">افتح الكاميرا</button></div></div>' +
       '<div class="rm-lesson"><div class="rm-lh"><small>' + esc(d.subj) + (d.unit ? ' · ' + esc(d.unit) : '') + '</small><b dir="auto">' + esc(d.title) + '</b></div>' +
       '<div class="rm-lbody" dir="' + tdir(d.text) + '" style="text-align:' + (tdir(d.text) === 'ltr' ? 'left' : 'right') + '">' + esc(d.text) + '</div></div>' +
       '<div class="rm-bar">' +
@@ -118,7 +120,8 @@
             hideDisplayName: false, readOnlyName: true, disableTileEnlargement: false,
             deeplinking: { disabled: true }, welcomePage: { disabled: true },
             disablePolls: true, disableReactions: true, disableChat: true, disableFilmstrip: false,
-            filmstrip: { disableTopPanel: true }
+            filmstrip: { disableTopPanel: true, verticalView: false },
+            tileView: { enabled: true, numberOfVisibleTiles: 4, reduceNumberOfVisibleTiles: true }
           },
           interfaceConfigOverwrite: {
             TOOLBAR_BUTTONS: [], SHOW_JITSI_WATERMARK: false, SHOW_BRAND_WATERMARK: false,
@@ -129,7 +132,7 @@
           }
         });
         R.cam = false; R.mic = false;
-        paintBar();
+        paintBar(); paintStage();
         R.api.addEventListener('videoConferenceJoined', function () { R.n = Math.max(1, R.n); setCount(); });
         R.api.addEventListener('participantJoined', function (e) { R.n++; R.names[e.id] = e.displayName || 'مشارك'; setCount(); if (R.host) paintPanelIfOpen(); });
         R.api.addEventListener('participantLeft', function (e) { R.n = Math.max(1, R.n - 1); setCount(); if (R.host) paintPanelIfOpen(); });
@@ -158,11 +161,19 @@
     s.onerror = function () { box.innerHTML = '<div class="rm-jerr">مش قادر أحمّل المكالمة — اتأكد من النت</div>'; };
     document.head.appendChild(s);
   }
-  function setCount() { var e = document.getElementById('rmCount'); if (e) e.textContent = R.n; }
+  function setCount() { var e = document.getElementById('rmCount'); if (e) e.textContent = R.n; paintStage(); }
+  function paintStage() {
+    var ph = document.getElementById('rmPh'), box = document.getElementById('jitsiBox');
+    var solo = R.n <= 1 && !R.cam;
+    if (ph) ph.style.display = solo ? 'flex' : 'none';
+    if (box) box.style.opacity = solo ? '0' : '1';
+    if (box) box.style.pointerEvents = solo ? 'none' : 'auto';
+  }
   function paintBar() {
     var m = document.getElementById('rmMic'), c = document.getElementById('rmCam');
     if (m) { m.className = 'rm-b' + (R.mic ? '' : ' off') + (R.micLock ? ' locked' : ''); m.innerHTML = ic(R.mic ? 'mic' : 'micoff', 18); m.disabled = R.micLock; }
     if (c) { c.className = 'rm-b' + (R.cam ? '' : ' off') + (R.camLock ? ' locked' : ''); c.innerHTML = ic(R.cam ? 'cam' : 'camoff', 18); c.disabled = R.camLock; }
+    paintStage();
   }
   function showLock() {
     var e = document.getElementById('rmLockMsg'); if (!e) return;
