@@ -421,5 +421,8 @@
   window.YNC = { open: open, left: left };
   window.YN = window.YN || {};
   var _old = window.YN.card2;
-  window.YN.card2 = function (i, j, k) { return open(i, j, k); };
+  window.YN.card2 = function (i, j, k) {
+    try { if (window.YN.logFile) window.YN.logFile(i, j, k); } catch (e) { }
+    return open(i, j, k);
+  };
 })();
