@@ -16,6 +16,8 @@ window.FOLLOW = {
   var FB = '<svg viewBox="0 0 24 24" width="20" height="20" fill="#1877F2" aria-hidden="true"><path d="M22 12.06C22 6.5 17.52 2 12 2S2 6.5 2 12.06C2 17.08 5.66 21.24 10.44 22v-7.02H7.9v-2.92h2.54V9.85c0-2.52 1.49-3.91 3.77-3.91 1.09 0 2.24.2 2.24.2v2.47h-1.26c-1.24 0-1.63.78-1.63 1.57v1.88h2.78l-.45 2.92h-2.33V22C18.34 21.24 22 17.08 22 12.06z"/></svg>';
   window.showFollow = function () {
     if (document.getElementById('followModal')) return;
+    /* الرئيسية بس — ممنوع يطلع في غرفة المذاكرة أو الأدوات أو أي شاشة تانية */
+    if (!document.querySelector('.hm-top')) return;
     var F = window.FOLLOW;
     var d = document.createElement('div');
     d.id = 'followModal';
@@ -34,7 +36,6 @@ window.FOLLOW = {
         '<div style="padding:16px 18px 18px">' +
           '<p style="font-size:11.5px;color:#7A8798;line-height:1.9;margin:0 0 12px;text-align:center">' + F.note + '</p>' +
           '<div style="display:flex;gap:10px">' +
-            '<a href="' + F.whatsapp + '" target="_blank" rel="noopener" onclick="window.closeFollow(false)" style="flex:1;text-align:center;background:#0A2440;color:#fff;text-decoration:none;font-weight:700;font-size:13px;padding:13px;border-radius:13px">تابع القناة</a>' +
             (F.facebook ? '<a href="' + F.facebook + '" target="_blank" rel="noopener" onclick="window.closeFollow(false)" style="flex:1;display:flex;align-items:center;justify-content:center;gap:6px;background:#F1F5FA;color:#0A2440;text-decoration:none;font-weight:700;font-size:13px;padding:13px;border-radius:13px">' + FB + ' فيسبوك</a>' : '') +
             '<button onclick="window.closeFollow(true)" style="flex:1;background:#F1F5FA;color:#0A2440;border:0;font-weight:700;font-size:13px;padding:13px;border-radius:13px;cursor:pointer;font-family:inherit">' + F.later + '</button>' +
           '</div>' +
@@ -57,7 +58,7 @@ window.FOLLOW = {
       var u = localStorage.getItem('v2_user') || '';
       if (!u || u === 'ضيف') return;
       if (localStorage.getItem(window.FOLLOW.key)) return;
-      setTimeout(window.showFollow, 700);
+      setTimeout(function () { if (document.querySelector('.hm-top') && !document.getElementById('followModal')) { localStorage.setItem(window.FOLLOW.key, '1'); window.showFollow(); } }, 700);
     } catch (e) { }
   };
 })();
