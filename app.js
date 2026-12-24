@@ -60,7 +60,8 @@
     if (!NAV || NAV.style.display === 'none' || !NAV.children.length) { document.body.classList.remove('has-nav'); document.body.style.paddingBottom = ''; return; }
     var h = NAV.offsetHeight || 0;
     document.body.classList.add('has-nav');
-    document.body.style.paddingBottom = (h ? h + 48 : 132) + 'px';
+    document.body.style.paddingBottom = (h ? h + 60 : 140) + 'px';
+    document.body.style.setProperty('--navh', (h || 92) + 'px');
   }
   function nav(on) {
     NAV.style.display = '';
@@ -297,7 +298,7 @@
     h += timelineCard();
     var SEC = [
       ['subjects', 'مذاكرة وملخصات', 'book', '٩ مواد · ' + tot + ' درس'],
-      ['faheem', 'اشرح وفهم', 'spark', 'فهيم — المساعد الذكي'],
+      ['faheem', 'اشرح وفهم', 'spark', 'شرح أي حاجة مش فاهمها'],
       ['examPick', 'الواجب والامتحانات', 'exam', 'امتحان سريع ومراجعة'],
       ['tasks', 'التنبيه والمتذكّر', 'check', 'مهامك وواجباتك'],
       ['studio', 'استوديو الشرح', 'play', VIDS.length + ' فيديو شرح'],
@@ -426,8 +427,18 @@
     if (ex.length > 2) out.push({ q: 'كمّل', big: ex[0], idea: ex.slice(1, 4), ex: ex.slice(4) });
     return out;
   }
+  function logFile(i, j, k) {
+    try {
+      var l = lesson(i, j, k); if (!l) return;
+      var list = JS('v2_myfiles', []);
+      var id = i + '-' + j + '-' + k;
+      list = list.filter(function (x) { return x.id !== id; });
+      list.unshift({ id: id, i: i, j: j, k: k, t: l[0], sub: (S[i] && (S[i].ar || S[i].n)) || '', at: Date.now() });
+      LS('v2_myfiles', JSON.stringify(list.slice(0, 120)));
+    } catch (e) { }
+  }
   function card2(i, j, k) {
-    nav('subjects'); ST.screen = 'card2';
+    nav('subjects'); ST.screen = 'card2'; logFile(i, j, k);
     ST.c2 = { i: i, j: j, k: k, part: 0, flag: '', q: null };
     renderCard2();
   }
