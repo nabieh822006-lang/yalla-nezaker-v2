@@ -154,7 +154,7 @@
       }).then(function (pages) {
         var txt = pages.map(pageText).join('\n\n').trim();
         LS('v2_pdftext', txt);
-        if (box) { box.setAttribute('dir', tdir(txt)); box.style.textAlign = tdir(txt) === 'ltr' ? 'left' : 'right'; box.innerHTML = txt.split(/(?<=[.!?؟])\s+/).map(function (s) { return '<span class="tl-s">' + esc(s) + '</span> '; }).join(''); }
+        if (box) { box.setAttribute('dir', 'ltr'); box.style.textAlign = 'left'; box.innerHTML = txt.split('\n').map(function (ln) { var d2 = tdir(ln); return '<div class="tl-line" dir="' + d2 + '" style="text-align:' + (d2 === 'ltr' ? 'left' : 'right') + '">' + esc(ln) + '</div>'; }).join(''); }
       }).catch(function () { if (box) box.innerHTML = '<span class="tl-err">مش قادر أقرا الملف ده — جرّب PDF تاني.</span>'; });
     };
     fr.readAsArrayBuffer(f);
