@@ -161,7 +161,7 @@
         return '<div class="hm-tlrow"' + (x.fn ? ' onclick="' + x.fn + '"' : '') + '>' +
           '<span class="hm-tltime"><b dir="ltr">' + hh + '</b><small>' + lbl + '</small></span>' +
           '<span class="hm-tldot ' + (x.k === 'امتحان' ? 'is-exam' : '') + '"></span>' +
-          '<span class="hm-tlb"><b dir="auto">' + esc(x.t) + '</b><small>' + x.k + '</small></span></div>';
+          '<span class="hm-tlb"><b dir="auto">' + esc(lName(x.t)) + '</b><small>' + x.k + '</small></span></div>';
       }).join('') + '</div>';
     }
     h += '</div>';
@@ -172,7 +172,7 @@
     S.forEach(function (sub, i) {
       (sub.u || []).forEach(function (u, j) {
         (u.l || []).forEach(function (l, k) {
-          opts += '<option value="' + i + '-' + j + '-' + k + '">' + esc((sub.ar || sub.n) + ' · ' + l[0]) + '</option>';
+          opts += '<option value="' + i + '-' + j + '-' + k + '">' + esc((sub.ar || sub.n) + ' · ' + lName(l[0])) + '</option>';
         });
       });
     });
@@ -205,6 +205,23 @@
     S.forEach(function (s, i) { s.u.forEach(function (u, j) { u.l.forEach(function (l, k) { t++; if (d[lkey(i, j, k)]) n++; }); }); });
     return t ? Math.round(n / t * 100) : 0;
   }
+  /* اسم الدرس: يرجّع «1. Ratio and Proportion» معزول LTR عشان الرقم ما يتقلبش */
+  window.lName = function (t) {
+    var x = String(t == null ? '' : t).trim();
+    var m = x.match(/^(\d+)\s*[.)\-]\s*(.+)$/);
+    if (!m) return x;
+    var body = m[2], lat = (body.match(/[A-Za-z]/g) || []).length, ara = (body.match(/[\u0600-\u06FF]/g) || []).length;
+    var out = m[1] + '. ' + body;
+    return lat > ara ? '\u2066' + out + '\u2069' : out;
+  };
+  /* تصريف الأيام بالعربي */
+  function daysAr(n) {
+    if (n === 0) return 'النهاردة';
+    if (n === 1) return 'باقي يوم';
+    if (n === 2) return 'باقي يومين';
+    if (n >= 3 && n <= 10) return 'باقي ' + n + ' أيام';
+    return 'باقي ' + n + ' يوم';
+  }
   function avIn(ch) { var ph = LS('v2_photo') || ''; return ph ? '<img src="' + esc(ph) + '" alt="" referrerpolicy="no-referrer">' : esc(ch); }
   function home() {
     nav('home'); ST.screen = 'home';
@@ -225,7 +242,7 @@
     if (!exams.length) h += '<div class="hm-eempty"><small>مفيش امتحانات مسجلة</small><button class="hm-add" onclick="YN.hAddExam()">+ أضف امتحان</button></div>';
     else h += '<div class="hm-elist">' + exams.slice(0, 3).map(function (e) {
       var d = Math.ceil((new Date(e.date) - new Date()) / 86400000);
-      return '<div class="hm-erow"><b dir="auto">' + esc(e.name) + '</b><span>' + (d >= 0 ? 'باقي ' + d + ' يوم' : 'فات') + '</span></div>';
+      return '<div class="hm-erow"><b dir="auto">' + esc(e.name) + '</b><span>' + (d >= 0 ? daysAr(d) : 'فات') + '</span></div>';
     }).join('') + '<button class="hm-add" onclick="YN.hAddExam()">+ أضف امتحان</button></div>';
     h += '</div>';
     h += timelineCard();
