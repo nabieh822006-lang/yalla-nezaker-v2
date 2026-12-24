@@ -105,6 +105,7 @@
     h += '<div class="grid2">' +
       '<div class="tile click" onclick="YN.go(YN.subjects)"><b>' + totalLessons() + '</b><small>درس في المنهج</small></div>' +
       '<div class="tile click" onclick="YN.go(YN.studio)"><b>' + VIDS.length + '</b><small>فيديو شرح</small></div></div>' +
+      '<div class="card click" onclick="YN.faheem()"><div style="display:flex;align-items:center;gap:10px"><span class="ic" style="width:34px;height:34px;border-radius:11px;background:#E7F6EE;color:var(--nv);display:grid;place-items:center">' + ic('grid', 16) + '</span><div style="flex:1"><b style="font-size:13.5px">فهيم</b><small class="muted" style="display:block;margin-top:2px">المساعد الذكي — اسألني في أي حاجة</small></div><span style="color:#B6C0CE">' + ic('chev', 16) + '</span></div></div>' +
       '<div class="card click" onclick="YN.go(YN.examPick)"><div style="display:flex;align-items:center;gap:10px"><span class="ic" style="width:34px;height:34px;border-radius:11px;background:var(--soft);color:var(--nv);display:grid;place-items:center">' + ic('exam', 17) + '</span><div style="flex:1"><b style="font-size:13.5px">امتحان سريع</b><small class="muted" style="display:block;margin-top:2px">١٠ أسئلة ومؤقت ومراجعة أخطاء</small></div><span style="color:#B6C0CE">' + ic('chev', 16) + '</span></div></div>';
     if (last) {
       var l = lesson(last.i, last.j, last.k);
