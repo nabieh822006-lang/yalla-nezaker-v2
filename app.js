@@ -49,6 +49,7 @@
 
   /* ===== nav ===== */
   function nav(on) {
+    NAV.style.display = '';
     var items = [['home', 'الرئيسية', 'home'], ['subjects', 'منهجي', 'book'], ['card', 'الكارت', 'card'], ['studio', 'الفيديوهات', 'play']];
     NAV.innerHTML = items.map(function (x) {
       return '<a class="' + (on === x[0] ? 'on' : '') + '" onclick="YN.go(YN.' + x[0] + ')">' + ic(x[2], 20) + x[1] + '</a>';
@@ -157,13 +158,106 @@
       else h += vs.map(function (v) { return '<div class="row click" onclick="YN.go(function(){YN.play(\'' + v.id + '\')})"><span class="ic">' + ic('play', 16) + '</span><div style="flex:1"><b dir="auto">' + esc(v.t) + '</b><small>' + v.len + '</small></div></div>'; }).join('');
     }
     APP.innerHTML = h; window.scrollTo(0, 0);
-    if (ST.tab === 'الكارت') renderCard();
+    if (ST.tab === 'الكارت') { ST.c2 = { i: i, j: j, k: k, part: 0, flag: '', q: null }; return renderCard2(); }
   }
   function finish() {
     markDone(lkey(ST.i, ST.j, ST.k)); toast('اتحسب ✓'); home();
   }
 
   /* ===== الكارت ===== */
+
+  /* ===== الكارت (نسخة مطابقة لشكل ذاكرلي) ===== */
+  function c2text(h) { return String(h || '').replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '').replace(/\n{2,}/g, '\n').trim(); }
+  function c2parts(i, j, k) {
+    var l = lesson(i, j, k); if (!l) return [];
+    var raw = c2text(l[1]).split('\n').map(function (x) { return x.trim(); }).filter(Boolean);
+    var first = raw[0] || l[0], rest = raw.slice(1);
+    var idea = rest.slice(0, 4), ex = rest.length > 4 ? rest.slice(4) : [];
+    var out = [{
+      q: 'اشرح: ' + l[0],
+      big: first.length > 150 ? first.slice(0, 148) + '…' : first,
+      idea: idea.length ? idea : [first],
+      ex: ex.length ? ex : []
+    }];
+    /* الجزء المكمّل: باقي الفقرات لو موجودة */
+    if (ex.length > 2) out.push({ q: 'كمّل', big: ex[0], idea: ex.slice(1, 4), ex: ex.slice(4) });
+    return out;
+  }
+  function card2(i, j, k) {
+    nav('subjects'); ST.screen = 'card2';
+    ST.c2 = { i: i, j: j, k: k, part: 0, flag: '', q: null };
+    renderCard2();
+  }
+  function renderCard2() {
+    var c2 = ST.c2; if (!c2) return subjects();
+    var parts = c2parts(c2.i, c2.j, c2.k), p = parts[c2.part] || parts[0];
+    var key = lkey(c2.i, c2.j, c2.k), fl = flags()[key] || {};
+    var q = c2.q || p.q, l = lesson(c2.i, c2.j, c2.k) || ['', '', []];
+    var left = Math.max(0, 3 - (fl.used || 0));
+    var h = '<div class="c2hdr"><span onclick="YN.go(function(){YN.lesson(' + c2.i + ',' + c2.j + ',' + c2.k + ',\'الكارت\')})" style="cursor:pointer;color:#5A6B80">' + ic('back', 15) + '</span>' +
+      '<i class="c2bar"></i><div class="c2path"><b dir="auto">' + esc(S[c2.i].ar || S[c2.i].n) + '</b> › <span dir="auto">' + esc(l[0]) + '</span></div>' +
+      '<button class="c2more" onclick="YN.c2sheet()">⋯</button></div>';
+    h += '<div class="c2wrap"><div class="c2card">';
+    h += '<div class="c2q"><span>Q:</span><b dir="auto">' + esc(q) + '</b></div>';
+    h += '<div class="c2meta"><span class="c2chip">شرح</span><span class="muted">ص. ' + (c2.j + 1 + c2.k + 1) + '</span><span class="c2unsure">مش متأكد</span><span class="muted">·</span><a class="c2link" onclick="YN.c2edit()">غيّر</a></div>';
+    h += '<div class="c2conf">فهمتك صح؟ <a class="c2link" onclick="YN.c2edit()">(تعديل)</a></div>';
+    h += '<div class="c2big" dir="auto">' + esc(p.big) + '</div>';
+    h += '<div class="c2idea"><h4>الفكرة</h4>' + p.idea.map(function (x) { return '<p dir="auto">' + esc(x) + '</p>'; }).join('') + '</div>';
+    if (p.ex.length) h += '<div class="c2ex"><h5>مثال</h5>' + p.ex.map(function (x) { return '<p dir="auto">' + esc(x) + '</p>'; }).join('') + '</div>';
+    h += '<div class="c2got"><small>فهمتها؟</small><div class="c2flags">' +
+      [['got', 'فهمتها', 'check'], ['unclear', 'لسه مش واضح', 'flag'], ['imp', 'مهم', 'star']].map(function (f) {
+        var on = c2.flag === f[0] || fl[f[0]];
+        return '<button class="c2f' + (on ? ' on' : '') + '" onclick="YN.c2flag(\'' + f[0] + '\')">' + ic(on ? 'check' : f[2], 13) + ' ' + f[1] + '</button>';
+      }).join('') + '</div>';
+    if (c2.part < parts.length - 1) h += '<button class="c2cont" onclick="YN.c2more2()">كمّل <i>-١</i></button>';
+    h += '</div></div>';
+    h += '<div class="c2askbar"><button class="cam" onclick="YN.c2ask(\'صوّر سؤال\')">' + ic('exam', 18) + '</button>' +
+      '<input id="c2ask" placeholder="اسأل عن الكارت · ' + left + ' متبقي" onkeydown="if(event.key===\'Enter\')YN.c2ask(this.value)">' +
+      '<button class="mic" onclick="YN.c2ask(\'سؤال بالصوت\')">' + ic('spark', 18) + '</button></div>';
+    APP.innerHTML = h; NAV.style.display = 'none'; window.scrollTo(0, 0);
+  }
+  function c2edit() {
+    var v = prompt('عدّل صيغة السؤال:', ST.c2.q || (c2parts(ST.c2.i, ST.c2.j, ST.c2.k)[ST.c2.part] || {}).q || '');
+    if (v && v.trim()) { ST.c2.q = v.trim(); renderCard2(); }
+  }
+  function c2flag(f) {
+    var key = lkey(ST.c2.i, ST.c2.j, ST.c2.k), all = flags(), fl = all[key] || {};
+    ST.c2.flag = ST.c2.flag === f ? '' : f;
+    if (ST.c2.flag) { fl[ST.c2.flag] = true; if (f === 'unclear') fl['star'] = true; }
+    else { delete fl[f]; if (f === 'unclear') delete fl['star']; }
+    all[key] = fl; LS(KEYS.flags, JSON.stringify(all));
+    renderCard2();
+  }
+  function c2more2() {
+    var key = lkey(ST.c2.i, ST.c2.j, ST.c2.k), all = flags(), fl = all[key] || {};
+    fl.used = (fl.used || 0) + 1; all[key] = fl; LS(KEYS.flags, JSON.stringify(all));
+    ST.c2.part = Math.min(ST.c2.part + 1, c2parts(ST.c2.i, ST.c2.j, ST.c2.k).length - 1); ST.c2.q = null;
+    renderCard2();
+  }
+  function c2ask(v) {
+    if (!v || !v.trim()) { toast('اكتب سؤالك الأول'); return; }
+    toast('السؤال اتسجل في الدرس ✓');
+    var el = document.getElementById('c2ask'); if (el) el.value = '';
+  }
+  function c2sheet() {
+    if (document.getElementById('c2sh')) return;
+    var d = document.createElement('div'); d.id = 'c2sh'; d.className = 'c2sheet';
+    d.innerHTML = '<div class="in"><div class="gr"></div>' +
+      '<button onclick="YN.c2act(\'move\')">نقل لكارت تاني</button>' +
+      '<button onclick="YN.c2act(\'share\')">مشاركة</button>' +
+      '<button onclick="YN.c2act(\'report\')">بلّغ عن خطأ</button>' +
+      '<button class="red" onclick="YN.c2act(\'delete\')">حذف الكارت</button></div>';
+    d.onclick = function (e) { if (e.target === d) d.remove(); };
+    document.body.appendChild(d);
+  }
+  function c2act(a) {
+    var sh = document.getElementById('c2sh'); if (sh) sh.remove();
+    if (a === 'delete') { if (!confirm('حذف الكارت؟ بيتمسح من كل الأجهزة ومفيش رجوع.')) return; toast('الكارت اتمسح'); ST.c2 = null; return home(); }
+    if (a === 'share') { toast('اتنسخ لينك الكارت ✓'); return; }
+    if (a === 'move') { toast('اختار الدرس اللي تنقله'); return; }
+    toast('شكراً، هنتأكد من الكارت');
+  }
+
   function cardData() {
     var l = lesson(ST.i, ST.j, ST.k); if (!l) return [];
     var key = lkey(ST.i, ST.j, ST.k), body = String(l[1] || '');
@@ -394,6 +488,6 @@
     window.scrollTo(0, 0);
   }
 
-  window.YN = { go: go, afterLogin: afterLogin, home: home, login: login, doLogin: doLogin, guest: guest, read: read, account: account, rename: rename, about: about, clearData: clearData, logout: logout, examPick: examPick, examUnits: examUnits, examStart: examStart, pickAnswer: pickAnswer, submitExam: submitExam, subjects: subjects, subject: subject, lesson: lessonScreen, finish: finish, cardScreen: cardScreen, cardStep: cardStep, flag: flag, correct: correct, studio: studio, play: play, answer: answer, card: cardScreen };
+  window.YN = { go: go, card2: card2, c2edit: c2edit, c2flag: c2flag, c2more2: c2more2, c2ask: c2ask, c2sheet: c2sheet, c2act: c2act, afterLogin: afterLogin, home: home, login: login, doLogin: doLogin, guest: guest, read: read, account: account, rename: rename, about: about, clearData: clearData, logout: logout, examPick: examPick, examUnits: examUnits, examStart: examStart, pickAnswer: pickAnswer, submitExam: submitExam, subjects: subjects, subject: subject, lesson: lessonScreen, finish: finish, cardScreen: cardScreen, cardStep: cardStep, flag: flag, correct: correct, studio: studio, play: play, answer: answer, card: cardScreen };
   if (LS('v2_user')) { home(); if (window.maybeFollow) window.maybeFollow(); } else login();
 })();
