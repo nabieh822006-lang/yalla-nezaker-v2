@@ -382,3 +382,49 @@ bdi{unicode-bidi:isolate}
 .tl-filelbl input{position:absolute;inset:0;opacity:0;cursor:pointer}
 .tl-pdfname{font-size:12px;color:#7A8798;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tl-line{margin-bottom:7px}
+/* ===== الرئيسية الكاملة ===== */
+.hm-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.hm-hi small{display:block;font-size:12.5px;color:#7A8798}
+.hm-hi b{display:block;font-size:19px;color:#0A2440;margin-top:3px}
+.hm-av{width:42px;height:42px;border-radius:14px;border:0;background:#0A2440;color:#fff;font-family:inherit;font-size:16px;font-weight:700;cursor:pointer;flex:none}
+.hm-search{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #E3E7EF;border-radius:16px;padding:0 14px;height:48px;color:#8A94A3;margin-bottom:14px}
+.hm-search input{flex:1;border:0;outline:0;background:none;font-family:inherit;font-size:13.5px;color:#202C42}
+.hm-reslist{display:flex;flex-direction:column;gap:8px;margin:-6px 0 14px}
+.hm-res{display:block;width:100%;text-align:right;background:#fff;border:1px solid #E3E7EF;border-radius:14px;padding:12px 14px;font-family:inherit;cursor:pointer}
+.hm-res b{display:block;font-size:14px;color:#202C42}
+.hm-res small{display:block;font-size:12px;color:#7A8798;margin-top:3px}
+.hm-cont{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #E3E7EF;border-radius:18px;padding:14px;margin-bottom:12px;cursor:pointer}
+.hm-cico{width:42px;height:42px;border-radius:14px;background:#E7F6EE;color:#0A2440;display:grid;place-items:center;flex:none}
+.hm-cb{flex:1;min-width:0}
+.hm-cb small{display:block;font-size:11.5px;color:#7A8798}
+.hm-cb b{display:block;font-size:14.5px;color:#202C42;margin-top:2px}
+.hm-bar{display:block;height:5px;background:#EFF2F7;border-radius:99px;margin-top:8px;overflow:hidden}
+.hm-bar i{display:block;height:100%;background:#0A2440;border-radius:99px}
+.hm-exam{background:#fff;border:1px solid #E3E7EF;border-radius:18px;padding:14px;margin-bottom:14px}
+.hm-eh{display:flex;align-items:center;justify-content:space-between}
+.hm-eh b{font-size:15px;color:#0A2440}
+.hm-lnk{border:0;background:none;font-family:inherit;font-size:12.5px;color:#0A2440;text-decoration:underline;cursor:pointer}
+.hm-eempty{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding:12px;background:#FDF3F3;border:1px solid #F3DADA;border-radius:14px}
+.hm-eempty small{font-size:12.5px;color:#8A5A5A}
+.hm-add{height:38px;padding:0 14px;border:0;border-radius:11px;background:#C62828;color:#fff;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;flex:none}
+.hm-elist{margin-top:10px;display:flex;flex-direction:column;gap:8px}
+.hm-erow{display:flex;align-items:center;justify-content:space-between;background:#F7F9FC;border-radius:12px;padding:10px 12px}
+.hm-erow b{font-size:13.5px;color:#202C42}
+.hm-erow span{font-size:12px;color:#0A2440;font-weight:600}
+.hm-secs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.hm-sec{display:flex;flex-direction:column;align-items:flex-start;gap:6px;background:#fff;border:1px solid #E3E7EF;border-radius:18px;padding:14px;font-family:inherit;cursor:pointer;text-align:right}
+.hm-sico{width:38px;height:38px;border-radius:12px;background:#E7F6EE;color:#0A2440;display:grid;place-items:center}
+.hm-sec b{font-size:14px;color:#202C42}
+.hm-sec small{font-size:11.5px;color:#7A8798;line-height:1.5}
+.hm-plan{background:#fff;border:1px solid #E3E7EF;border-radius:18px;padding:14px;margin-bottom:16px}
+.hm-ph{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.hm-ph b{font-size:15px;color:#0A2440}
+.hm-ph small{font-size:12px;color:#7A8798}
+.hm-pbar{height:7px;background:#EFF2F7;border-radius:99px;overflow:hidden;margin-bottom:12px}
+.hm-pbar i{display:block;height:100%;background:#0A2440;border-radius:99px}
+.hm-prow{display:flex;flex-direction:column;gap:10px}
+.hm-pitem{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center}
+.hm-pitem b{font-size:13px;color:#202C42}
+.hm-pitem small{font-size:11.5px;color:#7A8798;direction:ltr}
+.hm-pb{grid-column:1 / -1;height:4px;background:#EFF2F7;border-radius:99px;overflow:hidden}
+.hm-pb i{display:block;height:100%;background:#F5B942;border-radius:99px}
