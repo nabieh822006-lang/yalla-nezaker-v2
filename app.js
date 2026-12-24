@@ -50,7 +50,7 @@
   /* ===== nav ===== */
   function nav(on) {
     NAV.style.display = '';
-    var items = [['home', 'الرئيسية', 'home'], ['subjects', 'منهجي', 'book'], ['card', 'الكارت', 'card'], ['studio', 'الفيديوهات', 'play']];
+    var items = [['home', 'الرئيسية', 'home'], ['subjects', 'منهجي', 'book'], ['library', 'مكتبتي', 'card'], ['account', 'حسابي', 'user']];
     NAV.innerHTML = items.map(function (x) {
       return '<a class="' + (on === x[0] ? 'on' : '') + '" onclick="YN.go(YN.' + x[0] + ')">' + ic(x[2], 20) + x[1] + '</a>';
     }).join('');
