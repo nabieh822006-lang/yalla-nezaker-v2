@@ -384,14 +384,27 @@
     }).join('') + '</div>' : '<div class="hm-reslist"><div class="hm-res"><b>مفيش نتيجة</b><small>جرّب كلمة تانية</small></div></div>';
   }
   function hAddExam() {
-    var name = prompt('اسم الامتحان؟');
-    if (!name) return;
-    var d = prompt('التاريخ؟ (سنة-شهر-يوم) مثال 2027-01-15');
-    if (!d) return;
+    var d = new Date(), iso = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+    var w = document.createElement('div');
+    w.className = 'rm-modal'; w.id = 'examModal';
+    w.innerHTML = '<div class="rm-sheet"><div class="rm-sh"><b>أضف امتحان</b><button class="rm-x" onclick="YN.examClose()">×</button></div>' +
+      '<label class="rm-lbl">اسم الامتحان</label><input class="rm-in" id="exName" type="text" placeholder="مثال: امتحان الرياضيات" style="margin-bottom:10px">' +
+      '<label class="rm-lbl">التاريخ</label><input class="rm-in" id="exDate" type="date" value="' + iso + '" style="margin-bottom:14px">' +
+      '<button class="rm-primary" onclick="YN.examAdd()">حفظ الامتحان</button></div>';
+    document.body.appendChild(w);
+    setTimeout(function () { var i = document.getElementById('exName'); if (i) i.focus(); }, 60);
+  }
+  function examClose() { var m = document.getElementById('examModal'); if (m) m.remove(); }
+  function examAdd() {
+    var n = ((document.getElementById('exName') || {}).value || '').trim();
+    var d = ((document.getElementById('exDate') || {}).value || '').trim();
+    if (!n) return toast('اكتب اسم الامتحان');
+    if (!d) return toast('اختار التاريخ');
     var list = JS('v2_exams', []);
-    list.push({ name: name.trim(), date: d.trim() });
+    list.push({ name: n, date: d });
+    list.sort(function (a, b) { return new Date(a.date) - new Date(b.date); });
     LS('v2_exams', JSON.stringify(list));
-    toast('اتضاف'); home();
+    examClose(); toast('اتضاف للعداد'); home();
   }
   function totalLessons() { var n = 0; S.forEach(function (s) { s.u.forEach(function (u) { n += u.l.length; }); }); return n; }
 
@@ -904,7 +917,7 @@
     window.scrollTo(0, 0);
   }
 
-  window.YN = { fitNav: fitNav, navHtml: navHtml, go: go, settings: settings, setRow: setRow, googleLink: googleLink, googleSignIn: googleSignIn, deleteAccount: deleteAccount, plans: plans, privacy: privacy, c2write: c2write, c2check: c2check, c2quiz: c2quiz, c2ans: c2ans, c2next: c2next, c2back: c2back, card2: card2, c2edit: c2edit, c2flag: c2flag, c2more2: c2more2, c2ask: c2ask, c2sheet: c2sheet, c2act: c2act, afterLogin: afterLogin, home: home, hSearch: hSearch, hAddExam: hAddExam, tasks: tasks, logFile: logFile, planOpen: planOpen, planClose: planClose, planAdd: planAdd, timelineCard: timelineCard, login: login, doLogin: doLogin, guest: guest, read: read, account: account, rename: rename, about: about, clearData: clearData, logout: logout, examPick: examPick, examUnits: examUnits, examStart: examStart, pickAnswer: pickAnswer, submitExam: submitExam, subjects: subjects, subject: subject, lesson: lessonScreen, finish: finish, cardScreen: cardScreen, cardStep: cardStep, flag: flag, correct: correct, studio: studio, play: play, answer: answer, card: cardScreen };
+  window.YN = { fitNav: fitNav, navHtml: navHtml, go: go, settings: settings, setRow: setRow, googleLink: googleLink, googleSignIn: googleSignIn, deleteAccount: deleteAccount, plans: plans, privacy: privacy, c2write: c2write, c2check: c2check, c2quiz: c2quiz, c2ans: c2ans, c2next: c2next, c2back: c2back, card2: card2, c2edit: c2edit, c2flag: c2flag, c2more2: c2more2, c2ask: c2ask, c2sheet: c2sheet, c2act: c2act, afterLogin: afterLogin, home: home, hSearch: hSearch, hAddExam: hAddExam, examClose: examClose, examAdd: examAdd, tasks: tasks, logFile: logFile, planOpen: planOpen, planClose: planClose, planAdd: planAdd, timelineCard: timelineCard, login: login, doLogin: doLogin, guest: guest, read: read, account: account, rename: rename, about: about, clearData: clearData, logout: logout, examPick: examPick, examUnits: examUnits, examStart: examStart, pickAnswer: pickAnswer, submitExam: submitExam, subjects: subjects, subject: subject, lesson: lessonScreen, finish: finish, cardScreen: cardScreen, cardStep: cardStep, flag: flag, correct: correct, studio: studio, play: play, answer: answer, card: cardScreen };
   if (LS('v2_user')) { home(); if (window.maybeFollow) window.maybeFollow(); } else login();
   fbWatch();
 })();
