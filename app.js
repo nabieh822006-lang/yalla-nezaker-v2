@@ -199,6 +199,50 @@
     planClose(); home(); toast('اتضاف للجدول');
   }
 
+
+  /* ===== مهامي ===== */
+  function taskItems() {
+    var out = [];
+    planList().forEach(function (p) {
+      var dt = new Date((p.date || '') + 'T' + (p.time || '00:00'));
+      if (isNaN(dt.getTime())) dt = new Date(p.date || '');
+      out.push({ at: dt, t: p.title || 'جلسة مذاكرة', k: 'جلسات', fn: p.l ? 'YN.card2(' + p.l.split('-').join(',') + ')' : '' });
+    });
+    JS('v2_exams', []).forEach(function (e) {
+      var dt = new Date((e.date || '') + 'T09:00');
+      out.push({ at: dt, t: e.name, k: 'امتحانات', fn: 'YN.go(YN.examPick)' });
+    });
+    return out.filter(function (x) { return x.at && !isNaN(x.at.getTime()); }).sort(function (a, b) { return a.at - b.at; });
+  }
+  function tasks(f) {
+    nav('home'); ST.screen = 'tasks';
+    var filt = f || 'الكل', all = taskItems(), now = new Date();
+    var t0 = new Date(); t0.setHours(0, 0, 0, 0);
+    var t1 = new Date(t0.getTime() + 86400000);
+    var list = filt === 'الكل' ? all : all.filter(function (x) { return x.k === filt; });
+    var today = list.filter(function (x) { return x.at >= t0 && x.at < t1; });
+    var next = list.filter(function (x) { return x.at >= t1; });
+    function row(x) {
+      var hh = ('0' + x.at.getHours()).slice(-2) + ':' + ('0' + x.at.getMinutes()).slice(-2);
+      var dd = x.at.getDate() + '/' + (x.at.getMonth() + 1);
+      return '<div class="tk-row"' + (x.fn ? ' onclick="' + x.fn + '"' : '') + '>' +
+        '<span class="tk-time"><b dir="ltr">' + hh + '</b><small>' + dd + '</small></span>' +
+        '<span class="tk-dot' + (x.k === 'امتحانات' ? ' is-exam' : '') + '"></span>' +
+        '<span class="tk-b"><b dir="auto">' + esc(lName(x.t)) + '</b><small>' + x.k + '</small></span></div>';
+    }
+    var h = '<div class="c2hdr"><span onclick="YN.go(YN.home)" style="cursor:pointer;color:#5A6B80">' + ic('back', 15) + '</span><i class="c2bar"></i><div class="c2path"><b>مهامي</b></div></div>';
+    h += '<div class="tk-wrap"><div class="tk-chips">' + ['الكل', 'مهام', 'واجبات', 'امتحانات', 'جلسات'].map(function (x) {
+      return '<button class="tk-chip' + (x === filt ? ' on' : '') + '" onclick="YN.tasks(\'' + x + '\')">' + x + '</button>';
+    }).join('') + '</div>';
+    h += '<div class="tk-sec">النهاردة</div>';
+    h += today.length ? today.map(row).join('') : '<div class="tk-empty"><span class="tk-eic">' + ic('check', 22) + '</span><b>مفيش مهام النهاردة</b><small>ضيف جلسة أو امتحان وهتلاقيه هنا</small></div>';
+    h += '<div class="tk-sec">مهامك الجاية</div>';
+    h += next.length ? next.slice(0, 12).map(row).join('') : '<div class="tk-empty small"><small>مفيش حاجة جاية</small></div>';
+    h += '<div class="tk-acts"><button class="btn" onclick="YN.planOpen()">+ أضف جلسة مذاكرة</button>' +
+      '<button class="btn gh" onclick="YN.hAddExam()">+ أضف امتحان</button></div></div>';
+    APP.innerHTML = h; window.scrollTo(0, 0);
+  }
+
   /* ===== home ===== */
   function pct() {
     var d = done(), n = 0, t = 0;
@@ -253,6 +297,7 @@
       ['faheem', 'فهيم', 'spark', 'المساعد الذكي'],
       ['examPick', 'الامتحانات', 'exam', 'امتحان سريع ومراجعة'],
       ['rooms', 'غرفة المذاكرة', 'people', 'ذاكر مع أصحابك'],
+      ['tasks', 'مهامي', 'check', 'مهامك وواجباتك'],
       ['studio', 'الفيديوهات', 'play', VIDS.length + ' فيديو شرح']
     ];
     h += '<div class="hm-secs">' + SEC.map(function (x) {
@@ -798,7 +843,7 @@
     window.scrollTo(0, 0);
   }
 
-  window.YN = { fitNav: fitNav, navHtml: navHtml, go: go, settings: settings, setRow: setRow, googleLink: googleLink, googleSignIn: googleSignIn, deleteAccount: deleteAccount, plans: plans, privacy: privacy, c2write: c2write, c2check: c2check, c2quiz: c2quiz, c2ans: c2ans, c2next: c2next, c2back: c2back, card2: card2, c2edit: c2edit, c2flag: c2flag, c2more2: c2more2, c2ask: c2ask, c2sheet: c2sheet, c2act: c2act, afterLogin: afterLogin, home: home, hSearch: hSearch, hAddExam: hAddExam, planOpen: planOpen, planClose: planClose, planAdd: planAdd, timelineCard: timelineCard, login: login, doLogin: doLogin, guest: guest, read: read, account: account, rename: rename, about: about, clearData: clearData, logout: logout, examPick: examPick, examUnits: examUnits, examStart: examStart, pickAnswer: pickAnswer, submitExam: submitExam, subjects: subjects, subject: subject, lesson: lessonScreen, finish: finish, cardScreen: cardScreen, cardStep: cardStep, flag: flag, correct: correct, studio: studio, play: play, answer: answer, card: cardScreen };
+  window.YN = { fitNav: fitNav, navHtml: navHtml, go: go, settings: settings, setRow: setRow, googleLink: googleLink, googleSignIn: googleSignIn, deleteAccount: deleteAccount, plans: plans, privacy: privacy, c2write: c2write, c2check: c2check, c2quiz: c2quiz, c2ans: c2ans, c2next: c2next, c2back: c2back, card2: card2, c2edit: c2edit, c2flag: c2flag, c2more2: c2more2, c2ask: c2ask, c2sheet: c2sheet, c2act: c2act, afterLogin: afterLogin, home: home, hSearch: hSearch, hAddExam: hAddExam, tasks: tasks, planOpen: planOpen, planClose: planClose, planAdd: planAdd, timelineCard: timelineCard, login: login, doLogin: doLogin, guest: guest, read: read, account: account, rename: rename, about: about, clearData: clearData, logout: logout, examPick: examPick, examUnits: examUnits, examStart: examStart, pickAnswer: pickAnswer, submitExam: submitExam, subjects: subjects, subject: subject, lesson: lessonScreen, finish: finish, cardScreen: cardScreen, cardStep: cardStep, flag: flag, correct: correct, studio: studio, play: play, answer: answer, card: cardScreen };
   if (LS('v2_user')) { home(); if (window.maybeFollow) window.maybeFollow(); } else login();
   fbWatch();
 })();
