@@ -23,7 +23,14 @@
   function LS(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   function toast(m) { if (window.YN && YN.toast) return YN.toast(m); var t = document.getElementById('toast'); if (t) { t.textContent = m; t.className = 'toast on'; setTimeout(function () { t.className = 'toast'; }, 2200); } }
   function S() { return window.S || []; }
+  function ttl(x) { return String(x || '').replace(/^\s*\d+\s*[.)\-]\s*/, '').trim(); }
   function plain(h) { var d = document.createElement('div'); d.innerHTML = String(h || '').replace(/<br\s*\/?>/gi, ' '); return d.textContent.replace(/\s+/g, ' ').trim(); }
+  /* اتجاه النص: الدروس الإنجليزية تتعرض LTR عشان الكلمات ما تتقلبش */
+  function tdir(t) {
+    var lat = (String(t).match(/[A-Za-z]/g) || []).length;
+    var ara = (String(t).match(/[\u0600-\u06FF]/g) || []).length;
+    return lat > ara ? 'ltr' : 'rtl';
+  }
   function ai(prompt, cb) {
     fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode: 'chat', model: MODEL, messages: [{ role: 'user', content: prompt }] }) })
       .then(function (r) { return r.json(); })
@@ -37,7 +44,7 @@
   }
   function L(i, j, k) {
     var s = S()[i] || {}, u = (s.u || [])[j] || {}, l = (u.l || [])[k] || ['', '', []];
-    return { subj: s.ar || s.n || '', unit: u.n || '', title: l[0] || '', text: plain(l[1]), raw: l[1] || '', qs: l[2] || [], i: i, j: j, k: k };
+    return { subj: s.ar || s.n || '', unit: u.n || '', title: ttl(l[0]) || '', text: plain(l[1]), raw: l[1] || '', qs: l[2] || [], i: i, j: j, k: k };
   }
   function head(title, sub) {
     return '<div class="tl-hdr"><button class="tl-back" onclick="YN.tools()">' + ic('back', 17) + '</button>' +
@@ -70,7 +77,7 @@
       (sub.u || []).forEach(function (u, j) {
         (u.l || []).forEach(function (l, k) {
           var on = (cur && cur.i === i && cur.j === j && cur.k === k) ? ' selected' : '';
-          opts += '<option value="' + i + '-' + j + '-' + k + '"' + on + '>' + esc((sub.ar || sub.n) + ' · ' + l[0]) + '</option>';
+          opts += '<option value="' + i + '-' + j + '-' + k + '"' + on + '>' + esc((sub.ar || sub.n) + ' · ' + ttl(l[0])) + '</option>';
         });
       });
     });
@@ -83,7 +90,7 @@
     var h = '<div class="tl-page">' + head('حدد واشرح', d.subj + ' · ' + d.title);
     h += '<div class="tl-note">' + ic('sel', 14) + ' علّم على أي جملة في الدرس بإصبعك أو بالماوس، وبعدين دوس «اشرح الجزء المحدد».</div>';
     h += lessonPick('tlPick', cur);
-    h += '<div class="tl-body" id="tlText">' + d.text.split(/(?<=[.!?؟])\s+/).map(function (s) {
+    h += '<div class="tl-body" id="tlText" dir="' + tdir(d.text) + '" style="text-align:' + (tdir(d.text) === 'ltr' ? 'left' : 'right') + '">' + d.text.split(/(?<=[.!?؟])\s+/).map(function (s) {
       return '<span class="tl-s">' + esc(s) + '</span> ';
     }).join('') + '</div>';
     h += '<div class="tl-selbar"><span id="tlSelInfo">مفيش تحديد</span><button class="tl-primary" id="tlGo" disabled>اشرح الجزء المحدد</button></div>';
@@ -128,7 +135,7 @@
     var h = '<div class="tl-page">' + head('غطّي وافكّر', d.subj + ' · ' + d.title);
     h += '<div class="tl-note">' + ic('eye', 14) + ' الكلمات المهمة متغطية — قولها في سرك، وبعدين دوس عليها عشان تتأكد.</div>';
     h += lessonPick('tlPick', cur);
-    h += '<div class="tl-body" id="tlCover">';
+    h += '<div class="tl-body" id="tlCover" dir="' + tdir(d.text) + '" style="text-align:' + (tdir(d.text) === 'ltr' ? 'left' : 'right') + '">';
     var parts = d.text.split(/(\s+)/);
     var seen = 0;
     parts.forEach(function (p) {
