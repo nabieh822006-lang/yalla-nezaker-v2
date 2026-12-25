@@ -736,8 +736,9 @@
     var qs = l[2] || [];
     if (!qs.length) return '<div class="empty">مفيش أسئلة على الدرس ده</div>';
     return qs.map(function (q, qi) {
+      var opts = [q[1]].concat(q.slice(2)).map(function (o) { return { o: o, k: Math.random() }; }).sort(function (a, b) { return a.k - b.k; }).map(function (x) { return x.o; });
       return '<div class="card"><b dir="auto" style="font-size:13.5px;display:block;margin-bottom:10px">' + (qi + 1) + '. ' + esc(q[0]) + '</b>' +
-        q.slice(1).map(function (o, oi) {
+        opts.map(function (o, oi) {
           return '<div class="qopt" dir="auto" onclick="YN.answer(this,' + oi + ',' + (q[1] === o ? 1 : 0) + ')">' + esc(o) + '</div>';
         }).join('') + '</div>';
     }).join('');
