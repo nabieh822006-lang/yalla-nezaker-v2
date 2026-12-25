@@ -141,6 +141,15 @@
   }
   setTimeout(readHashReport, 900);
   try {
+    var _tries = 0;
+    var _guard = setInterval(function () {
+      _tries++;
+      if ((location.hash || '').indexOf('#rep=') !== 0) { clearInterval(_guard); return; }
+      if (!document.querySelector('.pr-card')) readHashReport();
+      if (_tries > 30) clearInterval(_guard);
+    }, 400);
+  } catch (e) { }
+  try {
     var _home = YN.home;
     YN.home = function () {
       var r = _home ? _home.apply(null, arguments) : null;
