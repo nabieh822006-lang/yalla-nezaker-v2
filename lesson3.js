@@ -121,7 +121,7 @@
     { id: 'def', t: 'بنك التعريفات', d: 'كل مصطلح بتعريفه', ic: 'tag', c: '#2D8C9E', fn: function (i, j, k) { return 'YN.ls3Bank(\'def\',' + i + ',' + j + ',' + k + ')'; } },
     { id: 'cmp', t: 'بنك المقارنات', d: 'الفروق في جدول', ic: 'scale', c: '#B4552D', fn: function (i, j, k) { return 'YN.ls3Bank(\'cmp\',' + i + ',' + j + ',' + k + ')'; } },
     { id: 'info', t: 'بنك المعلومات', d: 'كل معلومة في سطر', ic: 'info', c: '#CF3A4E', fn: function (i, j, k) { return 'YN.ls3Bank(\'info\',' + i + ',' + j + ',' + k + ')'; } },
-    { id: 'quiz', t: 'اختبرني', d: 'أسئلة على الدرس', ic: 'exam', c: '#4B5BD6', fn: function (i, j, k) { return 'YN.lsDo(\'quiz\',' + i + ',' + j + ',' + k + ')'; } }
+    { id: 'quiz', t: 'اختبرني', d: 'أسئلة على الدرس', ic: 'exam', c: '#4B5BD6', fn: function (i, j, k) { return 'YN.exLesson(' + i + ',' + j + ',' + k + ')'; } }
   ];
   function stKey(i, j, k) { return 'v2_st3_' + i + '-' + j + '-' + k; }
   function done(i, j, k) { return JS(stKey(i, j, k), {}); }
@@ -175,9 +175,18 @@
       '<button class="ls3-tool" onclick="YN.lsDo(\'full\',' + i + ',' + j + ',' + k + ')">' + ic('note', 18) + '<span>الشرح الكامل</span></button>' +
       '</div>';
     h += '</div>';
+    h += '<div class="ls3-qcount" id="ls3Qc">' + ad((l[2] || []).length) + ' سؤال في بنك الدرس</div>';
+    h = h.replace('</div>\n', '</div>\n');
     APP.innerHTML = h;
     if (NAV) NAV.style.display = 'none';
     window.scrollTo(0, 0);
+    if (window.YN.qEnsure) {
+      window.YN.qEnsure(i, j, k, function (list) {
+        var el = document.getElementById('ls3Qc'); if (!el) return;
+        var n = ((L(i, j, k) || [])[2] || []).length + (list ? list.length : 0);
+        el.textContent = ad(n) + ' سؤال في بنك الدرس';
+      });
+    }
   }
 
   function syncCount(type) {
