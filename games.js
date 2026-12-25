@@ -34,16 +34,16 @@
 
   /* ===== المسار ===== */
   var NODES = [
-    { t: 'القبلة', ic: 'clock', m: 'sprint', d: 'أسئلة سريعة على أول وحدة' },
+    { t: 'القنبلة', ic: 'clock', m: 'sprint', d: 'أسئلة سريعة على أول وحدة' },
     { t: 'لعبة الذاكرة', ic: 'eye', m: 'memory', d: 'وصّل السؤال بإجابته الصح' },
     { t: 'حدد ولا تفشل', ic: 'close', m: 'sprint', d: 'اختار الصح من أول مرة' },
-    { t: 'رتبها صح', ic: 'list', m: 'order', d: 'رتب خطوات الحل بالترتيب' },
+    { t: 'رتبها صح', ic: 'list', m: 'order', d: 'رتّب خطوات الحل بالترتيب' },
     { t: 'تحدي ٣٠ ثانية', ic: 'clock', m: 'sprint', d: '٣٠ ثانية — أقصى عدد صح' },
-    { t: 'سلّم وتطعان', ic: 'eye', m: 'memory', d: 'ذاكرة أسرع، وقت أقل' },
-    { t: 'المليونير', ic: 'coin', m: 'million', d: '٥ أسئلة بتصعّب — تكسب ولا تخسر' },
+    { t: 'سلّم وتماسيح', ic: 'eye', m: 'memory', d: 'ذاكرة أسرع، ووقت أقل' },
+    { t: 'المليونير', ic: 'coin', m: 'million', d: '٥ أسئلة بتصعب تدريجيًا، تكسب ولا تخسر' },
     { t: 'اسحب ولا تفلت', ic: 'play', m: 'sprint', d: 'منهج كامل، أسئلة عشوائية' },
     { t: 'كلمة السر', ic: 'list', m: 'order', d: 'لمّ الكلمة من حروفها' },
-    { t: 'عيد الميلاد', ic: 'medal', m: 'million', d: 'تحدي الموسم — للشاطرين' }
+    { t: 'تحدي الموسم', ic: 'medal', m: 'million', d: 'تحدي الموسم للشاطرين' }
   ];
 
   function unlocked(s, i) { return i === 0 || !!(s.done[i - 1] && s.done[i - 1] > 0); }
@@ -103,7 +103,7 @@
 
   function sheet(i) {
     var s = st(), x = NODES[i], on = unlocked(s, i), done = s.done[i] || 0;
-    var modeTxt = { sprint: 'أسئلة سريعة', memory: 'لعبة ذاكرة', order: 'ترتيب', million: 'مسار الجوايز' }[x.m];
+    var modeTxt = { sprint: 'أسئلة سريعة', memory: 'لعبة ذاكرة', order: 'ترتيب', million: 'مسار الجوائز' }[x.m];
     var h = '<div class="ch-sheet-bg" onclick="YN.chClose(event)"><div class="ch-sheet" onclick="event.stopPropagation()">' +
       '<i class="ch-bar"></i>' +
       '<div class="ch-sheet-e">' + ic(I[x.ic] || I.play, 34) + '</div>' +
@@ -167,7 +167,7 @@
       h += '<button class="ch-opt" dir="auto" onclick="YN.chAns(this,' + (o === p.ok) + ')">' + esc(o) + '</button>';
     });
     h += '</div>';
-    if (G.mode === 'million') h += '<div class="ch-prize">الجايزة الحالية: ' + (G.prize[Math.min(G.n, G.prize.length - 1)]) + ' عملة</div>';
+    if (G.mode === 'million') h += '<div class="ch-prize">الجائزة الحالية: ' + (G.prize[Math.min(G.n, G.prize.length - 1)]) + ' عملة</div>';
     APP.innerHTML = h;
   }
 
