@@ -189,7 +189,15 @@
     if (ph.replace(/[^0-9]/g, '').length < 11) return toast('اكتب رقم موبايل صحيح');
     var bs = document.getElementById('phsend'); if (bs) { bs.disabled = true; bs.textContent = 'بنبعت الكود…'; }
     var appVerifier = phRecap;
-    a.signInWithPhoneNumber(ph, appVerifier).then(function (r) {
+    try { if (phRecap && phRecap.clear) phRecap.clear(); } catch (x) { }
+    try { phRecap = new firebase.auth.RecaptchaVerifier('recaptcha', { size: 'invisible' }, a); appVerifier = phRecap; } catch (x) { }
+    var sendP;
+    try { sendP = a.signInWithPhoneNumber(ph, appVerifier); }
+    catch (e) {
+      if (bs) { bs.disabled = false; bs.textContent = 'ابعتلي الكود'; }
+      return toast(phoneErr(e) + ' — جرّب تحدّث الصفحة');
+    }
+    sendP.then(function (r) {
       phConf = r; phPhone = ph;
       if (bs) { bs.disabled = false; bs.textContent = 'ابعتلي الكود'; }
       var bx = document.getElementById('phcodebox'); if (bx) bx.style.display = 'block';
