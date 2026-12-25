@@ -29,6 +29,30 @@
     return out;
   }
 
+  function post(txt, cb) {
+    var tries = 0;
+    function go() {
+      tries++;
+      var x = new XMLHttpRequest();
+      x.open('POST', AI_URL, true);
+      x.setRequestHeader('Content-Type', 'application/json');
+      x.timeout = 40000;
+      x.onload = function () {
+        try {
+          var r = JSON.parse(x.responseText);
+          var sm = r && r.data && r.data.summary;
+          var qs = parse(sm && sm.points);
+          if (qs.length) return cb(qs);
+        } catch (e) { }
+        if (tries < 3) return setTimeout(go, 1800);
+        cb(null);
+      };
+      x.onerror = x.ontimeout = function () { if (tries < 3) return setTimeout(go, 1800); cb(null); };
+      x.send(JSON.stringify({ text: txt }));
+    }
+    go();
+  }
+
   function ensure(i, j, k, cb) {
     var have = cached(i, j, k);
     if (have && have.length >= 6) return cb(have);
@@ -39,20 +63,10 @@
       if (v) { var d = document.createElement('div'); d.innerHTML = v; bs = (d.textContent || '').replace(/\s+/g, ' '); }
     } catch (e) { }
     var txt = (INSTR + l[0] + '\n' + bs + '\n' + paras(l[1]).join('\n')).slice(0, 7000);
-    var x = new XMLHttpRequest();
-    x.open('POST', AI_URL, true);
-    x.setRequestHeader('Content-Type', 'application/json');
-    x.timeout = 45000;
-    x.onload = function () {
-      try {
-        var r = JSON.parse(x.responseText), sm = r && r.data && r.data.summary;
-        var qs = parse(sm && sm.points);
-        if (qs.length) { LS(key(i, j, k), JSON.stringify(qs)); return cb(qs); }
-      } catch (e) { }
-      cb(have);
-    };
-    x.onerror = x.ontimeout = function () { cb(have); };
-    x.send(JSON.stringify({ text: txt }));
+    post(txt, function (qs) {
+      if (qs && qs.length) LS(key(i, j, k), JSON.stringify(qs));
+      cb(qs || have);
+    });
   }
 
   function all(i, j, k) {
