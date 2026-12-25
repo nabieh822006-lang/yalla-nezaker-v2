@@ -36,7 +36,7 @@
       } else {
         h += '<div class="pc-list">' + list.map(function (e, n) {
           var d = daysLeft(e.date);
-          var label = d > 0 ? ad(d) + ' يوم' : d === 0 ? 'النهارده' : 'فات';
+          var label = d > 0 ? d + ' يوم' : d === 0 ? 'النهارده' : 'فات';
           return '<div class="pc-exam' + (d < 0 ? ' past' : '') + '"><div class="pc-e-l"><b dir="auto">' + esc(e.name) + '</b><small>' + esc(e.date) + '</small></div>' +
             '<div class="pc-e-r"><span class="pc-days">' + label + '</span>' +
             '<button class="pc-del" onclick="YN.examDel(' + n + ')">' + ic('trash', 15) + '</button></div></div>';
