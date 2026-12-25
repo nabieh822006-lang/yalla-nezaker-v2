@@ -89,6 +89,16 @@
     return out;
   }
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function sameSents(i, j, k, n) {
+    var pool = [];
+    S[i] && S[i].u.forEach(function (u, uj) {
+      u.l.forEach(function (l, lk) {
+        if (uj === j && lk === k) return;
+        sents(bsum(i, uj, lk)).forEach(function (t) { if (t.length > 18) pool.push(t); });
+      });
+    });
+    return shuffle(pool).slice(0, n);
+  }
   function otherSents(i, n) {
     var pool = [];
     for (var x = 0; x < S.length && pool.length < n * 6; x++) {
@@ -99,7 +109,8 @@
   }
   function localGen(i, j, k) {
     var out = [], ss = lessonSents(i, j, k), pairs = pairsOf(i, j, k);
-    var others = otherSents(i, 14);
+    var others = sameSents(i, j, k, 18);
+    if (others.length < 4) others = otherSents(i, 14);
     pairs.slice(0, 4).forEach(function (p) {
       var wrong = shuffle(ss.filter(function (x) { return x !== p.d && x.length > 15; })).slice(0, 2);
       if (wrong.length < 2) return;
