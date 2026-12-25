@@ -268,13 +268,13 @@
 
   /* ===== الدورات ===== */
   var COURSES = [
-    { id: 'en', t: 'إنجليزي للمذاكرة', s: '12 درس قصير', c: [
+    { id: 'en', t: 'إنجليزي للمذاكرة', c: [
       ['ازاي تقرا سؤال بالإنجليزي', 'اقرا الفعل الأول: ask / explain / compare / calculate. الفعل بيقولك المطلوب. بعدين دور على الكلمات المفتاحية (define, state, give reasons).'],
       ['الكلمات اللي بتتكرر في الامتحانات', 'define = عرّف، state = اذكر، explain = فسّر، describe = اوصف، compare = قارن، calculate = احسب، give reasons = اذكر الأسباب.'],
       ['تكتب إجابة قصيرة صح', 'ابدأ بالمصطلح نفسه، بعده تعريف في سطر، وبعده مثال. من غير حشو.'],
       ['الربط بين الجمل', 'because / so / however / for example / as a result — كل واحد بيغيّر معنى الجملة.']
     ] },
-    { id: 'pc', t: 'أساسيات الكمبيوتر', s: '8 دروس', c: [
+    { id: 'pc', t: 'أساسيات الكمبيوتر', c: [
       ['إكسل: أول معادلة', '=SUM(A1:A10) بيجمع، =AVERAGE(A1:A10) بيطلع المتوسط، =IF(A1>50,"ناجح","راسب") بيقرر.'],
       ['إكسل: التنسيق الشرطي', 'Home → Conditional Formatting → Highlight Cells Rules. مفيد تلوّن الدرجات الأقل من 50.'],
       ['وورد: أنماط العناوين', 'استخدم Heading 1/2 بدل التكبير اليدوي، عشان تعمل فهرس أوتوماتيك من References → Table of Contents.'],
@@ -296,7 +296,7 @@
     var c = null; COURSES.forEach(function (x) { if (x.id === id) c = x; }); if (!c) return;
     YN.go(function () {
       var P = JS('v2_course', {}), done = P[id] || [];
-      var h = top(c.t, c.s, 'YN.courses()');
+      var h = top(c.t, c.c.length + ' دروس قصيرة — بتتحفظ أول ما تخلص الدرس', 'YN.courses()');
       h += '<div class="rv-list">' + c.c.map(function (l, n) {
         var ok = done.indexOf(n) >= 0;
         return '<button class="rv-li' + (ok ? ' on' : '') + '" onclick="YN.courseLesson(\'' + id + '\',' + n + ')">' +
