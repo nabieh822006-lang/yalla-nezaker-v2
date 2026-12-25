@@ -102,5 +102,47 @@
       APP.innerHTML = h; window.scrollTo(0, 0);
     });
   };
+
+  /* ---------- ليلة الامتحان ---------- */
+  function nightScreen() {
+    var S = window.S || [];
+    YN.go(function () {
+      var h = top('ليلة الامتحان', 'اختار المادة وهنجهزلك أهم النقاط وورقة مراجعة سريعة.', 'YN.go(YN.home)');
+      h += S.map(function (s, i) {
+        return '<button class="mj-row" onclick="YN.nightGo(' + i + ')"><span class="mj-ri" style="background:#CF3A4E1A;color:#CF3A4E">' + ic('clock', 18) + '</span>' +
+          '<div><b dir="auto">' + esc(s.ar || s.n) + '</b><small>أهم نقاط المادة + تشك لستة</small></div></button>';
+      }).join('');
+      h += '</div>';
+      APP.innerHTML = h; window.scrollTo(0, 0);
+    });
+  }
+  YN.nightGo = function (i) {
+    var S = window.S || [];
+    YN.go(function () {
+      var s = S[i], pts = [];
+      s.u.forEach(function (u) {
+        u.l.forEach(function (l, k) {
+          var bs = '';
+          try {
+            var v = (window.BSUM || {})[i + '-' + u.l.indexOf(l) + '-' + k];
+          } catch (e) { }
+          pts.push({ t: l[0], u: u.n });
+        });
+      });
+      var h = top('ليلة الامتحان', s.ar || s.n, 'YN.nightScreen()');
+      h += '<div class="pc-hb"><div class="pc-hb-l"><b>' + ad(s.u.length) + ' وحدة</b><small>راجعها بالترتيب</small></div>' +
+        '<div class="pc-hb-r"><b>' + ad(pts.length) + ' درس</b><small>على المادة</small></div></div>';
+      h += '<div class="pc-gt"><span style="background:#CF3A4E1A;color:#CF3A4E">' + ic('check', 15) + '</span><b>تشك لستة</b></div>';
+      h += '<div class="pc-hlist">' + pts.slice(0, 12).map(function (p, n) {
+        return '<div class="pc-hrow"><span class="pc-hbox" style="background:#EEF3F1;border-color:#EEF3F1;color:#5C6B72">' + ad(n + 1) + '</span><b dir="auto">' + esc(p.t) + '</b></div>';
+      }).join('') + '</div>';
+      h += '<button class="fx-main" onclick="YN.nightQuiz(' + i + ')">امتحان سريع على المادة</button>';
+      h += '</div>';
+      APP.innerHTML = h; window.scrollTo(0, 0);
+    });
+  };
+  YN.nightQuiz = function (i) { if (YN.exQuick) YN.exQuick(i); };
+  YN.nightScreen = nightScreen;
+
   YN.habitToggle = setHabit;
 })();
