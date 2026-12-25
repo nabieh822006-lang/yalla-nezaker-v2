@@ -179,7 +179,7 @@
     try {
       var a = fbReady(); if (!a) return;
       if (!document.getElementById('recaptcha')) { var d = document.createElement('div'); d.id = 'recaptcha'; document.body.appendChild(d); }
-      if (!phRecap) { phRecap = new firebase.auth.RecaptchaVerifier('recaptcha', { size: 'invisible' }, a); }
+      if (!phRecap) { phRecap = new firebase.auth.RecaptchaVerifier('recaptcha', { size: 'invisible' }); }
     } catch (e) { }
   }
   function phoneSend() {
@@ -190,7 +190,7 @@
     var bs = document.getElementById('phsend'); if (bs) { bs.disabled = true; bs.textContent = 'بنبعت الكود…'; }
     var appVerifier = phRecap;
     try { if (phRecap && phRecap.clear) phRecap.clear(); } catch (x) { }
-    try { phRecap = new firebase.auth.RecaptchaVerifier('recaptcha', { size: 'invisible' }, a); appVerifier = phRecap; } catch (x) { }
+    try { phRecap = new firebase.auth.RecaptchaVerifier('recaptcha', { size: 'invisible' }); appVerifier = phRecap; } catch (x) { }
     var sendP;
     try { sendP = a.signInWithPhoneNumber(ph, appVerifier); }
     catch (e) {
