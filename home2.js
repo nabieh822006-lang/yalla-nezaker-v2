@@ -61,8 +61,8 @@
     ['التلخيص والملازم', 'لخص درسك وجهز ملزمتك', 'card', 'b', 'YN.go(YN.summaries)'],
     ['استوديو المنهج', 'اتفرج واسمع وشوف درسك', 'board', 'v', 'YN.go(YN.studio)'],
     ['الدروس والمحاضرات', 'فرّغ تسجيلك ونضّف صوته', 'mic', 't', 'YN.go(YN.studio)'],
-    ['الدورات', 'كورسات خطوة بخطوة', 'cap', 'b', 'YN.courses()'],
-    ['الحفظ والمراجعة', 'احفظ درسك وسمعه وراجعه', 'eye', 'p', 'YN.go(YN.subjects)']
+    ['الدورات', 'كورسات خطوة بخطوة', 'cap', 'b', 'YN.coursesScreen()'],
+    ['الحفظ والمراجعة', 'احفظ درسك وسمعه وراجعه', 'eye', 'p', 'YN.review()']
   ];
 
   function secGrid() {
@@ -120,7 +120,7 @@
 
       '<div class="h2-sh">الأقسام</div>' + secGrid() +
 
-      '<button class="h2-lab" onclick="YN.h2Lab()"><span class="h2-labico">' + ic(I.flask, 22) + '</span>' +
+      '<button class="h2-lab" onclick="YN.labScreen()"><span class="h2-labico">' + ic(I.flask, 22) + '</span>' +
       '<span class="h2-labt"><b>المعمل</b><small>جرّب بإيدك وافهم أكتر</small></span>' + ic(I.arrow, 15) + '</button>' +
 
       '<div class="h2-sh">ألعاب المذاكرة</div>' +
