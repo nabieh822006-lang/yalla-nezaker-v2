@@ -63,7 +63,7 @@
     scene = new THREE.Scene();
     scene.background = new THREE.Color(COL.bg);
     camera = new THREE.PerspectiveCamera(40, w / h, 0.05, 40);
-    camera.position.set(0.22, 0.3, 1.55);
+    camera.position.set(0.1, 0.22, 1.5);
     renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(w, h);
@@ -108,6 +108,6 @@
       var v = camera.position.clone().sub(controls.target).normalize().multiplyScalar(d);
       camera.position.copy(controls.target.clone().add(v)); controls.update();
     },
-    reset: function () { peeled = 0; if (scene) build(bond); if (controls) { camera.position.set(0.22, 0.3, 1.55); controls.target.set(0, -0.02, 0); controls.update(); } }
+    reset: function () { peeled = 0; if (scene) build(bond); if (controls) { camera.position.set(0.1, 0.22, 1.5); controls.target.set(0, -0.02, 0); controls.update(); } }
   };
 })();
