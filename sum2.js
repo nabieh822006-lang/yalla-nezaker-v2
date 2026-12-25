@@ -51,6 +51,26 @@
   function lessonParas(i, j, k) { var l = S[i].u[j].l[k]; return paras(l && l[1]); }
   function lessonQs(i, j, k) { var l = S[i].u[j].l[k]; return (l && l[2]) || []; }
 
+
+  /* ---------- ملخصات الكتاب العربي (BSUM) ---------- */
+  function bsum(i, j, k) {
+    try {
+      var m = window.BSUM || {};
+      var v = m[i + '-' + j + '-' + k];
+      if (!v) return '';
+      var d = document.createElement('div');
+      d.innerHTML = String(v).replace(/<br\s*\/?>/gi, '\n');
+      var tx = (d.textContent || '').replace(/\s+/g, ' ').trim();
+      tx = tx.replace(/^[^\u0600-\u06FF]{0,6}/, '').replace(/^الملخص\s*[:：]\s*/, '').trim();
+      return tx;
+    } catch (e) { return ''; }
+  }
+  function bsumSents(i, j, k) {
+    var t = bsum(i, j, k);
+    if (!t) return [];
+    return sents(t).filter(function (x) { return x.length > 6; });
+  }
+
   /* ---------- الأدوات ---------- */
   var GROUPS = [
     {
@@ -226,7 +246,24 @@
     function N(t) { blocks.push({ k: 'n', t: t }); }
     function T(head, rows) { blocks.push({ k: 't', t: head, rows: rows }); }
 
-    if (id === 'sumLesson' || id === 'revNight' || id === 'revBrief' || id === 'revFold') {
+    var bs = (k != null) ? bsumSents(i, j, k) : [];
+    if (bs.length && (id === 'sumLesson' || id === 'revNight' || id === 'revBrief' || id === 'revFold' || id === 'handExplain' || id === 'colInfo' || id === 'colDef')) {
+      title = (id === 'sumLesson' ? 'ملخص: ' : id === 'revNight' ? 'ليلة الامتحان: ' : id === 'revBrief' ? 'خلاصة: ' : id === 'revFold' ? 'مطوية: ' : id === 'handExplain' ? 'ملزمة شرح: ' : id === 'colInfo' ? 'بنك المعلومات: ' : 'بنك التعريفات: ') + S[i].u[j].l[k][0];
+      H('الزبدة');
+      P(bs[0]);
+      var rest = bs.slice(1);
+      if (rest.length) {
+        var groups = Math.min(6, Math.max(1, Math.ceil(rest.length / 2)));
+        var per = Math.ceil(rest.length / groups);
+        for (var a2 = 0, n0 = 0; a2 < rest.length && n0 < groups; a2 += per, n0++) {
+          H('القسم ' + ad(n0 + 1));
+          B(rest.slice(a2, a2 + per));
+        }
+      }
+      var qs0 = lessonQs(i, j, k).slice(0, 5);
+      if (qs0.length && (id === 'revNight' || id === 'handExplain')) { H('أسئلة على الدرس'); B(qs0.map(function (q) { return q[0] + '  ←  ' + q[1]; })); }
+      blocks.push({ k: 'src', t: 'ملخص الكتاب' });
+    } else if (id === 'sumLesson' || id === 'revNight' || id === 'revBrief' || id === 'revFold') {
       var ps = lessonParas(i, j, k), ss = [];
       ps.forEach(function (p) { sents(p).forEach(function (s) { if (s.length > 8) ss.push(s); }); });
       ss = uniq(ss);
@@ -311,7 +348,8 @@
       });
     }
     var srcText = aiText({ i: i, j: j, k: k });
-    var doc = { id: 'doc-' + Date.now(), tool: id, toolName: toolById(id).t, title: title, i: i, j: j, k: k, tone: SM.tone, blocks: blocks, at: Date.now(), lang: arRatio(srcText) < 0.35 ? 'en' : 'ar' };
+    var hasSrc = blocks.some(function (b) { return b.k === 'src'; });
+    var doc = { id: 'doc-' + Date.now(), tool: id, toolName: toolById(id).t, title: title, i: i, j: j, k: k, tone: SM.tone, blocks: blocks, at: Date.now(), lang: hasSrc ? 'ar' : (arRatio(srcText) < 0.35 ? 'en' : 'ar') };
     var list = JS('v2_docs', []);
     list.unshift(doc);
     LS('v2_docs', JSON.stringify(list.slice(0, 60)));
@@ -342,6 +380,7 @@
       }
       var blocks = doc.lang === 'en' ? [] : doc.blocks;
       blocks.forEach(function (b) {
+        if (b.k === 'src') return;
         if (b.k === 'h') h += '<h4 dir="auto">' + esc(b.t) + '</h4>';
         else if (b.k === 'p') h += '<p dir="auto">' + esc(b.t) + '</p>';
         else if (b.k === 'n') h += '<div class="sm-n" dir="auto">' + esc(b.t) + '</div>';
