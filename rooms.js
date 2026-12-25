@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var APP = document.getElementById('app'), NAV = document.getElementById('nav');
-  var R = { code: '', host: false, api: null, lesson: null, cam: true, mic: true, camLock: false, micLock: false, n: 1, names: {} };
+  var R = { code: '', host: false, api: null, lesson: null, cam: true, mic: true, camLock: false, micLock: false, lockMic: false, lockCam: false, mod: false, tick: null, n: 1, names: {} };
   var IC = {
     back: '<path d="M15 5l-7 7 7 7"/>',
     mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0"/><path d="M12 18v3"/>',
@@ -134,7 +134,8 @@
         R.cam = false; R.mic = false;
         paintBar(); paintStage();
         R.api.addEventListener('videoConferenceJoined', function () { R.n = Math.max(1, R.n); setCount(); });
-        R.api.addEventListener('participantJoined', function (e) { R.n++; R.names[e.id] = e.displayName || 'مشارك'; setCount(); if (R.host) paintPanelIfOpen(); });
+        R.api.addEventListener('participantJoined', function (e) { R.n++; R.names[e.id] = e.displayName || 'مشارك'; setCount(); if (R.host) { applyLocks(e.id); paintPanelIfOpen(); } });
+        R.api.addEventListener('participantRoleChanged', function (e) { if (e && e.role === 'moderator') { R.mod = true; paintPanelIfOpen(); } });
         R.api.addEventListener('participantLeft', function (e) { R.n = Math.max(1, R.n - 1); setCount(); if (R.host) paintPanelIfOpen(); });
         R.api.addEventListener('endpointTextMessageReceived', function (ev) {
           var d = (ev && ev.data) || {}, msg = {};
@@ -144,6 +145,10 @@
             if (msg.cam === true) { R.camLock = false; }
             if (msg.mic === false) { R.micLock = true; if (R.mic) { R.mic = false; try { R.api.executeCommand('toggleAudio'); } catch (e) {} } }
             if (msg.mic === true) { R.micLock = false; }
+            if (msg.lockMic !== undefined) { R.micLock = !!msg.lockMic; }
+            if (msg.lockCam !== undefined) { R.camLock = !!msg.lockCam; }
+            if (R.camLock && R.cam) { R.cam = false; try { R.api.executeCommand('toggleVideo'); } catch (e) {} }
+            if (R.micLock && R.mic) { R.mic = false; try { R.api.executeCommand('toggleAudio'); } catch (e) {} }
             paintBar(); showLock();
           }
           if (msg.t === 'kick' && msg.to === myId()) {
@@ -161,6 +166,43 @@
     s.onerror = function () { box.innerHTML = '<div class="rm-jerr">مش قادر أحمّل المكالمة — اتأكد من النت</div>'; };
     document.head.appendChild(s);
   }
+  /* ===== قفل من السيرفر: أوامر الموديريتور بتتنفذ على البريفيدج مش على شاشة الطالب ===== */
+  function applyLocks(pid) {
+    if (!R.api || !pid) return;
+    try { if (R.lockMic) R.api.executeCommand('muteRemoteParticipant', pid, 'audio'); } catch (e) {}
+    try { if (R.lockCam) R.api.executeCommand('muteRemoteParticipant', pid, 'video'); } catch (e) {}
+  }
+  function enforce() {
+    if (!R.host || !R.api) return;
+    if (!R.lockMic && !R.lockCam) return;
+    try { if (R.lockMic) R.api.executeCommand('muteEveryone', 'audio'); } catch (e) {}
+    try { if (R.lockCam) R.api.executeCommand('muteEveryone', 'video'); } catch (e) {}
+    var parts = [];
+    try { parts = R.api.getParticipantsInfo() || []; } catch (e) {}
+    parts.forEach(function (p) { if (p && p.participantId) applyLocks(p.participantId); });
+  }
+  function startEnforce() {
+    if (R.tick) { clearInterval(R.tick); R.tick = null; }
+    if (!R.host || (!R.lockMic && !R.lockCam)) return;
+    enforce();
+    R.tick = setInterval(enforce, 3000);
+  }
+  function roomLock(what, on) {
+    if (!R.host) return;
+    if (!R.mod) { toast('انت مش موديريتور الغرفة — القفل بيشتغل لما تكون أول واحد يفتح الغرفة'); }
+    if (what === 'mic') R.lockMic = !!on; else R.lockCam = !!on;
+    var parts = [];
+    try { parts = R.api.getParticipantsInfo() || []; } catch (e) {}
+    parts.forEach(function (p) {
+      if (!p || !p.participantId) return;
+      if (on) applyLocks(p.participantId);
+      send(p.participantId, { t: 'ctrl', to: p.participantId, lockMic: R.lockMic, lockCam: R.lockCam });
+    });
+    startEnforce();
+    paintPanelIfOpen();
+    toast(on ? (what === 'mic' ? 'المايك اتقفل على الكل' : 'الكاميرا اتقفلت على الكل') : (what === 'mic' ? 'المايك اتفتح' : 'الكاميرا اتفتحت'));
+  }
+
   function setCount() { var e = document.getElementById('rmCount'); if (e) e.textContent = R.n; paintStage(); }
   function paintStage() {
     var ph = document.getElementById('rmPh'), box = document.getElementById('jitsiBox');
@@ -203,7 +245,8 @@
   }
   function roomLeave() {
     try { R.api && R.api.dispose(); } catch (e) {}
-    R.api = null; R.camLock = R.micLock = false;
+    R.api = null; R.camLock = R.micLock = false; R.lockMic = R.lockCam = false;
+    if (R.tick) { clearInterval(R.tick); R.tick = null; }
     rooms();
   }
   function roomPanel() {
@@ -231,7 +274,7 @@
     try { R.api.executeCommand('sendEndpointTextMessage', to, JSON.stringify(payload)); } catch (e) {}
   }
   function roomCtrl(pid, what) {
-    if (what === 'mic') { try { R.api.executeCommand('muteRemoteParticipant', pid); } catch (e) {} }
+    try { R.api.executeCommand('muteRemoteParticipant', pid, what === 'cam' ? 'video' : 'audio'); } catch (e) {}
     send(pid, { t: 'ctrl', to: pid, cam: what === 'cam' ? false : undefined, mic: what === 'mic' ? false : undefined });
     toast('اتبعت الأمر');
   }
@@ -254,5 +297,5 @@
   YN.rooms = rooms; YN.roomCreate = roomCreate; YN.roomJoin = roomJoin;
   YN.roomMic = roomMic; YN.roomCam = roomCam; YN.roomShare = roomShare; YN.roomLeave = roomLeave;
   YN.roomPanel = roomPanel; YN.roomPanelClose = roomPanelClose; YN.roomCtrl = roomCtrl;
-  YN.roomMuteAll = roomMuteAll; YN.roomKick = roomKick;
+  YN.roomMuteAll = roomMuteAll; YN.roomKick = roomKick; YN.roomLock = roomLock;
 })();
