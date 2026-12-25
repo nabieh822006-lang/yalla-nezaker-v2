@@ -148,7 +148,7 @@
         '<button class="calc-mode" onclick="YN.calcDeg()">' + (C.deg ? 'DEG' : 'RAD') + '</button></div>';
       h += '<div class="calc-body"><div class="calc-dev">';
       h += '<div class="calc-brand"><span>ذاكر معي</span><span class="calc-model">fx-991</span></div>';
-      h += '<div class="calc-lcd"><div class="calc-flags"><span class="' + (C.shift ? 'on' : '') + '">S</span><span class="' + (C.alpha ? 'on' : '') + '">A</span><span>' + (C.deg ? 'D' : 'R') + '</span><span class="' + (C.mem ? 'on' : '') + '">M</span></div>' +
+      h += '<div class="calc-lcd"><div class="calc-flags">' + flags() + '</div>' +
         '<div class="calc-expr" dir="ltr">' + (esc(C.expr) || '<span class="calc-ph">0</span>') + '</div>' +
         '<div class="calc-res" dir="ltr" id="calcRes">0</div></div>';
       h += '<div class="calc-keys">' + keysHtml() + '</div>';
