@@ -1,4 +1,4 @@
-/* يلا نذاكر — كارت الدرس: البنية والمقاسات من محرك ذاكرلي، الألوان والحس بتاعنا */
+/* ذاكر معي — كارت الدرس: البنية والمقاسات من محرك ذاكرلي، الألوان والحس بتاعنا */
 (function () {
   'use strict';
   var APP = document.getElementById('app'), NAV = document.getElementById('nav');
