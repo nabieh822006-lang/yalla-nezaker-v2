@@ -253,12 +253,13 @@
       '<button class="btn" id="phverify" style="margin-top:12px" onclick="YN.phoneVerify()">تأكيد الكود</button>' +
       '<button class="btn gh" style="margin-top:8px" onclick="YN.phoneSend()">مش وصلني — ابعت تاني</button></div></div>' +
       '<p style="font-size:11.5px;color:var(--mut);margin-top:14px;line-height:1.7">بنستخدم رقمك للدخول بس، وبيتحفظ في حسابك.</p>' +
-      '<div id="phdbg" style="font-size:10.5px;color:#B4384A;margin-top:10px;line-height:1.6;word-break:break-word"></div></div>';
+      '<div id="phdbg" style="font-size:10.5px;color:#B4384A;margin-top:10px;line-height:1.6;word-break:break-word"></div>' +
+      '<div style="font-size:10px;color:#9AA6A2;margin-top:8px">محمي بـ reCAPTCHA</div></div>';
     phPaint();
     try {
       var a = fbReady(); if (!a) return;
       if (!document.getElementById('recaptcha')) { var d = document.createElement('div'); d.id = 'recaptcha'; document.body.appendChild(d); }
-      if (!phRecap) { phRecap = new firebase.auth.RecaptchaVerifier('recaptcha', { size: 'invisible' }); }
+      if (!phRecap) { phRecap = new firebase.auth.RecaptchaVerifier('recaptcha', { size: 'invisible', badge: 'hidden' }); }
     } catch (e) { }
   }
   function phoneSend() {
@@ -274,7 +275,7 @@
       if (!phRecap) {
         var box = document.getElementById('recaptcha');
         if (!box) { box = document.createElement('div'); box.id = 'recaptcha'; document.body.appendChild(box); }
-        phRecap = new firebase.auth.RecaptchaVerifier('recaptcha', { size: 'invisible' });
+        phRecap = new firebase.auth.RecaptchaVerifier('recaptcha', { size: 'invisible', badge: 'hidden' });
       }
       appVerifier = phRecap;
     } catch (x) { }
