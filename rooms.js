@@ -33,7 +33,7 @@
   function rooms() {
     if (YN.fitNav) YN.fitNav();
     NAV.style.display = '';
-    NAV.innerHTML = YN.navHtml ? YN.navHtml('home') : '';
+    NAV.innerHTML = YN.navHtml ? YN.navHtml('rooms') : '';
     if (YN.fitNav) YN.fitNav();
     var cur = JS('v2_last', { i: 0, j: 0, k: 0 });
     var s = S(), opts = '';
