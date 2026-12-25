@@ -130,8 +130,8 @@
         });
       });
       var h = top('ليلة الامتحان', s.ar || s.n, 'YN.nightScreen()');
-      h += '<div class="pc-hb"><div class="pc-hb-l"><b>' + ad(s.u.length) + ' وحدة</b><small>راجعها بالترتيب</small></div>' +
-        '<div class="pc-hb-r"><b>' + ad(pts.length) + ' درس</b><small>على المادة</small></div></div>';
+      h += '<div class="pc-hb"><div class="pc-hb-l"><b>' + (s.u.length) + ' وحدة</b><small>راجعها بالترتيب</small></div>' +
+        '<div class="pc-hb-r"><b>' + (pts.length) + ' درس</b><small>على المادة</small></div></div>';
       h += '<div class="pc-gt"><span style="background:#CF3A4E1A;color:#CF3A4E">' + ic('check', 15) + '</span><b>تشك لستة</b></div>';
       h += '<div class="pc-hlist">' + pts.slice(0, 12).map(function (p, n) {
         return '<div class="pc-hrow"><span class="pc-hbox" style="background:#EEF3F1;border-color:#EEF3F1;color:#5C6B72">' + (n + 1) + '</span><b dir="auto">' + esc(p.t) + '</b></div>';
