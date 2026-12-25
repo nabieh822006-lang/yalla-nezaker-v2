@@ -234,7 +234,7 @@
         '<span class="tk-dot' + (x.k === 'امتحانات' ? ' is-exam' : '') + '"></span>' +
         '<span class="tk-b"><b dir="auto">' + esc(lName(x.t)) + '</b><small>' + x.k + '</small></span></div>';
     }
-    var h = '<div class="c2hdr"><span onclick="YN.go(YN.home)" style="cursor:pointer;color:#5A6B80">' + ic('back', 15) + '</span><i class="c2bar"></i><div class="c2path"><b>مهامي</b></div></div>';
+    var h = '<div class="c2hdr"><span onclick="YN.go(YN.home)" style="cursor:pointer;color:#5C6B72">' + ic('back', 15) + '</span><i class="c2bar"></i><div class="c2path"><b>مهامي</b></div></div>';
     h += '<div class="tk-wrap"><div class="tk-chips">' + ['الكل', 'مهام', 'واجبات', 'امتحانات', 'جلسات'].map(function (x) {
       return '<button class="tk-chip' + (x === filt ? ' on' : '') + '" onclick="YN.tasks(\'' + x + '\')">' + x + '</button>';
     }).join('') + '</div>';
@@ -511,7 +511,7 @@
     var key = lkey(c2.i, c2.j, c2.k), fl = flags()[key] || {};
     var q = c2.q || p.q, l = lesson(c2.i, c2.j, c2.k) || ['', '', []];
     var left = Math.max(0, 3 - (fl.used || 0));
-    var h = '<div class="c2hdr"><span onclick="YN.go(function(){YN.lesson(' + c2.i + ',' + c2.j + ',' + c2.k + ',\'الكارت\')})" style="cursor:pointer;color:#5A6B80">' + ic('back', 15) + '</span>' +
+    var h = '<div class="c2hdr"><span onclick="YN.go(function(){YN.lesson(' + c2.i + ',' + c2.j + ',' + c2.k + ',\'الكارت\')})" style="cursor:pointer;color:#5C6B72">' + ic('back', 15) + '</span>' +
       '<i class="c2bar"></i><div class="c2path"><b dir="auto">' + esc(S[c2.i].ar || S[c2.i].n) + '</b> › <span dir="auto">' + esc(l[0]) + '</span></div>' +
       '<button class="c2more" onclick="YN.c2sheet()">⋯</button></div>';
     h += '<div class="c2wrap"><div class="c2card">';
@@ -539,11 +539,11 @@
   function c2write() {
     var c2 = ST.c2, parts = c2parts(c2.i, c2.j, c2.k), p = parts[c2.part] || parts[0];
     c2.mode = 'write';
-    var h = '<div class="c2hdr"><span onclick="YN.c2back()" style="cursor:pointer;color:#5A6B80">' + ic('back', 15) + '</span><i class="c2bar"></i><div class="c2path"><b>اكتبها بنفسك</b></div><button class="c2more" onclick="YN.c2sheet()">⋯</button></div>';
+    var h = '<div class="c2hdr"><span onclick="YN.c2back()" style="cursor:pointer;color:#5C6B72">' + ic('back', 15) + '</span><i class="c2bar"></i><div class="c2path"><b>اكتبها بنفسك</b></div><button class="c2more" onclick="YN.c2sheet()">⋯</button></div>';
     h += '<div class="c2wrap"><div class="c2card">';
     h += '<div class="c2q"><span>Q:</span><b dir="auto">' + esc(c2.q || p.q) + '</b></div>';
-    h += '<div class="c2big" style="background:#F1F5FA;color:#7A8798">الإجابة مخفية · اكتبها من دماغك</div>';
-    h += '<textarea id="c2w" dir="auto" placeholder="اكتبها بالطريقة اللي هتكتبها في الامتحان" style="width:100%;min-height:150px;margin-top:14px;border:1px solid var(--bd);border-radius:12px;padding:14px;font-family:inherit;font-size:14px;line-height:1.9;color:#202C42"></textarea>';
+    h += '<div class="c2big" style="background:#EFF4F2;color:#7A8798">الإجابة مخفية · اكتبها من دماغك</div>';
+    h += '<textarea id="c2w" dir="auto" placeholder="اكتبها بالطريقة اللي هتكتبها في الامتحان" style="width:100%;min-height:150px;margin-top:14px;border:1px solid var(--bd);border-radius:12px;padding:14px;font-family:inherit;font-size:14px;line-height:1.9;color:#1F2A37"></textarea>';
     h += '<button class="c2cont" style="justify-content:center;background:var(--nv);color:#fff;border:0;margin-top:12px" onclick="YN.c2check()">صحّح إجابتي</button>';
     h += '<div id="c2res"></div></div></div>';
     APP.innerHTML = h; NAV.style.display = 'none'; window.scrollTo(0, 0);
@@ -552,15 +552,15 @@
     var c2 = ST.c2, parts = c2parts(c2.i, c2.j, c2.k), p = parts[c2.part] || parts[0];
     var val = ((document.getElementById('c2w') || {}).value || '').trim();
     var box = document.getElementById('c2res'); if (!box) return;
-    if (val.length < 12) { box.innerHTML = '<div class="c2ex" style="border-color:#F0C9C9"><p style="color:#A32A2A">اكتب إجابة أطول شوية الأول.</p></div>'; return; }
+    if (val.length < 12) { box.innerHTML = '<div class="c2ex" style="border-color:#F7DDE1"><p style="color:#C0265C">اكتب إجابة أطول شوية الأول.</p></div>'; return; }
     var key = (p.big + ' ' + (p.idea || []).join(' ')).toLowerCase().replace(/[^\w\u0600-\u06FF\s]/g, ' ').split(/\s+/).filter(function (w) { return w.length > 4; });
     var uniq = key.filter(function (w, i) { return key.indexOf(w) === i; }).slice(0, 12);
     var low = val.toLowerCase(), got = uniq.filter(function (w) { return low.indexOf(w) >= 0; }), miss = uniq.filter(function (w) { return low.indexOf(w) < 0; });
     var score = Math.max(1, Math.min(5, Math.round(got.length / Math.max(1, uniq.length) * 5)));
-    box.innerHTML = '<div class="c2ex" style="border-style:solid;border-color:#DCE6F5;margin-top:14px">' +
+    box.innerHTML = '<div class="c2ex" style="border-style:solid;border-color:#DCEDE6;margin-top:14px">' +
       '<h5>تقدير: ' + score + ' من ٥ نقاط</h5><p style="font-size:11.5px;color:#7A8798">تقدير مش درجة رسمية</p>' +
-      '<p style="font-size:12.5px;color:#2A7A4B">لقيت: ' + (got.slice(0, 6).join('، ') || '—') + '</p>' +
-      '<p style="font-size:12.5px;color:#A32A2A">ناقص: ' + (miss.slice(0, 6).join('، ') || 'مفيش') + '</p></div>' +
+      '<p style="font-size:12.5px;color:#0F6E56">لقيت: ' + (got.slice(0, 6).join('، ') || '—') + '</p>' +
+      '<p style="font-size:12.5px;color:#C0265C">ناقص: ' + (miss.slice(0, 6).join('، ') || 'مفيش') + '</p></div>' +
       '<button class="c2cont" onclick="YN.c2back()">رجوع للكارت</button>';
   }
   function c2quiz() {
@@ -572,7 +572,7 @@
   }
   function renderQuiz() {
     var c2 = ST.c2, z = c2.qz, q = z.list[z.n];
-    var h = '<div class="c2hdr"><span onclick="YN.c2back()" style="cursor:pointer;color:#5A6B80">' + ic('back', 15) + '</span><i class="c2bar"></i><div class="c2path"><b>اختبرني</b> · ' + z.right + ' من ' + z.n + ' صح</div><button class="c2more" onclick="YN.c2sheet()">⋯</button></div>';
+    var h = '<div class="c2hdr"><span onclick="YN.c2back()" style="cursor:pointer;color:#5C6B72">' + ic('back', 15) + '</span><i class="c2bar"></i><div class="c2path"><b>اختبرني</b> · ' + z.right + ' من ' + z.n + ' صح</div><button class="c2more" onclick="YN.c2sheet()">⋯</button></div>';
     h += '<div class="c2wrap"><div class="c2card"><div class="c2q"><span>Q:</span><b dir="auto">' + esc(q[0]) + '</b></div><div style="margin-top:14px">';
     q.slice(1).forEach(function (o, oi) {
       h += '<div class="c2f" style="width:100%;justify-content:flex-start;margin-bottom:8px;padding:13px" onclick="YN.c2ans(' + oi + ',this)">' + esc(o) + '</div>';
@@ -584,8 +584,8 @@
     var z = ST.c2.qz, q = z.list[z.n], ok = q[1] === q.slice(1)[oi];
     if (ok) z.right++;
     var fb = document.getElementById('c2fb');
-    fb.innerHTML = '<div class="c2ex" style="border-style:solid;border-color:' + (ok ? '#BFE3CD' : '#F0C9C9') + '">' +
-      '<p style="color:' + (ok ? '#2A7A4B' : '#A32A2A') + '">' + (ok ? 'صح' : 'مش دي · الصح: ' + esc(q[1])) + '</p>' +
+    fb.innerHTML = '<div class="c2ex" style="border-style:solid;border-color:' + (ok ? '#BFE3D6' : '#F7DDE1') + '">' +
+      '<p style="color:' + (ok ? '#0F6E56' : '#C0265C') + '">' + (ok ? 'صح' : 'مش دي · الصح: ' + esc(q[1])) + '</p>' +
       '<p style="font-size:11.5px;color:#7A8798">اللي بياخد الدرجة: ' + esc(q[1]) + '</p></div>' +
       '<button class="c2cont" style="justify-content:center" onclick="YN.c2next()">' + (z.n < z.list.length - 1 ? 'السؤال اللي بعده' : 'خلص') + '</button>';
   }
@@ -647,11 +647,11 @@
     body.replace(/<b>([^<]{2,40})<\/b>/g, function (_, t) { if (terms.indexOf(t) < 0) terms.push(t); return _; });
     var qs = l[2] || [];
     var cards = [];
-    cards.push({ k: 'idea', tag: 'الفكرة', title: 'فكرة الدرس في سطر', body: '<p>' + esc(sents[0] || text.slice(0, 160)) + '</p>' + (sents[1] ? '<p style="margin-top:8px;color:#41586F">' + esc(sents[1]) + '</p>' : '') });
+    cards.push({ k: 'idea', tag: 'الفكرة', title: 'فكرة الدرس في سطر', body: '<p>' + esc(sents[0] || text.slice(0, 160)) + '</p>' + (sents[1] ? '<p style="margin-top:8px;color:#42555A">' + esc(sents[1]) + '</p>' : '') });
     if (terms.length) cards.push({ k: 'sheet', tag: 'الشيت', title: 'مصطلحات لازم تعرفها', body: '<div class="terms">' + terms.slice(0, 12).map(function (t) { return '<span class="term">' + esc(t) + '</span>'; }).join('') + '</div>' });
     cards.push({ k: 'steps', tag: 'الخطوات', title: 'امشي على الخطوات', body: '<ul>' + (sents.slice(0, 5).map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') || '<li>' + esc(text.slice(0, 200)) + '</li>') + '</ul>' });
-    cards.push({ k: 'tip', tag: 'نصيحة امتحان', title: 'قبل ما تدخل الامتحان', body: '<p>اقرا السؤال مرتين، وحدد المطلوب قبل ما تكتب. لو السؤال فيه «اشرح» اكتب الفكرة ثم مثال، ولو فيه «اذكر» اكتب نقاط قصيرة مرقمة.</p><p style="margin-top:8px;color:#41586F">المصطلح الإنجليزي في السؤال اكتبه زي ما هو، والمقصود بالعربي.</p>' });
-    if (qs.length) cards.push({ k: 'model', tag: 'الإجابة النموذجية', title: qs[0][0], body: '<p><b>الإجابة:</b> ' + esc(qs[0][1]) + '</p>' + (qs[0][2] ? '<p style="margin-top:8px;color:#41586F">اختيارات: ' + qs[0].slice(2).map(esc).join(' · ') + '</p>' : '') });
+    cards.push({ k: 'tip', tag: 'نصيحة امتحان', title: 'قبل ما تدخل الامتحان', body: '<p>اقرا السؤال مرتين، وحدد المطلوب قبل ما تكتب. لو السؤال فيه «اشرح» اكتب الفكرة ثم مثال، ولو فيه «اذكر» اكتب نقاط قصيرة مرقمة.</p><p style="margin-top:8px;color:#42555A">المصطلح الإنجليزي في السؤال اكتبه زي ما هو، والمقصود بالعربي.</p>' });
+    if (qs.length) cards.push({ k: 'model', tag: 'الإجابة النموذجية', title: qs[0][0], body: '<p><b>الإجابة:</b> ' + esc(qs[0][1]) + '</p>' + (qs[0][2] ? '<p style="margin-top:8px;color:#42555A">اختيارات: ' + qs[0].slice(2).map(esc).join(' · ') + '</p>' : '') });
     cards.push({ k: 'fix', tag: 'صحّح إجابتك', title: 'اكتب إجابتك وأنا أصححها', body: '<textarea id="kans" placeholder="اكتب إجابتك هنا…" style="min-height:90px"></textarea><button class="btn" style="margin-top:10px" onclick="YN.correct()">' + ic('spark', 17) + ' صحّح</button><div id="kfixout" style="margin-top:10px"></div>' });
     return cards;
   }
@@ -679,8 +679,8 @@
     var prompt = 'الدرس: ' + plain(l[0]) + '\nالمحتوى: ' + plain(l[1]).slice(0, 1500) + (qs.length ? '\nسؤال نموذجي: ' + qs[0][0] + ' — الإجابة الصح: ' + qs[0][1] : '') + '\nإجابة الطالب: ' + ans + '\nصحح الإجابة في ٣ أسطر: صح ولا غلط، وإيه الناقص، والتصحيح.';
     fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode: 'chat', model: MODEL, messages: [{ role: 'user', content: prompt }] }) })
       .then(function (r) { return r.json(); })
-      .then(function (j) { var rep = (j.data && j.data.reply) || j.reply || ''; if (!rep) throw new Error('رد فاضي'); out.innerHTML = '<div style="background:#F7FAFD;border:1px solid var(--bd);border-radius:12px;padding:12px;font-size:13px;line-height:1.9" dir="auto">' + esc(rep) + '</div>'; })
-      .catch(function () { out.innerHTML = '<div style="color:#A32A2A;font-size:12.5px">مش قادر أصحح دلوقتي — جرّب تاني</div>'; });
+      .then(function (j) { var rep = (j.data && j.data.reply) || j.reply || ''; if (!rep) throw new Error('رد فاضي'); out.innerHTML = '<div style="background:#F8FAF9;border:1px solid var(--bd);border-radius:12px;padding:12px;font-size:13px;line-height:1.9" dir="auto">' + esc(rep) + '</div>'; })
+      .catch(function () { out.innerHTML = '<div style="color:#C0265C;font-size:12.5px">مش قادر أصحح دلوقتي — جرّب تاني</div>'; });
   }
   function cardScreen() {
     nav('card'); ST.screen = 'card';
@@ -719,7 +719,7 @@
     var h = '<div class="hero"><h1>الامتحانات</h1><p>اختار المادة، وحدد الوحدة أو المنهج كله</p></div>';
     if (last) h += '<div class="card"><b style="font-size:13px">آخر امتحان</b><div style="display:flex;justify-content:space-between;margin-top:8px"><span class="muted" dir="auto">' + esc(last.name) + '</span><span class="chip gold">' + last.score + ' / ' + last.total + '</span></div></div>';
     h += S.map(function (s, i) {
-      return '<div class="row click" onclick="YN.go(function(){YN.examUnits(' + i + ')})"><span class="ic">' + ic('exam', 17) + '</span><div style="flex:1"><b dir="auto">' + esc(s.ar || s.n) + '</b><small>' + s.u.length + ' وحدة</small></div><span style="color:#B6C0CE">' + ic('chev', 16) + '</span></div>';
+      return '<div class="row click" onclick="YN.go(function(){YN.examUnits(' + i + ')})"><span class="ic">' + ic('exam', 17) + '</span><div style="flex:1"><b dir="auto">' + esc(s.ar || s.n) + '</b><small>' + s.u.length + ' وحدة</small></div><span style="color:#B8C6C1">' + ic('chev', 16) + '</span></div>';
     }).join('');
     APP.innerHTML = h; window.scrollTo(0, 0);
   }
@@ -782,7 +782,7 @@
     h += '<h2 class="h">مراجعة</h2>' + e.qs.map(function (x, n) {
       var ok = e.answers[n] === x.q[1];
       return '<div class="card"><b dir="auto" style="font-size:13px;display:block">' + (n + 1) + '. ' + esc(x.q[0]) + '</b>' +
-        '<div style="margin-top:8px;font-size:12.5px;color:' + (ok ? 'var(--green)' : '#A32A2A') + '" dir="auto">' + (ok ? 'إجابتك صح: ' : 'إجابتك: ') + esc(e.answers[n] || '—') + '</div>' +
+        '<div style="margin-top:8px;font-size:12.5px;color:' + (ok ? 'var(--green)' : '#C0265C') + '" dir="auto">' + (ok ? 'إجابتك صح: ' : 'إجابتك: ') + esc(e.answers[n] || '—') + '</div>' +
         (ok ? '' : '<div style="margin-top:4px;font-size:12.5px;color:var(--green)" dir="auto">الصح: ' + esc(x.q[1]) + '</div>') + '</div>';
     }).join('');
     h += '<button class="btn" onclick="YN.go(YN.examPick)">امتحان تاني</button>';
@@ -866,7 +866,7 @@
         ['lock', 'الأمان والنسخ الاحتياطي', 'البصمة وربط جوجل ونسخة على درايف', 'backup']
       ]]
     ];
-    var h = '<div class="c2hdr"><span onclick="YN.go(YN.account)" style="cursor:pointer;color:#5A6B80">' + ic('back', 15) + '</span><i class="c2bar"></i><div class="c2path"><b>الإعدادات</b></div></div>';
+    var h = '<div class="c2hdr"><span onclick="YN.go(YN.account)" style="cursor:pointer;color:#5C6B72">' + ic('back', 15) + '</span><i class="c2bar"></i><div class="c2path"><b>الإعدادات</b></div></div>';
     h += '<div class="accBody">';
     rows.forEach(function (g) {
       h += '<div class="accSec">' + g[0] + '</div><div class="accList">' + g[1].map(function (r) {
@@ -893,8 +893,8 @@
     if (!confirm('تأكيد أخير: امسح الحساب؟')) return;
     localStorage.clear(); login();
   }
-  function plans() { nav('home'); APP.innerHTML = '<div class="c2hdr"><span onclick="YN.go(YN.account)" style="cursor:pointer;color:#5A6B80">' + ic('back', 15) + '</span><i class="c2bar"></i><div class="c2path"><b>الباقات والاشتراك</b></div></div><div class="accBody"><div class="accCard"><b>النسخة المجانية</b><small>كل الدروس والفيديوهات والكارت والامتحانات — بدون مقابل.</small></div><div class="accCard" style="margin-top:10px"><b>النسخة المدفوعة</b><small>قيد التجهيز — هتعرف أول ما تفتح.</small></div></div>'; window.scrollTo(0, 0); }
-  function privacy() { nav('home'); APP.innerHTML = '<div class="c2hdr"><span onclick="YN.go(YN.account)" style="cursor:pointer;color:#5A6B80">' + ic('back', 15) + '</span><i class="c2bar"></i><div class="c2path"><b>سياسة الخصوصية</b></div></div><div class="accBody"><div class="accCard"><div class="body-text" dir="auto" style="font-size:13.5px;line-height:2">بياناتك (اسمك، تقدّمك، نتائج امتحاناتك) بتتخزن على جهازك. مش بنبيع بياناتك ولا بنشاركها مع أي حد. لو مسحت التطبيق أو مسحت بيانات التقدّم، البيانات بتتمسح نهائياً.</div></div></div>'; window.scrollTo(0, 0); }
+  function plans() { nav('home'); APP.innerHTML = '<div class="c2hdr"><span onclick="YN.go(YN.account)" style="cursor:pointer;color:#5C6B72">' + ic('back', 15) + '</span><i class="c2bar"></i><div class="c2path"><b>الباقات والاشتراك</b></div></div><div class="accBody"><div class="accCard"><b>النسخة المجانية</b><small>كل الدروس والفيديوهات والكارت والامتحانات — بدون مقابل.</small></div><div class="accCard" style="margin-top:10px"><b>النسخة المدفوعة</b><small>قيد التجهيز — هتعرف أول ما تفتح.</small></div></div>'; window.scrollTo(0, 0); }
+  function privacy() { nav('home'); APP.innerHTML = '<div class="c2hdr"><span onclick="YN.go(YN.account)" style="cursor:pointer;color:#5C6B72">' + ic('back', 15) + '</span><i class="c2bar"></i><div class="c2path"><b>سياسة الخصوصية</b></div></div><div class="accBody"><div class="accCard"><div class="body-text" dir="auto" style="font-size:13.5px;line-height:2">بياناتك (اسمك، تقدّمك، نتائج امتحاناتك) بتتخزن على جهازك. مش بنبيع بياناتك ولا بنشاركها مع أي حد. لو مسحت التطبيق أو مسحت بيانات التقدّم، البيانات بتتمسح نهائياً.</div></div></div>'; window.scrollTo(0, 0); }
   function logout() {
     if (!confirm('تسجيل الخروج؟ بيانات التقدّم هتفضل محفوظة على الجهاز.')) return;
     var a = fbReady(); if (a) { try { a.signOut().catch(function () { }); } catch (e) { } }
