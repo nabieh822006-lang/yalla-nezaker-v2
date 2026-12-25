@@ -1597,3 +1597,10 @@ body{background:#F5F9FC}
 @media(min-width:640px){.cm-wrap{grid-template-columns:1fr 1fr}}
 .cm-panel{width:100%;height:auto;display:block;border-radius:16px}
 .cm-note{font-size:11px;color:#7A8A86;text-align:center;margin:4px 0 12px}
+
+.cm-art{display:flex;flex-direction:column;gap:12px;margin:12px 0}
+.cm-fig{margin:0;background:#fff;border:1px solid #E7EDEA;border-radius:16px;overflow:hidden}
+.cm-fig img{display:block;width:100%;height:auto;max-width:420px;margin:0 auto;background:#F7FBF9}
+.cm-fig figcaption{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;font-size:12px;line-height:1.8;color:#2A3F3A}
+.cm-fig figcaption b{width:20px;height:20px;border-radius:50%;background:#0F6E56;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.cm-formula{background:#071A2F;color:#fff;border-radius:14px;padding:14px;text-align:center;font-size:15px;letter-spacing:.5px;margin:6px 0 12px}
