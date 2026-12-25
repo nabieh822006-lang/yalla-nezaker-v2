@@ -77,10 +77,17 @@
     if (!t) { if (document.getElementById('trBody')) document.getElementById('trBody').innerHTML = '<p class="tr-wait">الترجمة مش متاحة دلوقتي — جرّب تاني بعد شوية.</p>'; return; }
     paint('ترجمة مختصرة (ملخص عربي): ' + t, true);
   }
+  function bidi(t) {
+    var out = esc(t);
+    out = out.replace(/([A-Za-z][A-Za-z0-9 .,:%/×=+\-()'\u2019]*[A-Za-z0-9)%]|[0-9]+(?:[.,][0-9]+)?(?:\s*[=:×+\/\-]\s*[0-9]+)*)/g, function (m) {
+      return '<bdi dir="ltr">' + m + '</bdi>';
+    });
+    return out;
+  }
   function paint(t, isFallback) {
     var body = document.getElementById('trBody');
     if (!body) return;
-    body.innerHTML = '<p dir="auto"' + (isFallback ? ' class="tr-fb"' : '') + '>' + esc(t) + '</p>';
+    body.innerHTML = '<p dir="auto"' + (isFallback ? ' class="tr-fb"' : '') + '>' + bidi(t) + '</p>';
     body.style.display = 'block';
   }
 })();
