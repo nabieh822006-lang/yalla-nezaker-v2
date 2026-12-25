@@ -869,3 +869,6 @@ body.has-nav::after{content:"";position:fixed;left:0;right:0;bottom:0;height:cal
 .nav{border-radius:22px!important;margin:0 8px 8px!important;padding:8px 6px 9px!important}
 .nav a.on{background:#7B3FE4!important;color:#fff!important;box-shadow:0 6px 14px rgba(123,63,228,.32)}
 .nav a.on svg{stroke:#fff}
+
+.nav a{font-size:9px!important;white-space:nowrap;line-height:1.2}
+.nav a svg{width:19px;height:19px}
