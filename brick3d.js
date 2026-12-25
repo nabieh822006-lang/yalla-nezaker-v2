@@ -1,54 +1,58 @@
 /* ذاكر معي — موديل 3D تفاعلي: أنواع ربط الطوب (English / Flemish / Stretcher) */
 (function () {
-  var W = 0.225, H = 0.075, D = 0.11, GAP = 0.012;
+  /* أبعاد الطوبة: L طول (وسُمك الحيطة = طوبة كاملة 215مم)، T عرض الوش القصير، H ارتفاع، M مونة */
+  var L = 0.225, T = 0.1065, H = 0.075, M = 0.012, HM = (L + M) / 2;
   var COL = { brick: 0xB4532F, brick2: 0x9C4526, mortar: 0xE8E2D6, bg: 0xF6F4EE, navy: 0x071A2F, green: 0x0F6E56 };
-  var host, renderer, scene, camera, controls, raf, wallGroup, bond = 'english', peeled = 0, rows = 9, cols = 5;
+  var host, renderer, scene, camera, controls, raf, wallGroup, bond = 'english', peeled = 0, rows = 8;
+  var wallW = 12 * HM;
 
   function mat(c, r) { return new THREE.MeshStandardMaterial({ color: c, roughness: r == null ? 0.88 : r, metalness: 0.02 }); }
   function box(w, h, d, m) { return new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); }
 
-  function addStretcher(g, x, y, m) { var b = box(W, H, D, m); b.position.set(x, y, 0); g.add(b); }
-  function addHeader(g, x, y, m) { var b = box(D, H, W, m); b.position.set(x, y, 0); g.add(b); }
+  /* pat: قائمة {t:'s'|'h', w?:عرض الوش} — s = طوبة بالطول، h = طوبة بالعرض */
+  function fillRow(y, pat, mS, mH) {
+    var half = wallW / 2, x = -half, i = 0, guard = 0;
+    while (x < half - 0.004 && guard++ < 80) {
+      if (i >= pat.length) break;
+      var p = pat[i];
+      var fw = p.w != null ? p.w : (p.t === 'h' ? T : L);
+      if (x + fw > half) fw = half - x;
+      if (fw > 0.028) {
+        var b = box(fw, H, L, p.t === 'h' ? mH : mS);
+        b.position.set(x + fw / 2, y, 0);
+        wallGroup.add(b);
+      }
+      x += fw + M; i++;
+    }
+  }
+
+  var S = { t: 's' }, HD = { t: 'h' };
+  var CLOSER = { t: 's', w: L / 2 - M / 2 }, HCLOSER = { t: 'h', w: T / 2 - M / 2 };
 
   function build(bondType) {
     if (wallGroup) { scene.remove(wallGroup); }
     wallGroup = new THREE.Group();
-    var m1 = mat(COL.brick), m2 = mat(COL.brick2), mm = mat(COL.mortar, 1);
-    var rowH = H + GAP, wallW = cols * (W + GAP), wallH = rows * rowH;
-    var y0 = -wallH / 2 + H / 2;
-
-    function fillRow(y, pattern, startX) {
-      var x = startX;
-      var limit = wallW / 2 - 0.004;
-      var i = 0;
-      while (x < limit) {
-        var L = pattern[i % pattern.length];
-        if (x + L > wallW / 2 + 0.02) { L = wallW / 2 - x; if (L < 0.05) break; }
-        if (L > W - 0.001) { var b1 = box(W, H, D, m1); b1.position.set(x + W / 2, y, 0); wallGroup.add(b1); }
-        else { var b2 = box(L, H, W, m2); b2.position.set(x + L / 2, y, 0); wallGroup.add(b2); }
-        x += L + GAP;
-        i++;
-      }
-    }
+    var mS = mat(COL.brick), mH = mat(COL.brick2), mm = mat(COL.mortar, 1);
+    var rowH = H + M, wallH = rows * rowH, y0 = -wallH / 2 + H / 2;
 
     for (var r = 0; r < rows; r++) {
       if (r < peeled) continue;
-      var y = y0 + r * rowH;
+      var y = y0 + r * rowH, even = (r % 2 === 0);
       if (bondType === 'stretcher') {
-        var off = (r % 2) ? (W + GAP) / 2 : 0;
-        fillRow(y, [W], -wallW / 2 - off);
+        fillRow(y, even ? [S, S, S, S, S, S] : [CLOSER, S, S, S, S, S, S], mS, mH);
       } else if (bondType === 'english') {
-        if (r % 2 === 0) fillRow(y, [W], -wallW / 2);
-        else fillRow(y, [D], -wallW / 2);
+        /* English bond: دور كله طولي، ودور كله عرضي (الطوبة بتعدّي سُمك الحيطة) */
+        fillRow(y, even ? [S, S, S, S, S, S] : [HCLOSER, HD, HD, HD, HD, HD, HD, HD, HD, HD, HD, HD, HD, HD, HD, HD], mS, mH);
       } else {
-        fillRow(y, [W, D], -wallW / 2);
+        /* Flemish bond: في نفس الدور طوبة طولي وطوبة عرضي بالتبادل، والدور اللي بعده بالعكس */
+        fillRow(y, even ? [S, HD, S, HD, S, HD, S, HD] : [HD, S, HD, S, HD, S, HD, S], mS, mH);
       }
-      var bed = box(wallW, GAP * 0.5, D + 0.004, mm);
-      bed.position.set(0, y - rowH / 2 + GAP * 0.15, 0);
+      var bed = box(wallW, M * 0.55, L + 0.006, mm);
+      bed.position.set(0, y - rowH / 2 + M * 0.12, 0);
       wallGroup.add(bed);
     }
-    var plinth = box(wallW + 0.07, 0.045, D + 0.07, mat(COL.navy, 0.7));
-    plinth.position.set(0, y0 - rowH / 2 - 0.018, 0);
+    var plinth = box(wallW + 0.06, 0.04, L + 0.06, mat(COL.navy, 0.7));
+    plinth.position.set(0, y0 - rowH / 2 - 0.016, 0);
     wallGroup.add(plinth);
     scene.add(wallGroup);
   }
@@ -59,7 +63,7 @@
     scene = new THREE.Scene();
     scene.background = new THREE.Color(COL.bg);
     camera = new THREE.PerspectiveCamera(40, w / h, 0.05, 40);
-    camera.position.set(0.5, 0.34, 1.45);
+    camera.position.set(0.22, 0.3, 1.55);
     renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(w, h);
@@ -76,7 +80,7 @@
       controls.enableDamping = true; controls.dampingFactor = 0.08;
       controls.enablePan = false; controls.minDistance = 0.65; controls.maxDistance = 3.4;
       controls.minPolarAngle = 0.35; controls.maxPolarAngle = Math.PI / 2 + 0.28;
-      controls.target.set(0, -0.03, 0);
+      controls.target.set(0, -0.02, 0);
       controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_ROTATE };
       controls.update();
     }
@@ -99,6 +103,11 @@
     },
     setBond: function (b) { bond = b; peeled = 0; if (scene) build(b); },
     peel: function () { peeled = Math.min(rows - 3, peeled + 3); if (scene) build(bond); },
-    reset: function () { peeled = 0; if (scene) build(bond); if (controls) { camera.position.set(0.5, 0.34, 1.45); controls.target.set(0, 0, 0); controls.update(); } }
+    zoom: function (d) {
+      if (!controls || !camera) return;
+      var v = camera.position.clone().sub(controls.target).normalize().multiplyScalar(d);
+      camera.position.copy(controls.target.clone().add(v)); controls.update();
+    },
+    reset: function () { peeled = 0; if (scene) build(bond); if (controls) { camera.position.set(0.22, 0.3, 1.55); controls.target.set(0, -0.02, 0); controls.update(); } }
   };
 })();
