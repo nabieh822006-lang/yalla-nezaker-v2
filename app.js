@@ -86,7 +86,7 @@
       '<h1 style="font-size:24px;margin-bottom:8px">ذاكر معي</h1>' +
       '<p style="font-size:13px;color:var(--mut);line-height:1.8;margin-bottom:20px">رفيقك في المذاكرة — ٩ مواد، ' + totalLessons() + ' درس، و' + VIDS.length + ' فيديو شرح</p>' +
       '<div class="card" style="text-align:right">' +
-      '<button class="btn gsign" onclick="YN.googleSignIn()">' + gi + '<span>الدخول بحساب جوجل</span></button>' +
+      '<button class="btn gsign" onclick="YN.googleSignIn()">' + gi + '<span id="gbtn">الدخول بحساب جوجل</span></button>' +
       '<div class="or"><i></i><span>أو بالاسم</span><i></i></div>' +
       '<b style="font-size:13.5px;display:block;margin-bottom:8px">اسمك إيه؟</b>' +
       '<input id="lname" type="text" value="' + esc(nm) + '" placeholder="اكتب اسمك">' +
@@ -141,32 +141,50 @@
     var pr = new firebase.auth.GoogleAuthProvider();
     pr.setCustomParameters({ prompt: 'select_account' });
     try { a.setPersistence(firebase.auth.Auth.Persistence.LOCAL); } catch (e) { }
-    /* الموبايل والتابلت: redirect على طول — النوافذ المنبثقة بتتحجب على أندرويد وسفاري */
-    if (isMobileish()) {
-      toast('بنجهز الدخول…');
-      a.signInWithRedirect(pr).catch(signInErr);
-      return;
+    var btn = document.getElementById('gbtn');
+    function busy(on, t) {
+      if (!btn) return;
+      btn.textContent = on ? (t || 'بنجهز الدخول…') : 'الدخول بحساب جوجل';
+      var bb = btn.closest ? btn.closest('button') : null;
+      if (bb) bb.disabled = !!on;
     }
-    toast('بنجهز الدخول…');
-    var done = false;
-    var wd = setTimeout(function () { if (!done) { done = true; try { a.signInWithRedirect(pr).catch(signInErr); } catch (e) { } } }, 6000);
+    function goRedirect(why) {
+      try { LS('v2_auth_pending', String(Date.now())); } catch (e) { }
+      toast(why || 'بفتح صفحة جوجل…');
+      busy(true, 'بفتح صفحة جوجل…');
+      a.signInWithRedirect(pr).catch(function (e) { busy(false); signInErr(e); });
+    }
+    busy(true);
+    /* النافذة المنبثقة الأول على كل الأجهزة — الـ redirect بيضيع على المتصفحات اللي بتمنع كوكيز الطرف التالت */
     a.signInWithPopup(pr).then(function (r) {
-      done = true; clearTimeout(wd);
-      if (r && r.user) { saveProfile(r.user); afterLogin(); toast('أهلاً ' + (LS('v2_user') || '') + ' ✓'); }
+      busy(false);
+      if (r && r.user) { saveProfile(r.user); afterLogin(); toast('أهلاً ' + (LS('v2_user') || '') + ' ✓'); return; }
+      toast('الدخول ماكملش — جرّب تاني');
     }).catch(function (e) {
-      done = true; clearTimeout(wd);
       var c = (e && e.code) || '';
-      if (c === 'auth/popup-blocked' || c === 'auth/operation-not-supported-in-this-environment' || c === 'auth/cancelled-popup-request' || c === 'auth/popup-closed-by-user' || c === 'auth/web-storage-unsupported') {
-        try { a.signInWithRedirect(pr).catch(signInErr); return; } catch (x) { }
+      busy(false);
+      if (c === 'auth/popup-blocked' || c === 'auth/operation-not-supported-in-this-environment' || c === 'auth/web-storage-unsupported' || c === 'auth/cancelled-popup-request') {
+        goRedirect('المتصفح منع النافذة — بجرب طريقة تانية…');
+        return;
       }
+      if (c === 'auth/popup-closed-by-user') { toast('قفلت نافذة جوجل قبل ما تخلص — جرّب تاني'); return; }
       signInErr(e);
     });
   }
   function fbWatch() {
     var a = fbReady(); if (!a) return;
+    var pend = 0;
+    try { pend = parseInt(LS('v2_auth_pending') || '0', 10) || 0; } catch (e) { }
     a.getRedirectResult().then(function (r) {
-      if (r && r.user) { saveProfile(r.user); afterLogin(); toast('أهلاً ' + (LS('v2_user') || '') + ' ✓'); }
-    }).catch(function (e) { var c = (e && e.code) || ''; if (c && c !== 'auth/no-auth-event') signInErr(e); });
+      try { LS('v2_auth_pending', ''); } catch (e) { }
+      if (r && r.user) { saveProfile(r.user); afterLogin(); toast('أهلاً ' + (LS('v2_user') || '') + ' ✓'); return; }
+      if (pend && Date.now() - pend > 4000) toast('الدخول بجوجل ماكملش — اضغط الزر وجرّب تاني');
+    }).catch(function (e) {
+      var c = (e && e.code) || '';
+      try { LS('v2_auth_pending', ''); } catch (x) { }
+      if (c && c !== 'auth/no-auth-event') signInErr(e);
+      else if (pend && Date.now() - pend > 4000) toast('الدخول بجوجل ماكملش — اضغط الزر وجرّب تاني');
+    });
   }
 
   /* ===== الجدول الزمني ===== */
