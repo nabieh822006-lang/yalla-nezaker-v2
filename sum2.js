@@ -175,7 +175,7 @@
       h += '<div class="sm-wrap">' + steps(1);
       s.u.forEach(function (u, j) {
         h += '<button class="sm-row" onclick="YN.smUnit(' + j + ')"><span class="sm-ci" style="background:#7B3FE41A;color:#7B3FE4">' + ic('folder', 18) + '</span>' +
-          '<div><b dir="auto">' + esc(u.n) + '</b><small>' + ad(u.l.length) + ' درس</small></div>' + ic('chev', 16) + '</button>';
+          '<div><b dir="auto">' + esc(u.n) + '</b><small>' + ad(u.l.length) + ' ' + (u.l.length === 1 ? 'درس' : (u.l.length === 2 ? 'درسان' : (u.l.length <= 10 ? 'دروس' : 'درسًا'))) + '</small></div>' + ic('chev', 16) + '</button>';
       });
       h += '</div>';
       APP.innerHTML = h; window.scrollTo(0, 0);
