@@ -1604,3 +1604,7 @@ body{background:#F5F9FC}
 .cm-fig figcaption{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;font-size:12px;line-height:1.8;color:#2A3F3A}
 .cm-fig figcaption b{width:20px;height:20px;border-radius:50%;background:#0F6E56;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
 .cm-formula{background:#071A2F;color:#fff;border-radius:14px;padding:14px;text-align:center;font-size:15px;letter-spacing:.5px;margin:6px 0 12px}
+
+.cm-cap{display:flex;flex-direction:column;gap:3px}
+.cm-cap i{font-style:normal;font-size:12.5px;color:#14302A;direction:ltr;text-align:left}
+.cm-cap em{font-style:normal;font-size:11.5px;color:#7A8A86}
