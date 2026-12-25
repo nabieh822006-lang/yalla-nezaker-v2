@@ -115,26 +115,58 @@
     var nm = (u.displayName || '').trim() || (u.email || '').split('@')[0] || 'صاحب الحساب';
     LS('v2_user', nm); LS('v2_email', u.email || ''); LS('v2_photo', u.photoURL || ''); LS('v2_uid', u.uid || '');
   }
+  function isMobileish() {
+    var ua = navigator.userAgent || '';
+    var touch = (navigator.maxTouchPoints || 0) > 1;
+    var small = Math.min(window.innerWidth, window.innerHeight) < 900;
+    return /Android|iPhone|iPad|iPod|Mobile|SamsungBrowser|EdgA|FxiOS|CriOS/i.test(ua) || (touch && small);
+  }
+  function signInErr(e) {
+    var c = (e && e.code) || '';
+    var map = {
+      'auth/unauthorized-domain': 'الدومين مش مسموح في فايربيز — لازم يتضاف في Authorized domains',
+      'auth/operation-not-allowed': 'الدخول بجوجل مقفول في إعدادات فايربيز',
+      'auth/web-storage-unsupported': 'المتصفح مانع الكوكيز — افتح من نافذة عادية',
+      'auth/network-request-failed': 'النت فصل — جرّب تاني',
+      'auth/popup-blocked': 'المتصفح منع النافذة — بجرب طريقة تانية',
+      'auth/popup-closed-by-user': 'قفلت نافذة جوجل قبل ما تخلص',
+      'auth/cancelled-popup-request': 'الدخول اتلغى — جرّب تاني',
+      'auth/internal-error': 'خطأ داخلي من جوجل — جرّب تاني'
+    };
+    toast(map[c] || ('الدخول مش شغال' + (c ? ' (' + c + ')' : '')));
+  }
   function googleSignIn() {
     var a = fbReady();
     if (!a) return toast('محتاج نت عشان تدخل بحساب جوجل');
     var pr = new firebase.auth.GoogleAuthProvider();
     pr.setCustomParameters({ prompt: 'select_account' });
-    var andr = /Android|wv\)/i.test(navigator.userAgent);
-    if (andr) { a.signInWithRedirect(pr).catch(function () { toast('حصلت مشكلة في الدخول — جرّب بالاسم'); }); return; }
+    try { a.setPersistence(firebase.auth.Auth.Persistence.LOCAL); } catch (e) { }
+    /* الموبايل والتابلت: redirect على طول — النوافذ المنبثقة بتتحجب على أندرويد وسفاري */
+    if (isMobileish()) {
+      toast('بنجهز الدخول…');
+      a.signInWithRedirect(pr).catch(signInErr);
+      return;
+    }
     toast('بنجهز الدخول…');
+    var done = false;
+    var wd = setTimeout(function () { if (!done) { done = true; try { a.signInWithRedirect(pr).catch(signInErr); } catch (e) { } } }, 6000);
     a.signInWithPopup(pr).then(function (r) {
+      done = true; clearTimeout(wd);
       if (r && r.user) { saveProfile(r.user); afterLogin(); toast('أهلاً ' + (LS('v2_user') || '') + ' ✓'); }
     }).catch(function (e) {
+      done = true; clearTimeout(wd);
       var c = (e && e.code) || '';
-      if (c === 'auth/popup-blocked' || c === 'auth/operation-not-supported-in-this-environment' || c === 'auth/cancelled-popup-request') { a.signInWithRedirect(pr); return; }
-      if (c === 'auth/popup-closed-by-user') return;
-      toast('الدخول بجوجل مش شغال دلوقتي — جرّب بالاسم');
+      if (c === 'auth/popup-blocked' || c === 'auth/operation-not-supported-in-this-environment' || c === 'auth/cancelled-popup-request' || c === 'auth/popup-closed-by-user' || c === 'auth/web-storage-unsupported') {
+        try { a.signInWithRedirect(pr).catch(signInErr); return; } catch (x) { }
+      }
+      signInErr(e);
     });
   }
   function fbWatch() {
     var a = fbReady(); if (!a) return;
-    a.getRedirectResult().then(function (r) { if (r && r.user) { saveProfile(r.user); afterLogin(); } }).catch(function () {});
+    a.getRedirectResult().then(function (r) {
+      if (r && r.user) { saveProfile(r.user); afterLogin(); toast('أهلاً ' + (LS('v2_user') || '') + ' ✓'); }
+    }).catch(function (e) { var c = (e && e.code) || ''; if (c && c !== 'auth/no-auth-event') signInErr(e); });
   }
 
   /* ===== الجدول الزمني ===== */
