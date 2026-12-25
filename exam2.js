@@ -144,7 +144,7 @@
       if (EX.src !== 'lesson') h += '<button class="ex-row" onclick="YN.exUnit(-1)"><span class="ex-ci" style="background:#F2B5441A;color:#B4552D">' + ic('star', 18) + '</span><div><b>المنهج كله</b><small>أسئلة من كل الوحدات</small></div>' + ic('chev', 16) + '</button>';
       s.u.forEach(function (u, j) {
         h += '<button class="ex-row" onclick="YN.exUnit(' + j + ')"><span class="ex-ci" style="background:#0F6E561A;color:#0F6E56">' + ic('file', 18) + '</span>' +
-          '<div><b dir="auto">' + esc(u.n) + '</b><small>' + ad(u.l.length) + ' درس</small></div>' + ic('chev', 16) + '</button>';
+          '<div><b dir="auto">' + esc(u.n) + '</b><small>' + ad(u.l.length) + ' ' + (u.l.length === 1 ? 'درس' : (u.l.length === 2 ? 'درسان' : (u.l.length <= 10 ? 'دروس' : 'درسًا'))) + '</small></div>' + ic('chev', 16) + '</button>';
       });
       h += '</div>';
       APP.innerHTML = h; window.scrollTo(0, 0);
@@ -431,3 +431,10 @@
   /* استبدال شاشة القسم القديمة */
   YN.examPick = pick;
 })();
+
+/* اختصار: درب كتابك — امتحان سريع على مادة كاملة */
+YN.exQuick = function (i) {
+  if (!EX) reset();
+  EX.type = 'shamel'; EX.count = 10; EX.src = 'monhagi'; EX.i = i; EX.j = -1; EX.shape = 'وزارة';
+  step2();
+};
