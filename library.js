@@ -1,4 +1,4 @@
-/* يلا نذاكر — مكتبتي: جوز كتابك / ملفاتي / شنطتي / المفضلة */
+/* ذاكر معي — مكتبتي: جوز كتابك / ملفاتي / شنطتي / المفضلة */
 (function () {
   'use strict';
   var APP = document.getElementById('app'), NAV = document.getElementById('nav');
