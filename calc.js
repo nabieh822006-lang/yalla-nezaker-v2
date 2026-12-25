@@ -297,5 +297,55 @@
   YN.tlInherit = soon('حاسبة الموارث', 'محتاجة قواعد المواريث كاملة، وهتتبني كأداة مستقلة.');
   YN.tlPdfTools = soon('أدوات الملفات', 'دمج وتقسيم وضغط PDF محتاج أدوات ملفات، وهي البند السادس.');
   YN.tlImgPdf = soon('صور الورق PDF', 'محتاجة تحويل صور لمستند، وهي البند السادس.');
-  YN.tlTimer = soon('مؤقت المذاكرة', 'مؤقت جلسة التركيز جاي في نفس البند.');
+  YN.tlTimer = function () {
+    var S0 = { left: 25 * 60, run: false, total: 25 * 60, iv: null };
+    window.__tm = S0;
+    YN.go(function () {
+      var hist = JS('v2_focus_hist', []);
+      var h = '<div class="tl-hdr"><button class="tl-back" onclick="YN.tools()">' + ic('back', 17) + '</button><b>مؤقت المذاكرة</b><span style="width:34px"></span></div>';
+      h += '<div class="tlw-wrap">';
+      h += '<div class="tm-box"><div class="tm-ring" id="tmRing"><b id="tmTxt">25:00</b></div>' +
+        '<div class="tm-chips">' + [15, 25, 45, 60].map(function (m) {
+          return '<button class="tm-chip" onclick="YN.tmSet(' + m + ')">' + m + ' دقيقة</button>';
+        }).join('') + '</div>' +
+        '<div class="tm-actions"><button class="tm-go" id="tmGo" onclick="YN.tmToggle()">ابدأ</button>' +
+        '<button class="tm-ghost" onclick="YN.tmReset()">صفّر</button></div>' +
+        '<p class="tm-note">جلسة تركيز من غير موبايل. لما تخلص، اسمع صوت صغير وسجّل الجلسة.</p></div>';
+      h += '<div class="tm-hist"><b>جلساتك</b>' + (hist.length ? hist.slice(0, 8).map(function (x) {
+        return '<div class="tm-hrow"><span>' + x.m + ' دقيقة</span><small>' + new Date(x.at).toLocaleTimeString('ar-EG') + '</small></div>';
+      }).join('') : '<small>لسه مفيش جلسات</small>') + '</div>';
+      h += '</div>';
+      APP.innerHTML = h; window.scrollTo(0, 0);
+      YN.tmPaint();
+    });
+  };
+  YN.tmSet = function (m) { var t = window.__tm; if (!t) return; t.total = m * 60; t.left = m * 60; t.run = false; clearInterval(t.iv); YN.tmPaint(); };
+  YN.tmPaint = function () {
+    var t = window.__tm; if (!t) return;
+    var txt = document.getElementById('tmTxt'), ring = document.getElementById('tmRing'), go = document.getElementById('tmGo');
+    var mm = Math.floor(t.left / 60), ss = t.left % 60;
+    if (txt) txt.textContent = mm + ':' + ('0' + ss).slice(-2);
+    if (ring) ring.style.setProperty('--p', Math.round((1 - t.left / t.total) * 100));
+    if (go) go.textContent = t.run ? 'وقف مؤقت' : (t.left === t.total ? 'ابدأ' : 'كمّل');
+  };
+  YN.tmToggle = function () {
+    var t = window.__tm; if (!t) return;
+    if (t.run) { clearInterval(t.iv); t.run = false; YN.tmPaint(); return; }
+    t.run = true;
+    t.iv = setInterval(function () {
+      t.left--;
+      if (t.left <= 0) {
+        clearInterval(t.iv); t.run = false; t.left = 0;
+        var hist = JS('v2_focus_hist', []); hist.unshift({ m: Math.round(t.total / 60), at: Date.now() });
+        LS('v2_focus_hist', JSON.stringify(hist.slice(0, 40)));
+        toast('خلصت الجلسة، تمام!');
+        try { var a = new (window.AudioContext || window.webkitAudioContext)(); var o = a.createOscillator(); o.connect(a.destination); o.frequency.value = 880; o.start(); setTimeout(function () { o.stop(); }, 600); } catch (e) { }
+        YN.tlTimer();
+        return;
+      }
+      YN.tmPaint();
+    }, 1000);
+    YN.tmPaint();
+  };
+  YN.tmReset = function () { var t = window.__tm; if (!t) return; clearInterval(t.iv); t.run = false; t.left = t.total; YN.tmPaint(); };
 })();
