@@ -91,6 +91,7 @@
       '<b style="font-size:13.5px;display:block;margin-bottom:8px">اسمك إيه؟</b>' +
       '<input id="lname" type="text" value="' + esc(nm) + '" placeholder="اكتب اسمك">' +
       '<button class="btn" style="margin-top:12px" onclick="YN.doLogin()">ابدأ المذاكرة</button>' +
+      '<button class="btn gh" style="margin-top:8px" onclick="YN.phoneLogin()">الدخول برقم الموبايل</button>' +
       '<button class="btn gh" style="margin-top:8px" onclick="YN.guest()">دخول كضيف</button></div>' +
       '<p style="font-size:11.5px;color:var(--mut);margin-top:16px;line-height:1.7">حسابك محفوظ على جهازك — تقدر تربطه بجوجل بعدين من «حسابي».</p></div>';
   }
@@ -135,6 +136,89 @@
     };
     toast(map[c] || ('الدخول مش شغال' + (c ? ' (' + c + ')' : '')));
   }
+  /* ===== الدخول برقم الموبايل (SMS) ===== */
+  var phConf = null, phRecap = null, phPhone = '';
+  function normPhone(v) {
+    var d = String(v || '').replace(/[^0-9+]/g, '');
+    if (d.indexOf('+') === 0) return d;
+    if (d.indexOf('00') === 0) return '+' + d.slice(2);
+    if (d.indexOf('20') === 0) return '+' + d;
+    if (d.indexOf('0') === 0) return '+20' + d.slice(1);
+    return '+20' + d;
+  }
+  function phoneErr(e) {
+    var c = (e && e.code) || '';
+    var m = {
+      'auth/invalid-phone-number': 'الرقم مش صحيح — اكتبه زي 01012345678 أو +201012345678',
+      'auth/invalid-verification-code': 'الكود غلط — راجع الـ6 أرقام وجرّب تاني',
+      'auth/code-expired': 'الكود انتهت مدته — اطلب كود جديد',
+      'auth/too-many-requests': 'الحد اليومي للرسايل خلص أو المحاولات كتير — جرّب بكرة أو ادخل بجوجل',
+      'auth/quota-exceeded': 'الحد اليومي للرسايل خلص — ادخل بجوجل دلوقتي',
+      'auth/captcha-check-failed': 'التحقق الأمني فشل — جرّب تاني',
+      'auth/missing-verification-code': 'اكتب الكود اللي وصلك',
+      'auth/operation-not-allowed': 'الدخول بالرسايل مش مفعّل — كلّم الدعم',
+      'auth/network-request-failed': 'النت فصل — جرّب تاني'
+    };
+    return m[c] || ('الدخول بالرقم مش شغال' + (c ? ' (' + c + ')' : ''));
+  }
+  function phoneLogin() {
+    NAV.innerHTML = ''; ST.screen = 'login';
+    APP.innerHTML = '<div style="padding:26px 6px 0">' +
+      '<button class="btn gh" style="width:auto;padding:6px 14px;margin-bottom:14px" onclick="YN.login()">رجوع</button>' +
+      '<div class="card" style="text-align:right">' +
+      '<b style="font-size:16px;display:block;margin-bottom:6px">الدخول برقم الموبايل</b>' +
+      '<p style="font-size:12px;color:var(--mut);line-height:1.8;margin-bottom:12px">هنبعتلك كود 6 أرقام على رقمك.</p>' +
+      '<input id="phnum" type="tel" inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx" value="' + esc(LS('v2_phone') || '') + '">' +
+      '<button class="btn" id="phsend" style="margin-top:12px" onclick="YN.phoneSend()">ابعتلي الكود</button>' +
+      '<div id="phcodebox" style="display:none;margin-top:14px">' +
+      '<b style="font-size:13px;display:block;margin-bottom:8px">اكتب الكود اللي وصلك</b>' +
+      '<input id="phcode" type="tel" inputmode="numeric" dir="ltr" maxlength="6" placeholder="000000">' +
+      '<button class="btn" id="phverify" style="margin-top:12px" onclick="YN.phoneVerify()">تأكيد الكود</button>' +
+      '<button class="btn gh" style="margin-top:8px" onclick="YN.phoneSend()">مش وصلني — ابعت تاني</button></div></div>' +
+      '<p style="font-size:11.5px;color:var(--mut);margin-top:14px;line-height:1.7">بنستخدم رقمك للدخول بس، وبيتحفظ في حسابك.</p></div>';
+    try {
+      var a = fbReady(); if (!a) return;
+      if (!document.getElementById('recaptcha')) { var d = document.createElement('div'); d.id = 'recaptcha'; document.body.appendChild(d); }
+      if (!phRecap) { phRecap = new firebase.auth.RecaptchaVerifier('recaptcha', { size: 'invisible' }, a); }
+    } catch (e) { }
+  }
+  function phoneSend() {
+    var a = fbReady(); if (!a) return toast('محتاج نت عشان تدخل بالرقم');
+    var el = document.getElementById('phnum'); var raw = el ? el.value : '';
+    var ph = normPhone(raw);
+    if (ph.replace(/[^0-9]/g, '').length < 11) return toast('اكتب رقم موبايل صحيح');
+    var bs = document.getElementById('phsend'); if (bs) { bs.disabled = true; bs.textContent = 'بنبعت الكود…'; }
+    var appVerifier = phRecap;
+    a.signInWithPhoneNumber(ph, appVerifier).then(function (r) {
+      phConf = r; phPhone = ph;
+      if (bs) { bs.disabled = false; bs.textContent = 'ابعتلي الكود'; }
+      var bx = document.getElementById('phcodebox'); if (bx) bx.style.display = 'block';
+      var ci = document.getElementById('phcode'); if (ci) ci.focus();
+      toast('الكود اتبعت على ' + ph);
+    }).catch(function (e) {
+      if (bs) { bs.disabled = false; bs.textContent = 'ابعتلي الكود'; }
+      try { if (phRecap) { phRecap.reset(); } } catch (x) { }
+      toast(phoneErr(e));
+    });
+  }
+  function phoneVerify() {
+    if (!phConf) return toast('ابعت الكود الأول');
+    var el = document.getElementById('phcode'); var code = (el ? el.value : '').replace(/[^0-9]/g, '');
+    if (code.length < 6) return toast('اكتب الـ6 أرقام');
+    var bv = document.getElementById('phverify'); if (bv) { bv.disabled = true; bv.textContent = 'بنتأكد…'; }
+    phConf.confirm(code).then(function (r) {
+      if (bv) { bv.disabled = false; bv.textContent = 'تأكيد الكود'; }
+      var u = r && r.user;
+      LS('v2_phone', phPhone);
+      if (u) { saveProfile(u); }
+      if (!LS('v2_user') || LS('v2_user') === 'صاحب الحساب') LS('v2_user', 'طالب ' + phPhone.slice(-4));
+      afterLogin(); toast('أهلاً ' + (LS('v2_user') || '') + ' ✓');
+    }).catch(function (e) {
+      if (bv) { bv.disabled = false; bv.textContent = 'تأكيد الكود'; }
+      toast(phoneErr(e));
+    });
+  }
+
   function googleSignIn() {
     var a = fbReady();
     if (!a) return toast('محتاج نت عشان تدخل بحساب جوجل');
@@ -881,7 +965,8 @@
     h += '<div class="accBody">';
     h += '<div class="accRow2">' +
       '<div class="accCard click" onclick="YN.rename()"><span class="accIc">' + ic('user', 16) + '</span><b>تعديل البيانات</b><small>الاسم والإيميل</small></div>' +
-      '<div class="accCard click" onclick="YN.googleLink()"><span class="accIc">' + ic('lock', 16) + '</span><b>حساب جوجل</b><small>' + (LS('v2_email') ? 'مربوط' : 'مش مربوط') + '</small></div></div>';
+      '<div class="accCard click" onclick="YN.googleLink()"><span class="accIc">' + ic('lock', 16) + '</span><b>حساب جوجل</b><small>' + (LS('v2_email') ? 'مربوط' : 'مش مربوط') + '</small></div>' +
+      (LS('v2_phone') ? '<div class="accCard"><span class="accIc">' + ic('user', 16) + '</span><b>رقم الموبايل</b><small dir="ltr">' + esc(LS('v2_phone')) + '</small></div>' : '') + '</div>';
     h += '<div class="accCard click" style="margin-top:10px" onclick="YN.go(YN.settings)"><span class="accIc">' + ic('bulb', 16) + '</span><b>الإعدادات</b><small>مذكرتك والشرح والشكل</small><span class="accChev">' + ic('chev', 15) + '</span></div>';
     h += '<div class="accSec">عن ذاكر معي</div>';
     h += '<div class="accList">' +
@@ -959,7 +1044,7 @@
   function logout() {
     if (!confirm('تسجيل الخروج؟ بيانات التقدّم هتفضل محفوظة على الجهاز.')) return;
     var a = fbReady(); if (a) { try { a.signOut().catch(function () { }); } catch (e) { } }
-    LS('v2_user', ''); LS('v2_email', ''); LS('v2_photo', ''); LS('v2_uid', ''); login();
+    LS('v2_user', ''); LS('v2_email', ''); LS('v2_photo', ''); LS('v2_uid', ''); LS('v2_phone', ''); login();
   }
   function clearData() {
     if (!confirm('متأكد إنك عايز تمسح كل بيانات التقدّم والامتحانات؟')) return;
@@ -985,7 +1070,7 @@
     try { if (YN.vidHook) YN.vidHook(document.getElementById('vp'), v); } catch (e) { }
   }
 
-  window.YN = { fitNav: fitNav, navHtml: navHtml, go: go, settings: settings, setRow: setRow, googleLink: googleLink, googleSignIn: googleSignIn, deleteAccount: deleteAccount, plans: plans, privacy: privacy, c2write: c2write, c2check: c2check, c2quiz: c2quiz, c2ans: c2ans, c2next: c2next, c2back: c2back, card2: card2, c2edit: c2edit, c2flag: c2flag, c2more2: c2more2, c2ask: c2ask, c2sheet: c2sheet, c2act: c2act, afterLogin: afterLogin, home: home, hSearch: hSearch, hAddExam: hAddExam, examClose: examClose, examAdd: examAdd, tasks: tasks, logFile: logFile, planOpen: planOpen, planClose: planClose, planAdd: planAdd, timelineCard: timelineCard, login: login, doLogin: doLogin, guest: guest, read: read, account: account, rename: rename, about: about, clearData: clearData, logout: logout, examPick: examPick, examUnits: examUnits, examStart: examStart, pickAnswer: pickAnswer, submitExam: submitExam, subjects: subjects, subject: subject, lesson: lessonScreen, finish: finish, cardScreen: cardScreen, cardStep: cardStep, flag: flag, correct: correct, studio: studio, play: play, answer: answer, card: cardScreen };
+  window.YN = { fitNav: fitNav, navHtml: navHtml, go: go, settings: settings, setRow: setRow, googleLink: googleLink, googleSignIn: googleSignIn, phoneLogin: phoneLogin, phoneSend: phoneSend, phoneVerify: phoneVerify, deleteAccount: deleteAccount, plans: plans, privacy: privacy, c2write: c2write, c2check: c2check, c2quiz: c2quiz, c2ans: c2ans, c2next: c2next, c2back: c2back, card2: card2, c2edit: c2edit, c2flag: c2flag, c2more2: c2more2, c2ask: c2ask, c2sheet: c2sheet, c2act: c2act, afterLogin: afterLogin, home: home, hSearch: hSearch, hAddExam: hAddExam, examClose: examClose, examAdd: examAdd, tasks: tasks, logFile: logFile, planOpen: planOpen, planClose: planClose, planAdd: planAdd, timelineCard: timelineCard, login: login, doLogin: doLogin, guest: guest, read: read, account: account, rename: rename, about: about, clearData: clearData, logout: logout, examPick: examPick, examUnits: examUnits, examStart: examStart, pickAnswer: pickAnswer, submitExam: submitExam, subjects: subjects, subject: subject, lesson: lessonScreen, finish: finish, cardScreen: cardScreen, cardStep: cardStep, flag: flag, correct: correct, studio: studio, play: play, answer: answer, card: cardScreen };
   if (LS('v2_user')) { home(); if (window.maybeFollow) window.maybeFollow(); } else login();
   fbWatch();
 })();
