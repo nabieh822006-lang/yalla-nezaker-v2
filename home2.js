@@ -109,7 +109,7 @@
 
       '<div class="h2-two">' +
       '<button class="h2-mini" onclick="YN.go(YN.tasks)"><span class="h2-mico g">' + ic(I.plan, 17) + '</span><b>مهام النهارده</b><small>رتّب مهام يومك</small><i class="h2-mbtn">رتّب يومك</i></button>' +
-      '<button class="h2-mini yellow" onclick="YN.hAddExam()"><span class="h2-mico o">' + ic(I.plan, 17) + '</span><b>عداد الامتحانات</b><small>ضيف ميعاد امتحانك وهيفضل يعد</small></button>' +
+      '<button class="h2-mini yellow" onclick="YN.examsScreen()"><span class="h2-mico o">' + ic(I.plan, 17) + '</span><b>عداد الامتحانات</b><small>ضيف ميعاد امتحانك وهيفضل يعد</small></button>' +
       '</div>' +
 
       '<div class="h2-three">' +
@@ -141,7 +141,7 @@
       '<div class="h2-sh">خططي</div>' +
       '<div class="h2-plan">' + [
         ['رفيق المذاكرة', 'YN.faheem()'], ['جدول مذاكرة', 'YN.planOpen()'],
-        ['ورقة اليوم', 'YN.go(YN.tasks)'], ['عداد الامتحانات', 'YN.hAddExam()'],
+        ['ورقة اليوم', 'YN.go(YN.tasks)'], ['عداد الامتحانات', 'YN.examsScreen()'],
         ['ملاحظاتي', 'YN.go(YN.tasks)'], ['خطة المراجعة', 'YN.go(YN.subjects)'],
         ['المتصدرين', 'YN.h2Board()'], ['دفعاتي', 'YN.rooms()']
       ].map(function (x) {
