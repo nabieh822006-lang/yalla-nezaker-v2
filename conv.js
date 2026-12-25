@@ -377,7 +377,7 @@
     V.tries++;
     if (best && best.ok && bestScore >= 0.5) {
       V.ok = true;
-      V.why = 'قولت: «' + V.said + '» — ده قريب جدًا من الرد الصح: ' + best.l;
+      V.why = 'قولت: «\u2068' + V.said + '\u2069» — ده قريب جدًا من الرد الصح: \u2068' + best.l + '\u2069';
       t.spoken = V.said;
       markTurn(V.id, V.n);
       var praise = s.lang === 'de' ? 'Sehr gut!' : 'Good job!';
@@ -388,7 +388,7 @@
     } else {
       V.ok = false;
       var right = t.opts.filter(function (o) { return o.ok; })[0];
-      V.why = 'مش واضح إن ده الرد المناسب. الأصح: «' + right.l + '» — ' + right.why;
+      V.why = 'مش واضح إن ده الرد المناسب. الأصح: «\u2068' + right.l + '\u2069» — ' + right.why;
     }
     voiceTurn(false);
   }
