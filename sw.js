@@ -4,9 +4,9 @@
    2) الـ HTML بيتجيب من الشبكة الأول (عشان أي تحديث يبان فورًا)، والكاش احتياطي.
    3) لو الشبكة فشلت في ملف JS/CSS بنرجّع خطأ شبكة — عمرنا ما نرجّع HTML مكان سكريبت.
    4) فشل أي ملف في التحميل المبدئي مش بيمنع باقي الملفات. */
-var C = 'yn-v2-22';
+var C = 'yn-v2-23';
 var SHELL = ['./', 'index.html', 'app.css', 'curriculum.js', 'videos.js', 'follow.js', 'app.js', 'strings.js', 'card.js', 'lesson2.js', 'games.js', 'home2.js', 'library.js', 'bag.js', 'tools.js', 'faheem.js', 'rooms.js', 'manifest.webmanifest',
-  'vendor/pdfjs/pdf.min.js', 'vendor/pdfjs/pdf.worker.min.js', 'vendor/pdf-lib.min.js','rev.js','comp.js','lang.js', 'vendor/firebase/f8app.js', 'vendor/firebase/f8auth.js', 'fonts/sans-arabic.woff2', 'fonts/sans-latin.woff2'];
+  'vendor/pdfjs/pdf.min.js', 'vendor/pdfjs/pdf.worker.min.js', 'vendor/pdf-lib.min.js','rev.js','comp.js','lang.js','lab.js', 'vendor/firebase/f8app.js', 'vendor/firebase/f8auth.js', 'fonts/sans-arabic.woff2', 'fonts/sans-latin.woff2'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(C).then(function (c) {
