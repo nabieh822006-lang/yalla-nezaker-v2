@@ -40,7 +40,7 @@
   var TYPES = [
     { id: 'saree3', t: 'سريع', d: '٥ أسئلة على حاجة صغيرة', n: 5, ic: 'bolt', c: '#F2B544' },
     { id: 'mom', t: 'الموم', d: 'امتحان يومي قصير', n: 10, ic: 'sun', c: '#0F6E56' },
-    { id: 'shamel', t: 'شامل', d: 'امتحان من الباب كله', n: 20, ic: 'book', c: '#7B3FE4' },
+    { id: 'shamel', t: 'شامل', d: 'امتحان من الباب كله', n: 20, ic: 'book', c: '#071A2F' },
     { id: 'talmee3', t: 'تلميع', d: 'أسئلة على اللي غلطت فيه', n: 10, ic: 'spark', c: '#CF3A4E' },
     { id: 'bswtk', t: 'بصوتك', d: 'اقرا السؤال بصوتك وجاوب', n: 5, ic: 'mic', c: '#2D8C9E' },
     { id: 'wheel', t: 'عجلة الأسئلة', d: 'سؤال عشوائي مع كل لفة', n: 1, ic: 'wheel', c: '#B4552D' }
@@ -69,7 +69,7 @@
       /* حل وضحّح */
       h += '<div class="ex-sec"><b>حل وضحّح</b><small>واجب مصوّر، امتحان من كتابك، أو تصحيح إجابتك</small></div>';
       h += '<div class="ex-grid">' +
-        '<button class="ex-card" onclick="YN.exCam()"><span class="ex-ci" style="background:#7B3FE41A;color:#7B3FE4">' + ic('cam', 20) + '</span><b>صور الواجب</b><small>صوّر الصفحة وسيب الباقي علينا</small></button>' +
+        '<button class="ex-card" onclick="YN.exCam()"><span class="ex-ci" style="background:#071A2F1A;color:#071A2F">' + ic('cam', 20) + '</span><b>صور الواجب</b><small>صوّر الصفحة وسيب الباقي علينا</small></button>' +
         '<button class="ex-card" onclick="YN.exBook()"><span class="ex-ci" style="background:#0F6E561A;color:#0F6E56">' + ic('book', 20) + '</span><b>حل امتحان من كتابك</b><small>اختار الدرس وحل أسئلته</small></button>' +
         '<button class="ex-card" onclick="YN.exCorrect()"><span class="ex-ci" style="background:#CF3A4E1A;color:#CF3A4E">' + ic('pen', 20) + '</span><b>صحح إجابتي</b><small>اكتب سؤالك وإجابتك</small></button>' +
         '</div>';
@@ -129,7 +129,7 @@
       var h = shell('اختار المادة', EX && EX.src === 'lesson' ? 'وبعدها الدرس' : 'وبعدها الوحدة', 'YN.exStep1()');
       h += '<div class="ex-wrap">' + stepHead(1);
       h += S.map(function (s, i) {
-        return '<button class="ex-row" onclick="YN.exSubject(' + i + ')"><span class="ex-ci" style="background:#7B3FE41A;color:#7B3FE4">' + ic('book', 18) + '</span>' +
+        return '<button class="ex-row" onclick="YN.exSubject(' + i + ')"><span class="ex-ci" style="background:#071A2F1A;color:#071A2F">' + ic('book', 18) + '</span>' +
           '<div><b dir="auto">' + esc(s.ar || s.n) + '</b><small>' + ad(s.u.length) + ' وحدة</small></div>' + ic('chev', 16) + '</button>';
       }).join('');
       h += '</div>';
@@ -156,7 +156,7 @@
       var h = shell(u.n, 'اختار الدرس', 'YN.exUnits()');
       h += '<div class="ex-wrap">' + stepHead(1);
       u.l.forEach(function (l, k) {
-        h += '<button class="ex-row" onclick="YN.exLesson(' + k + ')"><span class="ex-ci" style="background:#7B3FE41A;color:#7B3FE4">' + ic('file', 18) + '</span>' +
+        h += '<button class="ex-row" onclick="YN.exLesson(' + k + ')"><span class="ex-ci" style="background:#071A2F1A;color:#071A2F">' + ic('file', 18) + '</span>' +
           '<div><b dir="auto">' + esc(l[0]) + '</b><small>' + ad((l[2] || []).length) + ' سؤال جاهز</small></div>' + ic('chev', 16) + '</button>';
       });
       h += '</div>';
@@ -306,7 +306,7 @@
   function wheel() {
     var h = '<div class="ex-sheet-bg" onclick="YN.exClose()"></div><div class="ex-sheet"><div class="ex-sh"><b>العجلة على إيه؟</b><button class="ex-x" onclick="YN.exClose()">×</button></div>' +
       '<button class="ex-row" onclick="YN.exWheelPick(\'monhagi\')"><span class="ex-ci" style="background:#0F6E561A;color:#0F6E56">' + ic('book', 18) + '</span><div><b>منهجي</b><small>سؤال من أي درس في المادة</small></div></button>' +
-      '<button class="ex-row" onclick="YN.exWheelPick(\'lesson\')"><span class="ex-ci" style="background:#7B3FE41A;color:#7B3FE4">' + ic('file', 18) + '</span><div><b>درس واحد</b><small>سؤال من درس انت تختاره</small></div></button>' +
+      '<button class="ex-row" onclick="YN.exWheelPick(\'lesson\')"><span class="ex-ci" style="background:#071A2F1A;color:#071A2F">' + ic('file', 18) + '</span><div><b>درس واحد</b><small>سؤال من درس انت تختاره</small></div></button>' +
       '<button class="ex-row" onclick="YN.exWheelPick(\'file\')"><span class="ex-ci" style="background:#F2B5441A;color:#B4552D">' + ic('file', 18) + '</span><div><b>ملزمة أو ملف</b><small>محتاج ملف وأسئلة منه</small></div></button>' +
       '</div>';
     var w = document.createElement('div'); w.id = 'exSheet'; w.innerHTML = h; document.body.appendChild(w);
