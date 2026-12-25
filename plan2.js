@@ -90,7 +90,7 @@
       var n = Object.keys(done).length;
       var h = top('عاداتي', 'علّم على اللي عملته النهارده، والسلسلة بتزيد.', 'YN.go(YN.home)');
       h += '<div class="pc-hb"><div class="pc-hb-l"><b>سلسلتك</b><small>' + ad(streak()) + ' يوم متتابع</small></div>' +
-        '<div class="pc-hb-r"><b>' + ad(n) + ' / ' + ad(total) + '</b><small>عادات النهارده</small></div></div>';
+        '<div class="pc-hb-r"><b>' + n + ' / ' + total + '</b><small>عادات النهارده</small></div></div>';
       GROUPS.forEach(function (g, gi) {
         h += '<div class="pc-gt"><span style="background:' + g.c + '1A;color:' + g.c + '">' + ic('habit', 15) + '</span><b>' + g.t + '</b></div>';
         h += '<div class="pc-hlist">' + g.items.map(function (it, ii) {
@@ -134,7 +134,7 @@
         '<div class="pc-hb-r"><b>' + ad(pts.length) + ' درس</b><small>على المادة</small></div></div>';
       h += '<div class="pc-gt"><span style="background:#CF3A4E1A;color:#CF3A4E">' + ic('check', 15) + '</span><b>تشك لستة</b></div>';
       h += '<div class="pc-hlist">' + pts.slice(0, 12).map(function (p, n) {
-        return '<div class="pc-hrow"><span class="pc-hbox" style="background:#EEF3F1;border-color:#EEF3F1;color:#5C6B72">' + ad(n + 1) + '</span><b dir="auto">' + esc(p.t) + '</b></div>';
+        return '<div class="pc-hrow"><span class="pc-hbox" style="background:#EEF3F1;border-color:#EEF3F1;color:#5C6B72">' + (n + 1) + '</span><b dir="auto">' + esc(p.t) + '</b></div>';
       }).join('') + '</div>';
       h += '<button class="fx-main" onclick="YN.nightQuiz(' + i + ')">امتحان سريع على المادة</button>';
       h += '</div>';
