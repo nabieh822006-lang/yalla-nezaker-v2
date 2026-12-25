@@ -1395,3 +1395,50 @@ body{background:#F5F9FC}
 .pc-hrow b{font-size:12.5px;color:#12211D;font-weight:600}
 .pc-hbox{width:22px;height:22px;border-radius:7px;border:2px solid #D7E0DD;display:grid;place-items:center;flex:0 0 22px;color:#fff}
 .pc-hrow.on .pc-hbox{background:#0F6E56;border-color:#0F6E56}
+
+/* ===== الحفظ والمراجعة / المعمل / الدورات ===== */
+.rv-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.rv-tile{display:flex;flex-direction:column;align-items:flex-start;gap:4px;background:#fff;border:1px solid #E7EDEA;border-radius:16px;padding:12px;text-align:right;font:inherit;cursor:pointer}
+.rv-tile:active{transform:scale(.985)}
+.rv-tile b{font-size:13.5px;color:#14302A}
+.rv-tile small{font-size:11px;color:#7A8A86;line-height:1.5}
+.rv-ic{width:32px;height:32px;border-radius:10px;background:#EAF3F0;color:#0F6E56;display:flex;align-items:center;justify-content:center;margin-bottom:2px}
+.rv-card{background:#fff;border:1px solid #E7EDEA;border-radius:18px;padding:16px;margin:12px 0;display:flex;flex-direction:column;gap:8px}
+.rv-card small{font-size:11px;color:#7A8A86}
+.rv-card>b{font-size:16px;color:#14302A}
+.rv-q{font-size:13px;color:#3F5350;margin:2px 0}
+.rv-ans p,.rv-body{font-size:13px;line-height:1.85;color:#2A3F3A;margin:0;background:#F6FAF8;border-radius:12px;padding:10px}
+.rv-btn{margin-top:6px;background:#0F6E56;color:#fff;border:0;border-radius:12px;padding:11px;font:inherit;font-weight:600;cursor:pointer}
+.rv-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.rv-no,.rv-yes{border:0;border-radius:14px;padding:13px;font:inherit;font-weight:700;cursor:pointer}
+.rv-no{background:#FDECEF;color:#CF3A4E}
+.rv-yes{background:#E7F4EF;color:#0F6E56}
+.rv-snd{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;background:#fff;border:1px solid #E7EDEA;border-radius:14px;padding:11px;font:inherit;color:#0F6E56;cursor:pointer}
+.rv-list{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.rv-li{display:flex;align-items:center;gap:9px;background:#fff;border:1px solid #E7EDEA;border-radius:14px;padding:11px;text-align:right;font:inherit;cursor:pointer}
+.rv-li.on{background:#F2FAF6;border-color:#CFE9DE}
+.rv-li-ic{width:26px;height:26px;border-radius:9px;background:#EAF3F0;color:#0F6E56;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.rv-li-t{display:flex;flex-direction:column;gap:2px;min-width:0}
+.rv-li-t b{font-size:12.5px;color:#14302A;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rv-li-t small{font-size:10.5px;color:#7A8A86}
+.rv-due{margin-inline-start:auto;font-size:10.5px;color:#7A8A86;font-style:normal}
+.rv-sh{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:#3F5350;margin:14px 0 6px}
+.rv-sh i{font-style:normal;background:#EAF3F0;color:#0F6E56;border-radius:8px;padding:1px 7px;font-size:11px}
+.rv-srch{display:flex;gap:8px;margin:12px 0}
+.rv-srch input{flex:1;border:1px solid #E7EDEA;border-radius:12px;padding:11px;font:inherit;background:#fff}
+.rv-srch button{background:#0F6E56;color:#fff;border:0;border-radius:12px;padding:0 16px;font:inherit;font-weight:600;cursor:pointer}
+.rv-res{background:#fff;border:1px solid #E7EDEA;border-radius:14px;padding:11px;display:flex;flex-direction:column;gap:4px}
+.rv-res b{font-size:13px;color:#14302A}
+.rv-res small{font-size:10.5px;color:#7A8A86}
+.rv-res p{font-size:12px;line-height:1.8;color:#3F5350;margin:0}
+.rv-open{align-self:flex-start;background:#EAF3F0;color:#0F6E56;border:0;border-radius:10px;padding:7px 12px;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.lb-box{background:#fff;border:1px solid #E7EDEA;border-radius:18px;padding:14px;margin:12px 0;display:flex;flex-direction:column;gap:6px}
+.lb-box label{font-size:12.5px;color:#3F5350;display:flex;justify-content:space-between}
+.lb-box label b{color:#0F6E56}
+.lb-box input[type=range]{width:100%;accent-color:#0F6E56;margin:2px 0 10px}
+.lb-out{background:#F6FAF8;border-radius:14px;padding:14px;display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:4px}
+.lb-out b{font-size:28px;color:#0F6E56;line-height:1.2}
+.lb-out small{font-size:11px;color:#7A8A86}
+.lb-out i{font-style:normal;font-size:11.5px;color:#3F5350;margin-top:2px}
+.lb-note{font-size:11px;color:#7A8A86;margin:4px 0 0;line-height:1.7}
+@media(min-width:700px){.rv-grid{grid-template-columns:repeat(3,1fr)}}
