@@ -117,7 +117,7 @@
   var STATIONS = [
     { id: 'fahm', t: 'فهمي الدرس', d: 'بالأسئلة اللي بتريحك', ic: 'bulb', c: '#F2B544', fn: function (i, j, k) { return 'YN.lsDo(\'full\',' + i + ',' + j + ',' + k + ')'; } },
     { id: 'mol', t: 'ملخصي', d: 'ملزمة فاحص', ic: 'note', c: '#0F6E56', fn: function (i, j, k) { return 'YN.lsSummary(' + i + ',' + j + ',' + k + ')'; } },
-    { id: 'map', t: 'الخريطة الذهنية', d: 'الدرس في خريطة', ic: 'map', c: '#7B3FE4', fn: function (i, j, k) { return 'YN.ls3Mind(' + i + ',' + j + ',' + k + ')'; } },
+    { id: 'map', t: 'الخريطة الذهنية', d: 'الدرس في خريطة', ic: 'map', c: '#071A2F', fn: function (i, j, k) { return 'YN.ls3Mind(' + i + ',' + j + ',' + k + ')'; } },
     { id: 'def', t: 'بنك التعريفات', d: 'كل مصطلح بتعريفه', ic: 'tag', c: '#2D8C9E', fn: function (i, j, k) { return 'YN.ls3Bank(\'def\',' + i + ',' + j + ',' + k + ')'; } },
     { id: 'cmp', t: 'بنك المقارنات', d: 'الفروق في جدول', ic: 'scale', c: '#B4552D', fn: function (i, j, k) { return 'YN.ls3Bank(\'cmp\',' + i + ',' + j + ',' + k + ')'; } },
     { id: 'info', t: 'بنك المعلومات', d: 'كل معلومة في سطر', ic: 'info', c: '#CF3A4E', fn: function (i, j, k) { return 'YN.ls3Bank(\'info\',' + i + ',' + j + ',' + k + ')'; } },
