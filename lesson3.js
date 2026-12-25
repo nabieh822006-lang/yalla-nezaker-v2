@@ -129,7 +129,7 @@
 
   function ring(pct, size, label) {
     size = size || 52;
-    return '<span class="ls3-ring" style="--p:' + pct + ';width:' + size + 'px;height:' + size + 'px"><b>' + (label || ad(pct) + '٪') + '</b></span>';
+    return '<span class="ls3-ring" style="--p:' + pct + ';width:' + size + 'px;height:' + size + 'px"><b>' + (label || pct + '٪') + '</b></span>';
   }
 
   /* ---------- الصفحة ---------- */
@@ -146,9 +146,9 @@
 
     /* كارت التقدم */
     h += '<div class="ls3-prog"><div class="ls3-prog-l"><b>رحلتك في الدرس</b>' +
-      '<small>' + ad(n) + ' من ٧ محطات</small>' +
+      '<small>' + n + ' من 7 محطات</small>' +
       '<p>' + (n === 7 ? 'خلصت كل المحطات، تمام!' : 'كمّل الرحلة لحد ما تختبرها') + '</p></div>' +
-      ring(pct, 62, ad(n) + '/' + ad(7)) + '</div>';
+      ring(pct, 62, n + '/7') + '</div>';
 
     /* شبكة المحطات */
     h += '<div class="ls3-sec"><b>محطات الدرس</b><small>كل محطة بتتحسب لما تفتحها</small></div>';
