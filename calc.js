@@ -149,7 +149,7 @@
       h += '<div class="calc-body"><div class="calc-dev">';
       h += '<div class="calc-brand"><span>ذاكر معي</span><span class="calc-model">fx-991</span></div>';
       h += '<div class="calc-lcd"><div class="calc-flags">' + flags() + '</div>' +
-        '<div class="calc-expr" dir="ltr">' + (esc(C.expr) || '<span class="calc-ph">0</span>') + '</div>' +
+        '<div class="calc-expr" dir="ltr">' + (esc(C.expr) || '&nbsp;') + '</div>' +
         '<div class="calc-res" dir="ltr" id="calcRes">0</div></div>';
       h += '<div class="calc-keys">' + keysHtml() + '</div>';
       h += '</div>';
@@ -186,7 +186,7 @@
     return out;
   }
   function refresh() {
-    var e = document.querySelector('.calc-expr'); if (e) e.innerHTML = esc(C.expr) || '<span class="calc-ph">0</span>';
+    var e = document.querySelector('.calc-expr'); if (e) e.innerHTML = esc(C.expr) || '&nbsp;';
     var f = document.querySelector('.calc-flags');
     if (f) f.innerHTML = flags();
   }
