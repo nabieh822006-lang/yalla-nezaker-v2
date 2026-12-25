@@ -486,6 +486,11 @@
     var h = '<div class="hero"><span class="back" onclick="YN.go(function(){YN.subject(' + i + ')})">' + ic('back', 14) + ' ' + esc(S[i].ar || S[i].n) + '</span><h1 dir="auto">' + esc(l[0]) + '</h1><p>' + esc(S[i].u[j].n) + '</p></div>';
     h += '<div class="tabs">' + tabs.map(function (t) { return '<button class="' + (t === ST.tab ? 'on' : '') + '" onclick="YN.go(function(){YN.lesson(' + i + ',' + j + ',' + k + ',\'' + t + '\')})">' + t + '</button>'; }).join('') + '</div>';
     if (ST.tab === 'شرح') {
+      if (window.YN && YN.hasDeep && YN.hasDeep(i, j, k)) {
+        h += '<div class="dp-cta"><b>الشرح التفصيلي جاهز للدرس ده</b><small>شرح كامل بأقسام وأمثلة محلولة، ومعاه كوميك للملخص.</small>' +
+          '<button class="dp-go" onclick="YN.deepExplain(' + i + ',' + j + ',' + k + ')">اقرا الشرح التفصيلي</button>' +
+          '<button class="dp-comic" onclick="YN.comic(' + i + ',' + j + ',' + k + ')">كوميك الملخص</button></div>';
+      }
       h += '<div class="card"><div class="body-text" dir="auto">' + clean(l[1] || '') + '</div></div>';
       try { if (YN.tBar) h += YN.tBar(i, j, k); } catch (e) { }
       h += '<button class="btn gr" onclick="YN.finish()">' + ic('check', 18) + ' خلصت الدرس</button>' +
