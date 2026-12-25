@@ -31,7 +31,6 @@
     { id: 'translate', t: 'الترجمة', d: 'ترجم كلمة أو جملة', ic: 'translate', c: '#2D8C9E', fn: function () { return 'YN.tlTranslate()'; } },
     { id: 'dict', t: 'قاموس الكلمات', d: 'كلمة ومعناها ومثال', ic: 'dict', c: '#6A5ACD', fn: function () { return 'YN.tlDict()'; } },
     { id: 'arabic', t: 'الإعراب', d: 'تدريب على الإعراب', ic: 'arabic', c: '#0F6E56', fn: function () { return 'YN.tlErab()'; } },
-    { id: 'inher', t: 'حاسبة الموارث', d: 'الورثة والتركة والنصيب', ic: 'inher', c: '#7B3FE4', fn: function () { return 'YN.tlInherit()'; } },
     { id: 'pdf', t: 'أدوات الملفات', d: 'دمج وتقسيم وضغط PDF', ic: 'pdf', c: '#CF3A4E', fn: function () { return 'YN.tlPdfTools()'; } },
     { id: 'img', t: 'صور الورق PDF', d: 'حوّل صور لمستند', ic: 'img', c: '#B4552D', fn: function () { return 'YN.tlImgPdf()'; } },
     { id: 'timer', t: 'مؤقت المذاكرة', d: 'جلسة تركيز', ic: 'timer', c: '#1F6FB2', fn: function () { return 'YN.tlTimer()'; } }
@@ -233,6 +232,51 @@
   };
   YN.calcRcl = function () { C.expr += fmt(C.mem); refresh(); };
 
+
+  /* ---------- أداة محادثة (ترجمة/قاموس) ---------- */
+  function chatTool(title, instruction, ph, storeKey) {
+    var hist = JS(storeKey, []);
+    YN.go(function () {
+      var h = '<div class="tl-hdr"><button class="tl-back" onclick="YN.tools()">' + ic('back', 17) + '</button><b>' + title + '</b><span style="width:34px"></span></div>';
+      h += '<div class="tlw-wrap">';
+      h += '<div class="ct-box"><textarea id="ctIn" placeholder="' + esc(ph) + '"></textarea>' +
+        '<button class="ct-go" onclick="YN.ctRun(\'' + esc(title) + '\',\'' + esc(instruction).replace(/'/g, "\\'") + '\',\'' + storeKey + '\')">نفّذ</button></div>';
+      h += '<div id="ctOut">' + (hist.length ? hist.map(function (x) {
+        return '<div class="ct-card"><b dir="auto">' + esc(x.q) + '</b><p dir="auto">' + esc(x.a) + '</p></div>';
+      }).join('') : '<div class="mj-empty">' + ic('translate', 30, 1.6) + '<b>لسه مفيش نتايج</b><small>اكتب فوق واضغط نفّذ.</small></div>') + '</div>';
+      h += '</div>';
+      APP.innerHTML = h; window.scrollTo(0, 0);
+    });
+  }
+  YN.ctRun = function (title, instruction, storeKey) {
+    var inp = document.getElementById('ctIn'); if (!inp) return;
+    var q = inp.value.trim(); if (!q) { toast('اكتب حاجة الأول'); return; }
+    var out = document.getElementById('ctOut');
+    if (out) out.innerHTML = '<div class="ct-load">بيجهز الرد…</div>';
+    var x = new XMLHttpRequest();
+    x.open('POST', 'https://yalla-nezaker-ai.yousefsayed1422011.workers.dev', true);
+    x.setRequestHeader('Content-Type', 'application/json');
+    x.timeout = 40000;
+    x.onload = function () {
+      var a = '';
+      try { var r = JSON.parse(x.responseText); a = (r.data && (r.data.reply || (r.data.summary && (r.data.summary.points || []).join('\n')))) || ''; } catch (e) { }
+      if (!a) a = 'السيرفر مش راضي يرد دلوقتي، جرّب تاني بعد شوية.';
+      finish(q, a);
+    };
+    x.onerror = x.ontimeout = function () { finish(q, 'مفيش اتصال بالسيرفر دلوقتي، جرّب تاني.'); };
+    x.send(JSON.stringify({ mode: 'chat', messages: [{ role: 'user', content: instruction + '\n\n' + q }] }));
+
+    function finish(qq, aa) {
+      var hist = JS(storeKey, []);
+      hist.unshift({ q: qq, a: aa }); hist = hist.slice(0, 20);
+      LS(storeKey, JSON.stringify(hist));
+      var box = document.getElementById('ctOut');
+      if (box) box.innerHTML = hist.map(function (y) {
+        return '<div class="ct-card"><b dir="auto">' + esc(y.q) + '</b><p dir="auto">' + esc(y.a) + '</p></div>';
+      }).join('');
+    }
+  };
+
   /* ---------- أدوات لسه ---------- */
   function soon(name, needs) {
     return function () {
@@ -244,8 +288,8 @@
       });
     };
   }
-  YN.tlTranslate = soon('الترجمة', 'محتاجة خدمة ترجمة أو تشغيل السيرفر بوضع ترجمة.');
-  YN.tlDict = soon('قاموس الكلمات', 'محتاج قاموس مادة أو توليد من السيرفر.');
+  YN.tlTranslate = function () { chatTool('الترجمة', 'ترجم النص ده للعربية لو إنجليزي، وللإنجليزي لو عربي. اكتب الترجمة بس من غير شرح.', 'اكتب كلمة أو جملة وعايز ترجمتها…', 'v2_tr_hist'); };
+  YN.tlDict = function () { chatTool('قاموس الكلمات', 'اشرح الكلمة دي بالعربي في سطرين: المعنى، وبعدها مثال جملة قصيرة.', 'اكتب الكلمة وعايز معناها…', 'v2_dict_hist'); };
   YN.tlErab = soon('الإعراب', 'محتاج محرك إعراب عربي.');
   YN.tlInherit = soon('حاسبة الموارث', 'محتاجة قواعد المواريث كاملة، وهتتبني كأداة مستقلة.');
   YN.tlPdfTools = soon('أدوات الملفات', 'دمج وتقسيم وضغط PDF محتاج أدوات ملفات، وهي البند السادس.');
