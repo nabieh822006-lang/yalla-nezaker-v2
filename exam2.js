@@ -221,13 +221,16 @@
     if (!EX || EX.i == null) return pool;
     var s = S[EX.i];
     if (!s) return pool;
+    function qsOf(i, j, k) {
+      if (window.YN && window.YN.qAll) { try { return window.YN.qAll(i, j, k) || []; } catch (e) { } }
+      try { return S[i].u[j].l[k][2] || []; } catch (e) { return []; }
+    }
     if (EX.src === 'lesson') {
-      var l = s.u[EX.j].l[EX.k];
-      (l[2] || []).forEach(function (q) { pool.push(q); });
+      qsOf(EX.i, EX.j, EX.k).forEach(function (q) { pool.push(q); });
     } else {
       s.u.forEach(function (u, uj) {
         if (EX.j >= 0 && uj !== EX.j) return;
-        u.l.forEach(function (l) { (l[2] || []).forEach(function (q) { pool.push(q); }); });
+        u.l.forEach(function (l, k) { qsOf(EX.i, uj, k).forEach(function (q) { pool.push(q); }); });
       });
     }
     return pool;
@@ -430,11 +433,19 @@
 
   /* استبدال شاشة القسم القديمة */
   YN.examPick = pick;
+
+  /* اختصار: درب كتابك — امتحان سريع على مادة كاملة */
+  YN.exQuick = function (i) {
+    if (!EX) reset();
+    EX.type = 'shamel'; EX.count = 10; EX.src = 'monhagi'; EX.i = i; EX.j = -1; EX.shape = 'وزارة';
+    step2();
+  };
+  /* امتحان على درس واحد بكل أسئلته */
+  YN.exLesson = function (i, j, k) {
+    if (!EX) reset();
+    EX.type = 'mom'; EX.count = 10; EX.src = 'lesson'; EX.i = i; EX.j = j; EX.k = k; EX.shape = 'وزارة';
+    step2();
+  };
 })();
 
-/* اختصار: درب كتابك — امتحان سريع على مادة كاملة */
-YN.exQuick = function (i) {
-  if (!EX) reset();
-  EX.type = 'shamel'; EX.count = 10; EX.src = 'monhagi'; EX.i = i; EX.j = -1; EX.shape = 'وزارة';
-  step2();
-};
+
