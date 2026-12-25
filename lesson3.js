@@ -174,6 +174,7 @@
       '<button class="ls3-tool" onclick="YN.lsDo(\'read\',' + i + ',' + j + ',' + k + ')">' + ic('note', 18) + '<span>الدرس كصفحة كتاب</span></button>' +
       '<button class="ls3-tool" onclick="YN.lsDo(\'full\',' + i + ',' + j + ',' + k + ')">' + ic('note', 18) + '<span>الشرح الكامل</span></button>' +
       (window.YN && YN.hasDeep && YN.hasDeep(i, j, k) ? '<button class="ls3-tool" onclick="YN.comic(' + i + ',' + j + ',' + k + ')">' + ic('note', 18) + '<span>كوميك الملخص</span></button>' : '') +
+      (window.BRICK3D && i === 2 && j === 2 && k === 8 ? '<button class="ls3-tool" onclick="YN.brick3d()">' + ic('move', 18) + '<span>حيطة الطوب 3D</span></button>' : '') +
       '</div>';
     h += '</div>';
     h += '<div class="ls3-qcount" id="ls3Qc">' + ad((l[2] || []).length) + ' سؤال في بنك الدرس</div>';
