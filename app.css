@@ -1508,3 +1508,15 @@ body{background:#F5F9FC}
 .pl-item b{font-size:12px;color:#14302A;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pl-item small{font-size:10px;color:#7A8A86;flex:0 0 auto}
 .pl-go{margin-inline-start:auto;background:#EAF3F0;color:#0F6E56;border:0;border-radius:9px;padding:5px 10px;font:inherit;font-size:11px;font-weight:600;cursor:pointer}
+
+/* ===== شريط الترجمة (المواد الإنجليزية بس) ===== */
+.tr-bar{margin:10px 0 4px;border:1px solid #DCEBE4;border-radius:14px;background:#F7FBF9;overflow:hidden}
+.tr-head{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;padding:11px 12px;font:inherit;cursor:pointer;text-align:right}
+.tr-ic{width:22px;height:22px;border-radius:7px;background:#0F6E56;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.tr-head b{font-size:12.5px;color:#14302A}
+.tr-head small{font-size:10.5px;color:#7A8A86;margin-inline-start:auto}
+.tr-arrow{font-style:normal;color:#7A8A86;font-size:11px}
+.tr-body{padding:0 12px 12px}
+.tr-body p{margin:0;font-size:12.5px;line-height:1.95;color:#2A3F3A;background:#fff;border-radius:10px;padding:10px}
+.tr-body p.tr-wait{color:#7A8A86}
+.tr-body p.tr-fb{background:#FFF8E8;color:#6B5312}
