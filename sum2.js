@@ -228,7 +228,7 @@
 
     if (id === 'sumLesson' || id === 'revNight' || id === 'revBrief' || id === 'revFold') {
       var ps = lessonParas(i, j, k), ss = [];
-      ps.forEach(function (p) { sents(p).forEach(function (s) { ss.push(s); }); });
+      ps.forEach(function (p) { sents(p).forEach(function (s) { if (s.length > 8) ss.push(s); }); });
       ss = uniq(ss);
       title = (id === 'sumLesson' ? 'ملخص: ' : id === 'revNight' ? 'ليلة الامتحان: ' : id === 'revBrief' ? 'خلاصة: ' : 'مطوية: ') + S[i].u[j].l[k][0];
       H('الزبدة');
@@ -246,11 +246,10 @@
         var qs = lessonQs(i, j, k).slice(0, 5);
         if (qs.length) { H('أسئلة متوقعة'); B(qs.map(function (q) { return q[0] + '  ←  ' + q[1]; })); }
       } else {
-        var per = Math.max(2, Math.ceil(ss.length / 6));
-        var n = 0;
-        for (var a = 0; a < ss.length && n < 6; a += per) {
-          n++;
-          H('القسم ' + ad(n));
+        var groups = Math.min(6, Math.max(2, Math.ceil(ss.length / 3)));
+        var per = Math.ceil(ss.length / groups);
+        for (var a = 0, n = 0; a < ss.length && n < groups; a += per, n++) {
+          H('القسم ' + ad(n + 1));
           B(ss.slice(a, a + per));
         }
         if (!ss.length) N('الدرس ده نصه قصير، افتح الشرح الكامل من صفحة الدرس.');
@@ -311,7 +310,8 @@
         B(u.l.map(function (l) { var s0 = sents(paras(l[1]).join(' '))[0] || ''; return l[0] + (s0 ? ': ' + (s0.length > 110 ? s0.slice(0, 108) + '…' : s0) : ''); }));
       });
     }
-    var doc = { id: 'doc-' + Date.now(), tool: id, toolName: toolById(id).t, title: title, i: i, j: j, k: k, tone: SM.tone, blocks: blocks, at: Date.now() };
+    var srcText = aiText({ i: i, j: j, k: k });
+    var doc = { id: 'doc-' + Date.now(), tool: id, toolName: toolById(id).t, title: title, i: i, j: j, k: k, tone: SM.tone, blocks: blocks, at: Date.now(), lang: arRatio(srcText) < 0.35 ? 'en' : 'ar' };
     var list = JS('v2_docs', []);
     list.unshift(doc);
     LS('v2_docs', JSON.stringify(list.slice(0, 60)));
@@ -325,6 +325,9 @@
       h += '<div class="sm-wrap">';
       if (isNew) h += '<div class="sm-ok">' + ic('check', 17) + '<span>اتحفظ في «ملخصاتي وملازمي».</span></div>';
       h += '<div class="sm-doc ' + tone + '"><div class="sm-doc-h"><b dir="auto">' + esc(doc.title) + '</b><small>' + ad(doc.blocks.length) + ' قسم · ' + new Date(doc.at).toLocaleDateString('ar-EG') + '</small></div>';
+      if (doc.lang === 'en') {
+        h += '<div class="sm-note">' + ic('spark', 17) + '<span>نص الدرس الأصلي إنجليزي، فالمحتوى اللي تحت اتولّد بالعربي من السيرفر.</span></div>';
+      }
       if (doc.ai && doc.ai !== 'err' && doc.ai !== 'loading') {
         h += '<div class="sm-ai"><div class="sm-ai-h">' + ic('spark', 16) + '<b dir="auto">' + esc(doc.ai.title || 'ملخص بالذكاء الاصطناعي') + '</b></div>' +
           '<ul>' + doc.ai.points.map(function (x) { return '<li dir="auto">' + esc(x) + '</li>'; }).join('') + '</ul>' +
@@ -332,9 +335,13 @@
       } else if (doc.ai === 'loading') {
         h += '<div class="sm-ai loading">' + ic('spark', 16) + '<span>بيجهز ملخص بالذكاء الاصطناعي…</span></div>';
       } else if (doc.ai === 'err') {
-        h += '<div class="sm-ai err">' + ic('spark', 16) + '<span>ملخص الـAI مش راضي يرد دلوقتي، الملخص تحت جاهز من نص الدرس.</span></div>';
+        h += '<div class="sm-ai err">' + ic('spark', 16) + '<span>الملخص العربي مش راضي يجهز دلوقتي. جرّب تاني بعد شوية.</span></div>';
+        if (doc.lang === 'en') {
+          h += '<h4>النص الأصلي</h4><div class="sm-n">' + esc(aiText(doc).slice(0, 1200)) + '</div>';
+        }
       }
-      doc.blocks.forEach(function (b) {
+      var blocks = doc.lang === 'en' ? [] : doc.blocks;
+      blocks.forEach(function (b) {
         if (b.k === 'h') h += '<h4 dir="auto">' + esc(b.t) + '</h4>';
         else if (b.k === 'p') h += '<p dir="auto">' + esc(b.t) + '</p>';
         else if (b.k === 'n') h += '<div class="sm-n" dir="auto">' + esc(b.t) + '</div>';
@@ -368,7 +375,7 @@
 
   /* ---------- ملخص بالذكاء الاصطناعي (worker) ---------- */
   var AI_URL = 'https://yalla-nezaker-ai.yousefsayed1422011.workers.dev';
-  var AI_TOOLS = { sumLesson: 1, sumUnit: 1, sumSubject: 1, revBrief: 1, revNight: 1, revFold: 1 };
+  var AI_TOOLS = { sumLesson: 1, sumUnit: 1, sumSubject: 1, revBrief: 1, revNight: 1, revFold: 1, handExplain: 1, handSolve: 1, handDrill: 1, revSubject: 1, colInfo: 1, colDef: 1, colCmp: 1, qaBank: 1, qaBlank: 1 };
   function aiText(doc) {
     var i = doc.i, j = doc.j, k = doc.k;
     try {
@@ -383,8 +390,14 @@
       return o2.join('\n');
     } catch (e) { return ''; }
   }
+  var AI_INSTR = 'رجّع كل المحتوى بالعربية الفصحى المبسطة. أي مصطلح إنجليزي اكتبه عربي وبين قوسين إنجليزي لو لازم. اجعل النقاط جمل قصيرة واضحة.\n\n';
+  function arRatio(t) {
+    var ar = (String(t).match(/[\u0600-\u06FF]/g) || []).length;
+    var la = (String(t).match(/[A-Za-z]/g) || []).length;
+    return la === 0 ? 1 : ar / (ar + la);
+  }
   function aiSummarize(doc) {
-    var txt = aiText(doc).slice(0, 7000);
+    var txt = (AI_INSTR + aiText(doc)).slice(0, 7000);
     if (!txt) { doc.ai = 'err'; save(doc); return; }
     doc.ai = 'loading'; save(doc);
     var xhr = new XMLHttpRequest();
