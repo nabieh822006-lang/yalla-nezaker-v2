@@ -86,11 +86,12 @@
     var box = document.getElementById('libBody'); if (!box) return;
     q = (q || '').trim();
     if (!q) { box.innerHTML = body(); return; }
+    var nq = (window.YN && YN.norm) ? YN.norm(q) : q.toLowerCase();
     var s = S(), out = [];
     s.forEach(function (sub, i) {
       (sub.u || []).forEach(function (u, j) {
         (u.l || []).forEach(function (l, k) {
-          if ((l[0] || '').toLowerCase().indexOf(q.toLowerCase()) >= 0) out.push({ i: i, j: j, k: k, title: l[0], sub: sub.ar || sub.n });
+          if (((window.YN && YN.norm) ? YN.norm(l[0]) : String(l[0] || '').toLowerCase()).indexOf(nq) >= 0) out.push({ i: i, j: j, k: k, title: l[0], sub: sub.ar || sub.n });
         });
       });
     });

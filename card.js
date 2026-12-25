@@ -412,8 +412,8 @@
       var k = t.dataset.sheet;
       if (k === 'del') { if (!confirm(T('card.delete.warn'))) return; wrap.remove(); toast(T('card.deleted.toast')); if (window.YN) YN.lesson(C.i, C.j, C.k, 'الكارت'); }
       else if (k === 'report') { wrap.remove(); toast(T('card.reported.toast')); }
-      else if (k === 'copy') { wrap.remove(); toast('اتنسخ'); }
-      else if (k === 'share') { wrap.remove(); toast('المشاركة هتيجي بعدين'); }
+      else if (k === 'copy') { wrap.remove(); var _el = document.querySelector('.tc-card'); YN.copyText(_el ? _el.innerText : (LD(C.i, C.j, C.k).title || '')); }
+      else if (k === 'share') { wrap.remove(); var _d = LD(C.i, C.j, C.k); YN.shareLink('ذاكر معي · ' + _d.title, 'شوف كارت الدرس ده في ذاكر معي: ' + _d.title, location.origin + location.pathname); }
       else { wrap.remove(); toast('انقله من تاب الأدوات'); }
     });
   }

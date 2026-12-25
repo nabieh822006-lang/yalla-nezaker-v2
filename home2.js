@@ -175,11 +175,12 @@
     var box = document.getElementById('h2res'); if (!box) return;
     q = (q || '').trim();
     if (q.length < 2) { box.innerHTML = ''; return; }
+    var nq = (window.YN && YN.norm) ? YN.norm(q) : q.toLowerCase();
     var out = [];
     S.forEach(function (s, i) {
       s.u.forEach(function (u, j) {
         u.l.forEach(function (l, k) {
-          if (String(l[0]).toLowerCase().indexOf(q.toLowerCase()) >= 0 && out.length < 6) out.push({ i: i, j: j, k: k, t: l[0], s: s.ar || s.n });
+          if (((window.YN && YN.norm) ? YN.norm(l[0]) : String(l[0]).toLowerCase()).indexOf(nq) >= 0 && out.length < 6) out.push({ i: i, j: j, k: k, t: l[0], s: s.ar || s.n });
         });
       });
     });
