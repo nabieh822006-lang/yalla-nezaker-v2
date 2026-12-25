@@ -24,20 +24,20 @@ window.FOLLOW = {
     d.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(10,36,64,.55);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto';
     d.innerHTML =
       '<div style="width:100%;max-width:400px;background:#fff;border-radius:24px;overflow:hidden;box-shadow:0 24px 60px rgba(10,36,64,.35);animation:fpop .22s ease-out">' +
-        '<div style="background:linear-gradient(160deg,#0A2440 0%,#123A63 60%,#1B4E7A 100%);padding:18px 18px 26px;text-align:center;position:relative">' +
-          '<div style="display:flex;justify-content:space-between;align-items:center"><span style="color:#F5B942;font-weight:700;font-size:13px">' + F.brand + '</span>' +
+        '<div style="background:linear-gradient(160deg,#0F6E56 0%,#123A63 60%,#0F6E56 100%);padding:18px 18px 26px;text-align:center;position:relative">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center"><span style="color:#F2B544;font-weight:700;font-size:13px">' + F.brand + '</span>' +
           '<button onclick="window.closeFollow(true)" aria-label="إغلاق" style="background:rgba(255,255,255,.14);border:0;color:#fff;width:30px;height:30px;border-radius:50%;font-size:16px;cursor:pointer">×</button></div>' +
           '<div style="margin:16px auto 10px;width:86px;height:86px;border-radius:26px;background:#25D366;display:grid;place-items:center;position:relative;box-shadow:0 12px 26px rgba(37,211,102,.35)">' + WA +
-            '<span style="position:absolute;top:-7px;left:-7px;background:#F5B942;color:#0A2440;font-size:10.5px;font-weight:700;padding:3px 7px;border-radius:999px;box-shadow:0 4px 10px rgba(0,0,0,.2)">جديد</span></div>' +
+            '<span style="position:absolute;top:-7px;left:-7px;background:#F2B544;color:#0F6E56;font-size:10.5px;font-weight:700;padding:3px 7px;border-radius:999px;box-shadow:0 4px 10px rgba(0,0,0,.2)">جديد</span></div>' +
           '<h2 style="color:#fff;font-size:18px;line-height:1.6;margin:6px 0 6px;font-weight:700">' + F.title + '</h2>' +
-          '<p style="color:#CFE0F0;font-size:12.5px;line-height:1.8;margin:0">' + F.sub + '</p>' +
+          '<p style="color:#CFE6DE;font-size:12.5px;line-height:1.8;margin:0">' + F.sub + '</p>' +
           '<a href="' + F.whatsapp + '" target="_blank" rel="noopener" onclick="window.closeFollow(false)" style="display:block;margin-top:16px;background:#25D366;color:#fff;text-decoration:none;font-weight:700;font-size:14px;padding:14px;border-radius:14px">' + F.cta + '</a>' +
         '</div>' +
         '<div style="padding:16px 18px 18px">' +
           '<p style="font-size:11.5px;color:#7A8798;line-height:1.9;margin:0 0 12px;text-align:center">' + F.note + '</p>' +
           '<div style="display:flex;gap:10px">' +
-            (F.facebook ? '<a href="' + F.facebook + '" target="_blank" rel="noopener" onclick="window.closeFollow(false)" style="flex:1;display:flex;align-items:center;justify-content:center;gap:6px;background:#F1F5FA;color:#0A2440;text-decoration:none;font-weight:700;font-size:13px;padding:13px;border-radius:13px">' + FB + ' فيسبوك</a>' : '') +
-            '<button onclick="window.closeFollow(true)" style="flex:1;background:#F1F5FA;color:#0A2440;border:0;font-weight:700;font-size:13px;padding:13px;border-radius:13px;cursor:pointer;font-family:inherit">' + F.later + '</button>' +
+            (F.facebook ? '<a href="' + F.facebook + '" target="_blank" rel="noopener" onclick="window.closeFollow(false)" style="flex:1;display:flex;align-items:center;justify-content:center;gap:6px;background:#EFF4F2;color:#0F6E56;text-decoration:none;font-weight:700;font-size:13px;padding:13px;border-radius:13px">' + FB + ' فيسبوك</a>' : '') +
+            '<button onclick="window.closeFollow(true)" style="flex:1;background:#EFF4F2;color:#0F6E56;border:0;font-weight:700;font-size:13px;padding:13px;border-radius:13px;cursor:pointer;font-family:inherit">' + F.later + '</button>' +
           '</div>' +
         '</div>' +
       '</div>';
