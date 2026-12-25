@@ -194,14 +194,58 @@
       '<small style="font-size:11.5px;color:#7A6A2E;line-height:1.7;display:block">الدخول برقم الموبايل بيحتاج كروم أو سفاري. افتح اللينك فيهم وجرّب تاني.</small>' +
       '<button class="btn gh" style="margin-top:8px" onclick="YN.openInChrome()">افتح في كروم</button></div>';
   }
+  function phoneDigitsHtml(pref) {
+    var d = String(pref || '').replace(/[^0-9]/g, '').slice(0, 11);
+    var h = '<div class="phboxes" id="phboxes">';
+    for (var i = 0; i < 11; i++) {
+      h += '<input class="phd" id="ph' + i + '" type="tel" inputmode="numeric" maxlength="1" autocomplete="off" value="' + (d[i] || '') + '" ' +
+        'oninput="YN.phDigit(' + i + ',this)" onkeydown="YN.phKey(' + i + ',event)" onpaste="YN.phPaste(event)">';
+    }
+    return h + '</div>';
+  }
+  function phValue() {
+    var v = '';
+    for (var i = 0; i < 11; i++) { var el = document.getElementById('ph' + i); if (el) v += (el.value || '').replace(/[^0-9]/g, ''); }
+    return v;
+  }
+  function phPaint() {
+    var v = phValue();
+    var lbl = document.getElementById('phfull');
+    if (lbl) lbl.textContent = v.length ? (v.slice(0, 3) + ' ' + v.slice(3, 7) + ' ' + v.slice(7)) : '—';
+    var all = document.getElementById('phall');
+    if (all) all.style.borderColor = (v.length === 11) ? '#0F6E56' : '';
+  }
+  function phDigit(i, el) {
+    var v = (el.value || '').replace(/[^0-9]/g, '');
+    el.value = v.slice(-1);
+    if (el.value && i < 10) { var nx = document.getElementById('ph' + (i + 1)); if (nx) nx.focus(); }
+    phPaint();
+  }
+  function phKey(i, e) {
+    if (e.key === 'Backspace' && !e.target.value && i > 0) { var pv = document.getElementById('ph' + (i - 1)); if (pv) { pv.focus(); pv.value = ''; } phPaint(); e.preventDefault(); }
+    if (e.key === 'ArrowLeft' && i > 0) { var l = document.getElementById('ph' + (i - 1)); if (l) l.focus(); }
+    if (e.key === 'ArrowRight' && i < 10) { var r = document.getElementById('ph' + (i + 1)); if (r) r.focus(); }
+  }
+  function phPaste(e) {
+    var t = (e.clipboardData || window.clipboardData);
+    if (!t) return;
+    var txt = String(t.getData('text') || '').replace(/[^0-9]/g, '');
+    if (!txt) return;
+    e.preventDefault();
+    txt = txt.slice(0, 11);
+    for (var i = 0; i < 11; i++) { var el = document.getElementById('ph' + i); if (el) el.value = txt[i] || ''; }
+    var last = Math.min(txt.length, 10); var f = document.getElementById('ph' + last); if (f) f.focus();
+    phPaint();
+  }
   function phoneLogin() {
     NAV.innerHTML = ''; ST.screen = 'login';
     APP.innerHTML = '<div style="padding:26px 6px 0">' +
       '<button class="btn gh" style="width:auto;padding:6px 14px;margin-bottom:14px" onclick="YN.login()">رجوع</button>' +
       '<div class="card" style="text-align:right">' + webviewNote() +
       '<b style="font-size:16px;display:block;margin-bottom:6px">الدخول برقم الموبايل</b>' +
-      '<p style="font-size:12px;color:var(--mut);line-height:1.8;margin-bottom:12px">هنبعتلك كود 6 أرقام على رقمك.</p>' +
-      '<input id="phnum" type="tel" inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx" value="' + esc(LS('v2_phone') || '') + '">' +
+      '<p style="font-size:12px;color:var(--mut);line-height:1.8;margin-bottom:10px">اكتب رقمك (11 رقم) وهنبعتلك كود 6 أرقام.</p>' +
+      '<div id="phall" class="phall"><b id="phfull" dir="ltr">—</b></div>' +
+      phoneDigitsHtml(LS('v2_phone') ? String(LS('v2_phone')).replace(/^\+20/, '0') : '') +
       '<button class="btn" id="phsend" style="margin-top:12px" onclick="YN.phoneSend()">ابعتلي الكود</button>' +
       '<div id="phcodebox" style="display:none;margin-top:14px">' +
       '<b style="font-size:13px;display:block;margin-bottom:8px">اكتب الكود اللي وصلك</b>' +
@@ -210,6 +254,7 @@
       '<button class="btn gh" style="margin-top:8px" onclick="YN.phoneSend()">مش وصلني — ابعت تاني</button></div></div>' +
       '<p style="font-size:11.5px;color:var(--mut);margin-top:14px;line-height:1.7">بنستخدم رقمك للدخول بس، وبيتحفظ في حسابك.</p>' +
       '<div id="phdbg" style="font-size:10.5px;color:#B4384A;margin-top:10px;line-height:1.6;word-break:break-word"></div></div>';
+    phPaint();
     try {
       var a = fbReady(); if (!a) return;
       if (!document.getElementById('recaptcha')) { var d = document.createElement('div'); d.id = 'recaptcha'; document.body.appendChild(d); }
@@ -218,9 +263,10 @@
   }
   function phoneSend() {
     var a = fbReady(); if (!a) return toast('محتاج نت عشان تدخل بالرقم');
-    var el = document.getElementById('phnum'); var raw = el ? el.value : '';
+    var raw = phValue();
+    if (raw.length < 11) { phPaint(); return toast('اكتب الـ11 رقم كلهم'); }
     var ph = normPhone(raw);
-    if (ph.replace(/[^0-9]/g, '').length < 11) return toast('اكتب رقم موبايل صحيح');
+    if (ph.replace(/[^0-9]/g, '').length < 12) return toast('اكتب رقم موبايل صحيح');
     var bs = document.getElementById('phsend'); if (bs) { bs.disabled = true; bs.textContent = 'بنبعت الكود…'; }
     var appVerifier = phRecap;
     /* الـverifier بيتعمل مرة واحدة بس — إعادة إنشائه بترمي "reCAPTCHA has already been rendered" (خطأ من غير كود) */
@@ -1131,7 +1177,7 @@
     try { if (YN.vidHook) YN.vidHook(document.getElementById('vp'), v); } catch (e) { }
   }
 
-  window.YN = { fitNav: fitNav, navHtml: navHtml, go: go, settings: settings, setRow: setRow, googleLink: googleLink, googleSignIn: googleSignIn, phoneLogin: phoneLogin, phoneSend: phoneSend, phoneVerify: phoneVerify, openInChrome: openInChrome, deleteAccount: deleteAccount, plans: plans, privacy: privacy, c2write: c2write, c2check: c2check, c2quiz: c2quiz, c2ans: c2ans, c2next: c2next, c2back: c2back, card2: card2, c2edit: c2edit, c2flag: c2flag, c2more2: c2more2, c2ask: c2ask, c2sheet: c2sheet, c2act: c2act, afterLogin: afterLogin, home: home, hSearch: hSearch, hAddExam: hAddExam, examClose: examClose, examAdd: examAdd, tasks: tasks, logFile: logFile, planOpen: planOpen, planClose: planClose, planAdd: planAdd, timelineCard: timelineCard, login: login, doLogin: doLogin, guest: guest, read: read, account: account, rename: rename, about: about, clearData: clearData, logout: logout, examPick: examPick, examUnits: examUnits, examStart: examStart, pickAnswer: pickAnswer, submitExam: submitExam, subjects: subjects, subject: subject, lesson: lessonScreen, finish: finish, cardScreen: cardScreen, cardStep: cardStep, flag: flag, correct: correct, studio: studio, play: play, answer: answer, card: cardScreen };
+  window.YN = { fitNav: fitNav, navHtml: navHtml, go: go, settings: settings, setRow: setRow, googleLink: googleLink, googleSignIn: googleSignIn, phoneLogin: phoneLogin, phoneSend: phoneSend, phoneVerify: phoneVerify, openInChrome: openInChrome, phDigit: phDigit, phKey: phKey, phPaste: phPaste, deleteAccount: deleteAccount, plans: plans, privacy: privacy, c2write: c2write, c2check: c2check, c2quiz: c2quiz, c2ans: c2ans, c2next: c2next, c2back: c2back, card2: card2, c2edit: c2edit, c2flag: c2flag, c2more2: c2more2, c2ask: c2ask, c2sheet: c2sheet, c2act: c2act, afterLogin: afterLogin, home: home, hSearch: hSearch, hAddExam: hAddExam, examClose: examClose, examAdd: examAdd, tasks: tasks, logFile: logFile, planOpen: planOpen, planClose: planClose, planAdd: planAdd, timelineCard: timelineCard, login: login, doLogin: doLogin, guest: guest, read: read, account: account, rename: rename, about: about, clearData: clearData, logout: logout, examPick: examPick, examUnits: examUnits, examStart: examStart, pickAnswer: pickAnswer, submitExam: submitExam, subjects: subjects, subject: subject, lesson: lessonScreen, finish: finish, cardScreen: cardScreen, cardStep: cardStep, flag: flag, correct: correct, studio: studio, play: play, answer: answer, card: cardScreen };
   if (LS('v2_user')) { home(); if (window.maybeFollow) window.maybeFollow(); } else login();
   fbWatch();
 })();
