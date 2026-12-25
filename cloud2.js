@@ -64,22 +64,31 @@
     }
 
     /* ---------- المستخدم ---------- */
+    var baseCount = 0;   /* عدد دروس المستند قبل «ذاكر معي» — مش بننزّله أبدًا */
+    function isGuestName(n) { return !n || n === 'ضيف' || n === 'طالب' || n === 'صاحب الحساب'; }
+    function countForDoc() { return Math.max(baseCount, doneCount()); }
     function ensureDoc(u) {
-      var name = LS('v2_user') || u.displayName || (u.email || '').split('@')[0] || 'طالب';
+      var localName = LS('v2_user') || '';
+      var googleName = (u.displayName || '').trim();
       var email = u.email || LS('v2_email') || '';
-      var photo = u.photoURL || LS('v2_photo') || '';
       return userRef().get().then(function (snap) {
-        if (!snap.exists) {
-          return userRef().set({
-            v: 1, name: name, email: email, photo: photo,
-            provider: (u.providerData && u.providerData[0] && u.providerData[0].providerId) || 'google.com',
-            createdAt: Date.now(), status: 'approved', banned: false, vip: '', badge: '',
-            doneCount: doneCount(), lastSeen: srv(), updatedAt: Date.now(), _srv: srv()
-          }).then(function () { return { status: 'approved', banned: false }; });
+        var d = snap.exists ? (snap.data() || {}) : null;
+        var docName = (d && d.name) ? String(d.name) : '';
+        /* الاسم: الاسم اللي الطالب كتبه بنفسه الأول، وبعده اسم جوجل، وبعده اللي في المستند */
+        var name = !isGuestName(localName) ? localName : (googleName || docName || 'طالب');
+        if (isGuestName(localName) && (googleName || docName)) LS('v2_user', googleName || docName);
+        var photo = u.photoURL || (d && d.photo) || LS('v2_photo') || '';
+        if (d) {
+          baseCount = Array.isArray(d.done) ? d.done.length : (+d.doneCount || 0);
+          userRef().update({ name: name, email: email, photo: photo, doneCount: countForDoc(), lastSeen: srv(), updatedAt: Date.now() }).catch(function () { });
+          return { status: d.status || 'approved', banned: d.banned === true };
         }
-        var d = snap.data() || {};
-        userRef().update({ name: name, email: email, photo: photo, doneCount: doneCount(), lastSeen: srv(), updatedAt: Date.now() }).catch(function () { });
-        return { status: d.status || 'approved', banned: d.banned === true };
+        return userRef().set({
+          v: 1, name: name, email: email, photo: photo,
+          provider: (u.providerData && u.providerData[0] && u.providerData[0].providerId) || 'google.com',
+          createdAt: Date.now(), status: 'approved', banned: false, vip: '', badge: '',
+          doneCount: countForDoc(), lastSeen: srv(), updatedAt: Date.now(), _srv: srv()
+        }).then(function () { return { status: 'approved', banned: false }; });
       });
     }
 
@@ -120,13 +129,13 @@
       progRef().set({ st: st, xp: xp(), done: Object.keys(doneMap()), updatedAt: Date.now(), at: Date.now() }, { merge: true })
         .then(function () {
           lastOk = Date.now(); busy = false;
-          return userRef().update({ doneCount: doneCount(), lastSeen: srv(), updatedAt: Date.now() }).catch(function () { });
+          return userRef().update({ doneCount: countForDoc(), lastSeen: srv(), updatedAt: Date.now() }).catch(function () { });
         })
         .catch(function () { busy = false; });
     }
     function beat() {
       if (!db || !uid || !auth || !auth.currentUser) return;
-      userRef().update({ lastSeen: srv(), doneCount: doneCount(), updatedAt: Date.now() }).catch(function () { });
+      userRef().update({ lastSeen: srv(), doneCount: countForDoc(), updatedAt: Date.now() }).catch(function () { });
     }
     function schedule() { clearTimeout(pushT); pushT = setTimeout(push, 4000); }
 
