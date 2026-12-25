@@ -1574,3 +1574,7 @@ body{background:#F5F9FC}
 .vv-fallback{background:#fff;border:1px solid #E7EDEA;border-radius:16px;padding:12px;margin:10px 0;display:flex;flex-direction:column;gap:8px}
 .vv-fallback>b{font-size:12px;color:#7A8A86}
 .cv-voicebtn{margin-inline-start:6px;width:30px;height:30px;border-radius:50%;border:0;background:#EAF3F0;color:#0F6E56;display:grid;place-items:center;cursor:pointer;flex:0 0 auto}
+
+.vv-type{display:flex;gap:8px;margin:10px 0}
+.vv-type input{flex:1;border:1px solid #E7EDEA;border-radius:12px;padding:11px;font:inherit;background:#fff;direction:ltr;text-align:left}
+.vv-type button{background:#0F6E56;color:#fff;border:0;border-radius:12px;padding:0 16px;font:inherit;font-weight:600;cursor:pointer}
