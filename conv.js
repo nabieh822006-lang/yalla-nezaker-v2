@@ -194,7 +194,8 @@
           return '<button class="lb-row' + (done >= tot ? ' on' : '') + '" onclick="YN.convOpen(\'' + x.id + '\')">' +
             '<span class="lb-ic">' + ic(done >= tot ? 'check' : 'chat', 17) + '</span>' +
             '<span class="lb-t"><b dir="ltr" style="unicode-bidi:isolate">' + esc(x.t) + '</b><small>' + esc(x.d) + ' · ' + done + '/' + tot + '</small></span>' +
-            '<i class="lb-go">›</i></button>';
+            '<i class="lb-go">›</i></button>' +
+            '<button class="cv-voicebtn" onclick="YN.convVoiceStart(\'' + x.id + '\')">' + ic('mic', 14) + '</button>';
         }).join('') + '</div>';
       });
       h += '</div>';
@@ -259,4 +260,156 @@
       APP.innerHTML = h; window.scrollTo(0, 0);
     });
   }
+
+  /* ============ الوضع الصوتي: ميكروفون + رد بالصوت ============ */
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+  var V = { id: null, n: 0, rec: null, listening: false, said: '', ok: null, why: '', tries: 0 };
+  function norm(t) { return String(t || '').toLowerCase().replace(/[.,!?؟،؛:'"()\-]/g, ' ').replace(/\s+/g, ' ').trim(); }
+  function tokens(t) { return norm(t).split(' ').filter(function (x) { return x.length > 2; }); }
+  function matchScore(said, target) {
+    var a = tokens(said), b = tokens(target);
+    if (!b.length) return 0;
+    var hit = 0;
+    b.forEach(function (w) { if (a.indexOf(w) >= 0) hit++; });
+    return hit / b.length;
+  }
+  YN.voiceSupport = function () { return !!SR; };
+
+  YN.convVoice = function (id, n) {
+    V = { id: id, n: n || 0, rec: null, listening: false, said: '', ok: null, why: '', tries: 0 };
+    voiceTurn(true);
+  };
+
+  function voiceTurn(autoplay) {
+    var s = byId(V.id); if (!s) return;
+    var t = s.turns[V.n];
+    if (!t) return voiceEnd(s);
+    YN.go(function () {
+      var h = top('محادثة صوتية', LBL[s.lang] + ' · ' + (V.n + 1) + ' من ' + s.turns.length, 'YN.conv()');
+      h += '<div class="cv-thread">';
+      for (var i = 0; i < V.n; i++) {
+        var p = s.turns[i];
+        h += '<div class="cv-b them" dir="ltr">' + esc(p.say) + '</div>';
+        if (p.spoken) h += '<div class="cv-b me" dir="ltr">' + esc(p.spoken) + '</div>';
+      }
+      h += '<div class="cv-b them" dir="ltr">' + esc(t.say) + '<button class="cv-play" onclick="YN.say(' + JSON.stringify(t.say).replace(/"/g, '&quot;') + ',\'' + s.lang + '\')">' + ic('play', 13) + '</button></div>';
+      h += '<div class="cv-ar">' + esc(t.ar) + '</div>';
+      h += '</div>';
+
+      h += '<div class="vv-box">' +
+        '<button class="vv-mic' + (V.listening ? ' on' : '') + '" id="vvMic" onclick="YN.voiceListen()">' + ic('mic', 26, 2) + '</button>' +
+        '<b id="vvState">' + (V.listening ? 'بسمعك… اتكلم' : 'دوس على المايك واتكلم') + '</b>' +
+        '<small id="vvHint">' + (SR ? 'اتكلم ' + (s.lang === 'de' ? 'بالألماني' : 'بالإنجليزي') + ' — التطبيق هيسمعك ويقولك ردك صح ولا لأ' : 'المتصفح ده مش بيدعم المايك — استخدم الاختيارات تحت') + '</small>' +
+        (V.said ? '<div class="vv-said" dir="ltr">' + esc(V.said) + '</div>' : '') +
+        '</div>';
+
+      if (V.ok !== null) {
+        h += '<div class="cv-fb ' + (V.ok ? 'ok' : 'no') + '"><b>' + (V.ok ? 'ردك صح — تمام' : 'محتاج تعديل') + '</b>' +
+          '<p>' + esc(V.why) + '</p>' +
+          '<button class="cv-say" onclick="YN.say(' + JSON.stringify(t.opts.filter(function (o) { return o.ok; })[0].l).replace(/"/g, '&quot;') + ',\'' + s.lang + '\')">' + ic('mic', 14) + ' اسمع الرد الصح</button></div>';
+        h += '<button class="pr-btn" onclick="YN.voiceNext()">' + (V.n >= s.turns.length - 1 ? 'خلّص الموقف' : 'الدور اللي بعده') + '</button>';
+      }
+
+      h += '<div class="vv-fallback"><b>أو اختار رد:</b><div class="lb-opts">' + t.opts.map(function (o, n2) {
+        return '<button class="lb-opt" dir="ltr" style="text-align:left" onclick="YN.voicePick(' + n2 + ')">' + esc(o.l) + '</button>';
+      }).join('') + '</div></div>';
+      h += '</div>';
+      APP.innerHTML = h; window.scrollTo(0, 0);
+      if (autoplay) setTimeout(function () { say(t.say, s.lang); }, 350);
+    });
+  }
+
+  YN.voiceListen = function () {
+    var s = byId(V.id); if (!s) return;
+    if (!SR) return toast('المتصفح مش بيدعم المايك');
+    try {
+      if (V.rec) { try { V.rec.stop(); } catch (e) { } }
+      var rec = new SR();
+      V.rec = rec;
+      rec.lang = TTS[s.lang];
+      rec.interimResults = true;
+      rec.continuous = false;
+      rec.maxAlternatives = 1;
+      V.listening = true; V.said = ''; V.ok = null;
+      paintVoice('بسمعك… اتكلم');
+      rec.onresult = function (e) {
+        var txt = '';
+        for (var i = e.resultIndex; i < e.results.length; i++) txt += e.results[i][0].transcript;
+        V.said = txt.trim();
+        var el = document.querySelector('.vv-said');
+        if (el) el.textContent = V.said; else {
+          var box = document.querySelector('.vv-box');
+          if (box) { var d = document.createElement('div'); d.className = 'vv-said'; d.dir = 'ltr'; d.textContent = V.said; box.appendChild(d); }
+        }
+        if (e.results[e.results.length - 1].isFinal) { V.listening = false; gradeVoice(); }
+      };
+      rec.onerror = function (e) {
+        V.listening = false;
+        paintVoice(e.error === 'not-allowed' ? 'المايك مقفول — اسمح بالوصول من إعدادات المتصفح' : 'مش سامع — دوس تاني');
+        if (e.error === 'not-allowed' || e.error === 'service-not-allowed') toast('اسمح بالمايك من المتصفح');
+      };
+      rec.onend = function () { V.listening = false; if (V.ok === null) paintVoice('دوس على المايك واتكلم تاني'); };
+      if (window.__cvSim) { V.said = window.__cvSim; rec.start(); V.listening = false; gradeVoice(); return; }
+      rec.start();
+      paintVoice('بسمعك… اتكلم');
+    } catch (e) { toast('المايك مش متاح: ' + (e && e.message ? e.message : '')); }
+  };
+
+  function paintVoice(state) {
+    var m = document.getElementById('vvMic'), s2 = document.getElementById('vvState');
+    if (m) m.className = 'vv-mic' + (V.listening ? ' on' : '');
+    if (s2 && state) s2.textContent = state;
+  }
+
+  function gradeVoice() {
+    var s = byId(V.id); if (!s) return;
+    var t = s.turns[V.n];
+    var best = null, bestScore = 0;
+    t.opts.forEach(function (o) {
+      var sc = matchScore(V.said, o.l);
+      if (sc > bestScore) { bestScore = sc; best = o; }
+    });
+    V.tries++;
+    if (best && best.ok && bestScore >= 0.5) {
+      V.ok = true;
+      V.why = 'قولت: «' + V.said + '» — ده قريب جدًا من الرد الصح: ' + best.l;
+      t.spoken = V.said;
+      markTurn(V.id, V.n);
+      var praise = s.lang === 'de' ? 'Sehr gut!' : 'Good job!';
+      setTimeout(function () { say(praise, s.lang); }, 250);
+    } else if (best && !best.ok && bestScore >= 0.5) {
+      V.ok = false;
+      V.why = best.why;
+    } else {
+      V.ok = false;
+      var right = t.opts.filter(function (o) { return o.ok; })[0];
+      V.why = 'مش واضح إن ده الرد المناسب. الأصح: «' + right.l + '» — ' + right.why;
+    }
+    voiceTurn(false);
+  }
+
+  YN.voicePick = function (n) {
+    var s = byId(V.id); if (!s) return;
+    var t = s.turns[V.n], o = t.opts[n];
+    V.ok = !!o.ok; V.why = o.why; V.said = o.l; t.spoken = o.l;
+    if (o.ok) markTurn(V.id, V.n);
+    voiceTurn(false);
+  };
+  YN.voiceNext = function () {
+    V.n++; V.ok = null; V.said = ''; V.why = ''; V.tries = 0;
+    voiceTurn(true);
+  };
+  function voiceEnd(s) {
+    YN.go(function () {
+      var done = doneTurns(s.id).length;
+      var h = top('خلصت المحادثة الصوتية', s.t, 'YN.conv()');
+      h += '<div class="lb-res"><span class="lb-dot" style="background:#0F6E56"></span><b>' + done + ' من ' + s.turns.length + ' رد صح</b></div>';
+      h += '<div class="lb-card"><b>نصيحة</b><div class="lb-line">اسمع الجملة، بعدين اتكلم على راحتك — مش لازم بسرعة. التطبيق بيسمعك ويقولك لو النطق محتاج تعديل.</div></div>';
+      h += '<button class="pr-btn" onclick="YN.convVoice(\'' + s.id + '\')">أعد المحادثة بالصوت</button>' +
+        '<button class="pr-btn ghost" onclick="YN.conv()">مواقف تانية</button></div>';
+      APP.innerHTML = h; window.scrollTo(0, 0);
+    });
+  }
+  /* زر الوضع الصوتي في قائمة المواقف */
+  YN.convVoiceStart = function (id) { YN.convVoice(id, 0); };
 })();
