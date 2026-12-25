@@ -94,11 +94,11 @@
       h += '<button class="mj-train" onclick="YN.exQuick(' + i + ')"><span class="mj-ti">' + ic('pen', 20) + '</span>' +
         '<div><b>درب كتابك</b><small>امتحان سريع من أسئلة المادة</small></div>' + ic('chev', 16) + '</button>';
       s.u.forEach(function (u, j) {
-        h += '<div class="mj-unit"><b dir="auto">' + esc(u.n) + '</b><small>' + ad(u.l.length) + ' ' + pl(u.l.length, 'درس', 'درسان', 'دروس', 'درسًا') + '</small></div>';
+        h += '<div class="mj-unit"><b dir="auto">' + esc(u.n) + '</b><small>' + cnt(u.l.length, 'درس', 'درسان', 'دروس', 'درسًا') + '</small></div>';
         u.l.forEach(function (l, k) {
           var ok = d[i + '-' + j + '-' + k];
           h += '<button class="mj-row" onclick="YN.lesson(' + i + ',' + j + ',' + k + ')"><span class="mj-ri" style="background:#F2B5441A;color:#B4552D">' + ic('book', 18) + '</span>' +
-            '<div><b dir="auto">' + esc(l[0]) + '</b><small>' + ad((l[2] || []).length) + ' ' + pl((l[2] || []).length, 'سؤال', 'سؤالان', 'أسئلة', 'سؤالًا') + '</small></div>' +
+            '<div><b dir="auto">' + esc(l[0]) + '</b><small>' + cnt((l[2] || []).length, 'سؤال', 'سؤالان', 'أسئلة', 'سؤالًا') + '</small></div>' +
             (ok ? '<span class="mj-ok">' + ic('check', 14, 2.6) + '</span>' : ic('chev', 16)) + '</button>';
         });
       });
