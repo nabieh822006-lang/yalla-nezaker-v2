@@ -331,7 +331,7 @@
       rec.interimResults = true;
       rec.continuous = false;
       rec.maxAlternatives = 1;
-      V.listening = true; V.said = ''; V.ok = null;
+      V.listening = true; V.said = ''; V.ok = null; V.err = 0;
       paintVoice('بسمعك… اتكلم');
       rec.onresult = function (e) {
         var txt = '';
@@ -350,10 +350,10 @@
           : e.error === 'audio-capture' ? 'مفيش مايك متاح على الجهاز ده — اكتب ردك تحت'
           : e.error === 'network' ? 'السماع محتاج إنترنت — اكتب ردك تحت أو جرّب تاني'
           : 'مش سامع — دوس تاني';
-        paintVoice(msg);
+        V.err = 1; paintVoice(msg);
         if (e.error === 'not-allowed' || e.error === 'service-not-allowed') toast('اسمح بالمايك من المتصفح');
       };
-      rec.onend = function () { V.listening = false; if (V.ok === null) paintVoice('دوس على المايك واتكلم تاني'); };
+      rec.onend = function () { V.listening = false; if (V.ok === null && !V.err) paintVoice('دوس على المايك واتكلم تاني'); };
       if (window.__cvSim) { V.said = window.__cvSim; rec.start(); V.listening = false; gradeVoice(); return; }
       rec.start();
       paintVoice('بسمعك… اتكلم');
