@@ -135,6 +135,33 @@
     };
     toast(map[c] || ('الدخول مش شغال' + (c ? ' (' + c + ')' : '')));
   }
+  /* ===== متصفح جوه التطبيقات (إنستجرام/فيسبوك/تيك توك) ===== */
+  function isWebview() {
+    var ua = (navigator.userAgent || '');
+    var inApp = /Instagram|FBAN|FBAV|FB_IAB|Messenger|Line\/|Twitter|TikTok|musical_ly|Snapchat|Pinterest/i.test(ua);
+    var real = /Chrome\/|CriOS|Firefox|FxiOS|SamsungBrowser|EdgA|EdgiOS/i.test(ua);
+    return inApp && !real;
+  }
+  function webviewNote() {
+    if (!isWebview()) return '';
+    return '<div class="wvnote">بتفتح من جوه تطبيق تاني، وساعات الدخول بحساب جوجل مايشتغلش هنا. ' +
+      '<button class="wvbtn" onclick="YN.openInChrome()">افتح في كروم</button></div>';
+  }
+  function openInChrome() {
+    var u = location.href;
+    var m = /Android/i.test(navigator.userAgent);
+    if (m) {
+      var u2 = u.replace(/^https?:\/\//, '');
+      location.href = 'intent://' + u2 + '#Intent;scheme=https;package=com.android.chrome;end';
+      return;
+    }
+    if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+      location.href = u.replace(/^https:/, 'googlechromes:').replace(/^http:/, 'googlechrome:');
+      return;
+    }
+    toast('افتح اللينك من كروم أو سفاري');
+  }
+
   function googleSignIn() {
     var a = fbReady();
     if (!a) return toast('محتاج نت عشان تدخل بحساب جوجل');
