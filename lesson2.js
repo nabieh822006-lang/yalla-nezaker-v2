@@ -166,8 +166,8 @@
     h += '<div class="sm-body">';
     var n = 0;
     if (SUM.lvl === 'بسولة') {
-      h += '<div class="sm-intro">الدرَس في ' + d.bulb.length + ' نقط بس.</div>';
-      h += d.bulb.map(function (p) { n++; return point(n, p); }).join('');
+      h += '<div class="sm-intro">الدرس في ' + d.bulb.length + ' نقط بس.</div>';
+      h += d.bulb.filter(function (x) { return x.length > 22; }).map(function (p) { n++; return point(n, p); }).join('');
       if (d.memo.length) h += memoBox(d.memo[0]);
     } else if (SUM.lvl === 'ملخص عادي') {
       h += d.mid.map(function (p) { n++; return point(n, p); }).join('');
