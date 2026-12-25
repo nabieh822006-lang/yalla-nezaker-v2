@@ -1578,3 +1578,22 @@ body{background:#F5F9FC}
 .vv-type{display:flex;gap:8px;margin:10px 0}
 .vv-type input{flex:1;border:1px solid #E7EDEA;border-radius:12px;padding:11px;font:inherit;background:#fff;direction:ltr;text-align:left}
 .vv-type button{background:#0F6E56;color:#fff;border:0;border-radius:12px;padding:0 16px;font:inherit;font-weight:600;cursor:pointer}
+/* ===== الشرح التفصيلي ===== */
+.dp-cta{background:linear-gradient(135deg,#0F6E56,#0B5344);color:#fff;border-radius:16px;padding:14px;margin:10px 0;display:flex;flex-direction:column;gap:7px}
+.dp-cta b{font-size:13.5px}
+.dp-cta small{font-size:11.5px;opacity:.9;line-height:1.7}
+.dp-go{background:#fff;color:#0F6E56;border:0;border-radius:12px;padding:11px;font:inherit;font-weight:800;cursor:pointer}
+.dp-comic{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:12px;padding:11px;font:inherit;font-weight:700;cursor:pointer}
+.dp-meta{display:flex;justify-content:space-between;align-items:center;background:#EAF3F0;border-radius:12px;padding:10px 12px;margin:10px 0}
+.dp-meta b{font-size:12.5px;color:#0F6E56}
+.dp-meta small{font-size:11px;color:#7A8A86}
+.dp-sec{background:#fff;border:1px solid #E7EDEA;border-radius:14px;padding:13px;margin-bottom:10px}
+.dp-sec>b{display:block;font-size:13.5px;color:#0F6E56;margin-bottom:6px}
+.dp-sec p{margin:0;font-size:13px;line-height:1.95;color:#2A3F3A}
+.dp-ex{margin-top:9px;background:#F7FBF9;border-inline-start:3px solid #0F6E56;border-radius:8px;padding:9px 11px;font-size:12.5px;line-height:1.8;color:#14302A}
+.dp-ex span{display:block;font-size:10.5px;color:#7A8A86;margin-bottom:3px}
+/* ===== الكوميك ===== */
+.cm-wrap{display:grid;grid-template-columns:1fr;gap:10px;margin:12px 0}
+@media(min-width:640px){.cm-wrap{grid-template-columns:1fr 1fr}}
+.cm-panel{width:100%;height:auto;display:block;border-radius:16px}
+.cm-note{font-size:11px;color:#7A8A86;text-align:center;margin:4px 0 12px}
