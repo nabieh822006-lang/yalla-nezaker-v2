@@ -1551,3 +1551,15 @@ body{background:#F5F9FC}
 .fx-ltr sub{font-size:.72em;line-height:0}
 .lb-en .tlw-sub{direction:ltr;text-align:right}
 .lb-card>b[dir=ltr],.lb-line[dir=ltr],.lb-opt[dir=ltr]{text-align:left}
+/* ===== تدريب المحادثة ===== */
+.cv-thread{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.cv-b{max-width:88%;border-radius:16px;padding:11px 13px;font-size:13px;line-height:1.75;position:relative}
+.cv-b.them{background:#fff;border:1px solid #E7EDEA;color:#14302A;align-self:flex-start;padding-inline-end:34px}
+.cv-b.me{background:#E7F4EF;color:#0F6E56;align-self:flex-end;font-weight:600}
+.cv-play{position:absolute;inset-inline-end:6px;bottom:6px;width:24px;height:24px;border-radius:50%;border:0;background:#0F6E56;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.cv-ar{font-size:11.5px;color:#7A8A86;align-self:flex-start;margin-top:-4px}
+.cv-fb{border-radius:14px;padding:11px;margin:10px 0;font-size:12.5px;line-height:1.8}
+.cv-fb.ok{background:#E7F4EF;color:#0F6E56}
+.cv-fb.no{background:#FDECEF;color:#CF3A4E}
+.cv-fb p{margin:4px 0 6px;color:#2A3F3A}
+.cv-say{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid #CFE9DE;border-radius:10px;padding:7px 11px;font:inherit;font-size:11.5px;color:#0F6E56;cursor:pointer}
