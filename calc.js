@@ -39,7 +39,7 @@
   function hub() {
     YN.go(function () {
       var h = '<div class="tl-hdr"><button class="tl-back" onclick="YN.go(YN.home)">' + ic('back', 17) + '</button><b>أدوات المذاكرة</b><span style="width:34px"></span></div>';
-      h += '<div class="tlw-wrap"><p class="tlw-sub">١٢ أداة تذاكر بيها وتخلص واجبك.</p><div class="tlw-grid">' + TOOLS.map(function (t) {
+      h += '<div class="tlw-wrap"><p class="tlw-sub">' + TOOLS.length + ' أداة تذاكر بيها وتخلص واجبك.</p><div class="tlw-grid">' + TOOLS.map(function (t) {
         return '<button class="tlw-card" onclick="' + t.fn() + '"><span class="tlw-i" style="background:' + t.c + '1A;color:' + t.c + '">' + ic(t.ic, 20) + '</span>' +
           '<b>' + t.t + '</b><small>' + t.d + '</small></button>';
       }).join('') + '</div></div>';
