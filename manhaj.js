@@ -56,7 +56,7 @@
         h += '<div class="mj-sec"><b>كتبي</b><small>الدرس كصفحة كتاب</small></div>';
         h += '<div class="mj-note">' + ic('info', 17) + '<span>صفحات الكتاب المدرسي مش متحمّلة عندنا لسه، بس كل درس متاح في وضع «الدرس كصفحة كتاب» من صفحة الدرس.</span></div>';
         h += S.map(function (s, i) {
-          return '<button class="mj-row" onclick="YN.subject(' + i + ')"><span class="mj-ri" style="background:#7B3FE41A;color:#7B3FE4">' + ic('file', 18) + '</span>' +
+          return '<button class="mj-row" onclick="YN.subject(' + i + ')"><span class="mj-ri" style="background:#071A2F1A;color:#071A2F">' + ic('file', 18) + '</span>' +
             '<div><b dir="auto">' + esc(s.ar || s.n) + '</b><small>افتح دروس المادة</small></div>' + ic('chev', 16) + '</button>';
         }).join('');
       }
