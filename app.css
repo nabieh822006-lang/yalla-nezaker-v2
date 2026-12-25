@@ -1545,3 +1545,9 @@ body{background:#F5F9FC}
 .lb-res b{font-size:16px;color:#14302A;line-height:1.5}
 .lb-dot{width:14px;height:14px;border-radius:50%;flex:0 0 auto}
 .lb-line{font-size:12.5px;line-height:1.9;color:#2A3F3A;background:#F7FBF9;border-radius:10px;padding:9px 11px}
+
+/* الصيغ الكيميائية معزولة اتجاهيًا */
+.fx-ltr{unicode-bidi:isolate;direction:ltr;display:inline-block;font-variant-numeric:tabular-nums}
+.fx-ltr sub{font-size:.72em;line-height:0}
+.lb-en .tlw-sub{direction:ltr;text-align:right}
+.lb-card>b[dir=ltr],.lb-line[dir=ltr],.lb-opt[dir=ltr]{text-align:left}
