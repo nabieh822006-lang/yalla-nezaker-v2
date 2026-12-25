@@ -28,12 +28,15 @@
       { h: '8. Mistakes to avoid', p: 'Do not mix units inside a ratio. Do not add the same number to the numerator only. And remember that simplifying a ratio changes the numbers but never the comparison — if you simplify you must simplify both terms by the same factor.' }
     ],
     comic: {
-      title: 'الملخص في ٤ لوحات',
+      title: 'الملخص في لوحتين',
+      art: [
+        { img: 'img/comic/0-0-0/p1.webp', w: 324, h: 173, cap: 'النسبة بتقارن كميتين من نفس النوع: كوب صغير وكوب كبير من نفس العصير — نفس التركيز، كمية مختلفة.' },
+        { img: 'img/comic/0-0-0/p2.webp', w: 324, h: 116, cap: 'التناسب: نفس الميزان لما نشيل نفس العامل من الطرفين — 12 : 18 = 2 : 3.' }
+      ],
+      formula: 'a/b = c/d  ⇒  ad = bc',
       panels: [
         { cap: 'النسبة بتقارن كميتين من نفس النوع.', bubble: '12 ولد : 18 بنت', who: 'a' },
-        { cap: 'بنقسم الطرفين على نفس الرقم، النسبة متتغيرش.', bubble: '12 : 18 = 2 : 3', who: 'b' },
-        { cap: 'التناسب = نسبتين متساويتين.', bubble: 'a/b = c/d', who: 'a' },
-        { cap: 'الطرفين × الوسطين: ad = bc.', bubble: '3/4 = x/12 ⇒ x = 9', who: 'b' }
+        { cap: 'بنقسم الطرفين على نفس الرقم، النسبة متتغيرش.', bubble: '12 : 18 = 2 : 3', who: 'b' }
       ]
     }
   };
@@ -70,8 +73,16 @@
     if (!d || !d.comic) { toast('الكوميك لسه على الدرس التجريبي'); return; }
     YN.go(function () {
       var h = top('كوميك الدرس', d.title + ' — ' + d.comic.title, 'YN.go(function(){YN.lesson(' + i + ',' + j + ',' + k + ')})');
-      h += '<div class="cm-wrap">' + d.comic.panels.map(function (p, n) { return panelSVG(p, n + 1); }).join('') + '</div>';
-      h += '<div class="cm-note">الكوميك ده متولّد من ملخص الدرس — بيشتغل أوفلاين ومش بيحمّل أي صورة.</div>';
+      if (d.comic.art) {
+        h += '<div class="cm-art">' + d.comic.art.map(function (a, n) {
+          return '<figure class="cm-fig"><img src="' + a.img + '" width="' + a.w + '" height="' + a.h + '" loading="lazy" alt="' + esc(a.cap) + '">' +
+            '<figcaption><b>' + (n + 1) + '</b>' + esc(a.cap) + '</figcaption></figure>';
+        }).join('') + '</div>';
+        if (d.comic.formula) h += '<div class="cm-formula" dir="ltr">' + esc(d.comic.formula) + '</div>';
+      } else {
+        h += '<div class="cm-wrap">' + d.comic.panels.map(function (p, n) { return panelSVG(p, n + 1); }).join('') + '</div>';
+      }
+      h += '<div class="cm-note">الرسومات متولدة بـ Gemini على حسابك، ومضغوطة ومحمّلة من ملفات البرنامج — بتشتغل أوفلاين وحجمها 9 كيلوبايت.</div>';
       h += '<button class="pr-btn" onclick="YN.go(function(){YN.lesson(' + i + ',' + j + ',' + k + ',\'شرح\')})">' + ic('book', 16) + ' اقرا الشرح التفصيلي</button></div>';
       APP.innerHTML = h; window.scrollTo(0, 0);
     });
