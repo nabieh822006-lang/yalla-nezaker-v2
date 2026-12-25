@@ -1327,3 +1327,10 @@ body{background:#F5F9FC}
 .calc-keys{direction:ltr}
 .calc-lcd{direction:ltr}
 .calc-expr,.calc-res{text-align:right}
+.ct-box{background:#fff;border:1px solid #EDF1F0;border-radius:16px;padding:12px;margin-bottom:12px}
+.ct-box textarea{width:100%;min-height:84px;border:1.5px solid #E2E9E6;border-radius:12px;padding:11px;font-size:13px;font-family:inherit;resize:vertical;line-height:1.7}
+.ct-go{width:100%;margin-top:10px;background:#0F6E56;color:#fff;border:0;border-radius:12px;padding:13px;font-size:13.5px;font-weight:800;font-family:inherit;cursor:pointer}
+.ct-card{background:#fff;border:1px solid #EDF1F0;border-radius:14px;padding:12px;margin-bottom:9px}
+.ct-card b{font-size:12.5px;color:#12211D;display:block;line-height:1.7}
+.ct-card p{font-size:13px;color:#26332F;line-height:1.9;margin:6px 0 0;white-space:pre-wrap}
+.ct-load{background:#F6F1FF;border:1px solid #E4D8FA;border-radius:14px;padding:14px;font-size:12.5px;color:#7B3FE4}
