@@ -3,28 +3,45 @@
 <title>ذاكر معي</title>
 <meta name="theme-color" content="#0F6E56">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="app.css?v=8">
+<style>#booterr{display:none;position:fixed;inset:auto 10px 10px;z-index:9999;background:#C0265C;color:#fff;font:12px/1.7 system-ui,sans-serif;padding:10px 12px;border-radius:12px;direction:rtl;white-space:pre-wrap;max-height:40vh;overflow:auto}</style>
 </head><body>
 <div id="app" class="wrap"></div>
 <nav class="nav" id="nav"></nav>
 <div id="toast" class="toast"></div>
+<div id="booterr"></div>
+<script>
+window.__bootErrs = [];
+window.addEventListener('error', function (e) {
+  var m = (e && e.message) || 'خطأ غير معروف';
+  var f = (e && e.filename) ? String(e.filename).split('/').pop() : '';
+  var line = f ? (f + ':' + (e.lineno || 0)) : '';
+  window.__bootErrs.push(m + ' ' + line);
+  var b = document.getElementById('booterr');
+  if (b) { b.style.display = 'block'; b.textContent = 'مشكلة في التحميل: ' + window.__bootErrs.slice(-3).join(' | '); }
+}, true);
+window.addEventListener('unhandledrejection', function (e) {
+  var m = (e && e.reason && (e.reason.message || e.reason)) || 'رفض غير معروف';
+  window.__bootErrs.push('promise: ' + m);
+});
+</script>
 <script src="vendor/firebase/firebase-app-compat.js"></script>
 <script src="vendor/firebase/firebase-auth-compat.js"></script>
 <script src="vendor/pdfjs/pdf.min.js"></script>
 <script>if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc='vendor/pdfjs/pdf.worker.min.js';</script>
-<script src="curriculum.js"></script>
-<script src="videos.js"></script>
-<script src="follow.js"></script>
-  <script src="app.js"></script>
-<script src="strings.js"></script>
-<script src="card.js"></script>
-<script src="lesson2.js"></script>
-  <script src="games.js"></script>
-  <script src="home2.js"></script>
-<script src="library.js"></script>
-<script src="bag.js"></script>
-<script src="tools.js"></script>
-<script src="faheem.js"></script>
-<script src="rooms.js"></script>
-<script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>
+<script src="curriculum.js?v=8"></script>
+<script src="videos.js?v=8"></script>
+<script src="follow.js?v=8"></script>
+<script src="app.js?v=8"></script>
+<script src="strings.js?v=8"></script>
+<script src="card.js?v=8"></script>
+<script src="lesson2.js?v=8"></script>
+<script src="games.js?v=8"></script>
+<script src="home2.js?v=8"></script>
+<script src="library.js?v=8"></script>
+<script src="bag.js?v=8"></script>
+<script src="tools.js?v=8"></script>
+<script src="faheem.js?v=8"></script>
+<script src="rooms.js?v=8"></script>
+<script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('sw.js?v=8',{updateViaCache:'none'}).then(function(r){try{r.update()}catch(e){}}).catch(function(){})})}</script>
 </body></html>
