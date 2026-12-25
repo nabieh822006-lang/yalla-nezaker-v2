@@ -636,12 +636,12 @@ body.has-nav::after{content:"";position:fixed;left:0;right:0;bottom:0;height:cal
 .ls-tool .ls-tico{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;flex:0 0 34px}
 .ls-tool.green .ls-tico{background:#E4F3EE;color:#0F6E56}
 .ls-tool.blue .ls-tico{background:#E7EFFA;color:#255094}
-.ls-tool.lav .ls-tico{background:#ECF0FB;color:#673CBF}
+.ls-tool.lav .ls-tico{background:#E9EFF6;color:#123A63}
 .ls-tool.rose .ls-tico{background:#FDECEE;color:#CF3A4E}
 .ls-tt2 b{display:block;font-size:12.5px;color:#1F2A37}
 .ls-tt2 small{display:block;font-size:10.5px;color:#7A8798;margin-top:2px}
-.ls-parent{display:flex;align-items:center;gap:10px;background:#ECF0FB;border-radius:16px;padding:12px;margin-top:12px;cursor:pointer}
-.ls-pico{width:32px;height:32px;border-radius:10px;background:#fff;color:#673CBF;display:grid;place-items:center;flex:0 0 32px}
+.ls-parent{display:flex;align-items:center;gap:10px;background:#E9EFF6;border-radius:16px;padding:12px;margin-top:12px;cursor:pointer}
+.ls-pico{width:32px;height:32px;border-radius:10px;background:#fff;color:#123A63;display:grid;place-items:center;flex:0 0 32px}
 .ls-pt{flex:1}
 .ls-pt b{display:block;font-size:12.5px;color:#2C2350}
 .ls-pt small{display:block;font-size:10.5px;color:#6A628F;margin-top:2px}
@@ -669,8 +669,8 @@ body.has-nav::after{content:"";position:fixed;left:0;right:0;bottom:0;height:cal
 .sm-foot{display:flex;gap:8px;margin-top:8px}
 .sm-btn{flex:1;border:0;background:#0F6E56;color:#fff;border-radius:14px;padding:12px;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
 .sm-btn.ghost{background:#fff;color:#0F6E56;border:1px solid #CFE3DB}
-.sc-g{background:#E4F3EE}.sc-b{background:#E7EFFA}.sc-r{background:#FDECEE}.sc-m{background:#ECF0FB}.sc-p{background:#FFF4C7}
-.hm-q.qk-blue{background:#E7EFFA}.hm-q.qk-green{background:#E4F3EE}.hm-q.qk-purple{background:#ECF0FB}
+.sc-g{background:#E4F3EE}.sc-b{background:#E7EFFA}.sc-r{background:#FDECEE}.sc-m{background:#E9EFF6}.sc-p{background:#FFF4C7}
+.hm-q.qk-blue{background:#E7EFFA}.hm-q.qk-green{background:#E4F3EE}.hm-q.qk-purple{background:#E9EFF6}
 .hm-card-exam{background:#FFF9E4;border-color:#F0DDA8}
 
 /* ===== التحديات ===== */
@@ -781,9 +781,9 @@ body.has-nav::after{content:"";position:fixed;left:0;right:0;bottom:0;height:cal
 .h2-mbtn{margin-top:4px;background:#0F6E56;color:#fff;font-size:10.5px;font-style:normal;font-weight:700;border-radius:10px;padding:5px 10px}
 .h2-three{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:12px}
 .h2-tile{position:relative;background:#fff;border:0;border-radius:18px;padding:12px 10px 16px;text-align:right;font-family:inherit;cursor:pointer;display:flex;flex-direction:column;gap:4px;align-items:flex-start;min-height:118px}
-.h2-tile.lav{background:#F0EDFE}.h2-tile.grn{background:#E4F3EE}.h2-tile.blu{background:#E7EFFA}
+.h2-tile.lav{background:#E9EFF6}.h2-tile.grn{background:#E4F3EE}.h2-tile.blu{background:#E7EFFA}
 .h2-tico{width:34px;height:34px;border-radius:11px;background:#fff;display:grid;place-items:center;margin-bottom:6px}
-.h2-tile.lav .h2-tico{color:#6E5BD8}.h2-tile.grn .h2-tico{color:#0F6E56}.h2-tile.blu .h2-tico{color:#2F6FB5}
+.h2-tile.lav .h2-tico{color:#123A63}.h2-tile.grn .h2-tico{color:#0F6E56}.h2-tile.blu .h2-tico{color:#2F6FB5}
 .h2-tile b{font-size:11.5px;color:#1B2430;line-height:1.4}
 .h2-tile small{font-size:9.5px;color:#7D8794;line-height:1.45}
 .h2-tile i{position:absolute;left:10px;bottom:10px;width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.85);display:grid;place-items:center;color:#5C6B78;font-style:normal}
@@ -799,7 +799,7 @@ body.has-nav::after{content:"";position:fixed;left:0;right:0;bottom:0;height:cal
 .h2-sec.c-r{background:#FDECEE}.h2-sec.c-r .h2-sico{color:#CF3A4E}
 .h2-sec.c-v{background:#F3F0FB}.h2-sec.c-v .h2-sico{color:#7B6BD6}
 .h2-sec.c-t{background:#E6F6F6}.h2-sec.c-t .h2-sico{color:#12857F}
-.h2-sec.c-p{background:#EEF2FB}.h2-sec.c-p .h2-sico{color:#6E5BD8}
+.h2-sec.c-p{background:#EEF2FB}.h2-sec.c-p .h2-sico{color:#123A63}
 .h2-lab{width:100%;display:flex;align-items:center;gap:12px;background:linear-gradient(120deg,#1D7B60,#0F6E56);color:#fff;border:0;border-radius:18px;padding:14px;margin-top:12px;cursor:pointer;font-family:inherit;text-align:right}
 .h2-labico{width:40px;height:40px;border-radius:13px;background:rgba(255,255,255,.18);display:grid;place-items:center;flex:none}
 .h2-labt{flex:1}
