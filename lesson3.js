@@ -151,10 +151,12 @@
   function bank(type, i, j, k) {
     var l = L(i, j, k), all = allSents(i, j, k);
     var title = type === 'def' ? 'بنك التعريفات' : type === 'cmp' ? 'بنك المقارنات' : 'بنك المعلومات';
-    var rows = all;
-    if (type === 'def') rows = all.filter(function (s) { return DEF.test(s); });
-    if (type === 'cmp') rows = all.filter(function (s) { return CMP.test(s); });
-    if (type === 'info') rows = all.map(function (s) { return s.length > 140 ? s.slice(0, 138) + '…' : s; });
+    var AR = /[\u0600-\u06FF]/;
+    var arabic = all.filter(function (s) { return AR.test(s); });
+    var rows = arabic;
+    if (type === 'def') rows = arabic.filter(function (s) { return DEF.test(s); });
+    if (type === 'cmp') rows = arabic.filter(function (s) { return CMP.test(s); });
+    if (type === 'info') rows = arabic.map(function (s) { return s.length > 140 ? s.slice(0, 138) + '…' : s; });
     YN.go(function () {
       var h = '<div class="ls-top"><button class="ls-back" onclick="YN.ls3Lesson(' + i + ',' + j + ',' + k + ')">' + ic('back', 18) + '</button>' +
         '<div class="ls-tt"><b>' + title + '</b><small dir="auto">' + esc(l[0]) + '</small></div><span style="width:38px"></span></div>';
