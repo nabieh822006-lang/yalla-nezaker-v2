@@ -52,8 +52,9 @@
   function go(fn) { try { fn(); } catch (e) { toast('حصلت مشكلة'); } }
 
   /* ===== nav ===== */
-  var NAVITEMS = [['home', 'الرئيسية', 'home'], ['subjects', 'منهجي', 'book'], ['library', 'مكتبتي', 'card'], ['tools', 'الأدوات', 'grid'], ['account', 'حسابي', 'user']];
+  var NAVITEMS = [['home', 'الرئيسية', 'home'], ['library', 'مكتبتي', 'card'], ['community', 'المجتمع', 'people'], ['account', 'حسابي', 'user']];
   function navHtml(on) {
+    if (!NAVITEMS.some(function (x) { return x[0] === on; })) on = 'home';
     return NAVITEMS.map(function (x) {
       return '<a class="' + (on === x[0] ? 'on' : '') + '" onclick="YN.go(YN.' + x[0] + ')">' + ic(x[2], 20) + x[1] + '</a>';
     }).join('');
@@ -344,6 +345,7 @@
     /* أدوات سرعة */
     h += '<div class="hm-sh">أدوات سرعة</div><div class="hm-chips">' +
       '<button class="hm-chip" onclick="YN.go(YN.examPick)"><span class="hm-cico2">' + ic('exam', 15) + '</span>امتحان سريع</button>' +
+      '<button class="hm-chip" onclick="YN.challenges()"><span class="hm-cico2">' + ic('star', 15) + '</span>التحديات</button>' +
       '<button class="hm-chip" onclick="YN.tWords()"><span class="hm-cico2">' + ic('card', 15) + '</span>راجع كلماتك</button>' +
       '<button class="hm-chip" onclick="YN.planOpen()"><span class="hm-cico2">' + ic('plus', 15) + '</span>جلسة مذاكرة</button>' +
       '<button class="hm-chip" onclick="YN.hAddExam()"><span class="hm-cico2">' + ic('plus', 15) + '</span>ميعاد امتحان</button>' +
