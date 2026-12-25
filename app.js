@@ -737,7 +737,7 @@
     if (!qs.length) return '<div class="empty">مفيش أسئلة على الدرس ده</div>';
     return qs.map(function (q, qi) {
       return '<div class="card"><b dir="auto" style="font-size:13.5px;display:block;margin-bottom:10px">' + (qi + 1) + '. ' + esc(q[0]) + '</b>' +
-        q.slice(2).map(function (o, oi) {
+        q.slice(1).map(function (o, oi) {
           return '<div class="qopt" dir="auto" onclick="YN.answer(this,' + oi + ',' + (q[1] === o ? 1 : 0) + ')">' + esc(o) + '</div>';
         }).join('') + '</div>';
     }).join('');
@@ -785,7 +785,7 @@
     h += e.qs.map(function (x, n) {
       var q = x.q;
       return '<div class="card"><b dir="auto" style="font-size:13.5px;display:block;margin-bottom:10px">' + (n + 1) + '. ' + esc(q[0]) + '</b>' +
-        q.slice(2).map(function (o, oi) {
+        q.slice(1).map(function (o, oi) {
           var on = e.answers[n] === o;
           return '<div class="qopt' + (on ? ' right' : '') + '" dir="auto" onclick="YN.pickAnswer(' + n + ',\'' + esc(o).replace(/'/g, "\\'") + '\',this)">' + esc(o) + '</div>';
         }).join('') + '</div>';
