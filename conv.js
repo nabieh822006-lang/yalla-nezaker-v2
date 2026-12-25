@@ -310,6 +310,7 @@
         h += '<button class="pr-btn" onclick="YN.voiceNext()">' + (V.n >= s.turns.length - 1 ? 'خلّص الموقف' : 'الدور اللي بعده') + '</button>';
       }
 
+      h += '<div class="vv-type"><input id="vvTxt" dir="ltr" placeholder="' + (s.lang === 'de' ? 'Schreib deine Antwort…' : 'Type your answer…') + '" onkeydown="if(event.key===\'Enter\')YN.voiceType()"><button onclick="YN.voiceType()">ابعت</button></div>';
       h += '<div class="vv-fallback"><b>أو اختار رد:</b><div class="lb-opts">' + t.opts.map(function (o, n2) {
         return '<button class="lb-opt" dir="ltr" style="text-align:left" onclick="YN.voicePick(' + n2 + ')">' + esc(o.l) + '</button>';
       }).join('') + '</div></div>';
@@ -345,7 +346,11 @@
       };
       rec.onerror = function (e) {
         V.listening = false;
-        paintVoice(e.error === 'not-allowed' ? 'المايك مقفول — اسمح بالوصول من إعدادات المتصفح' : 'مش سامع — دوس تاني');
+        var msg = e.error === 'not-allowed' ? 'المايك مقفول — اسمح بالوصول من إعدادات المتصفح'
+          : e.error === 'audio-capture' ? 'مفيش مايك متاح على الجهاز ده — اكتب ردك تحت'
+          : e.error === 'network' ? 'السماع محتاج إنترنت — اكتب ردك تحت أو جرّب تاني'
+          : 'مش سامع — دوس تاني';
+        paintVoice(msg);
         if (e.error === 'not-allowed' || e.error === 'service-not-allowed') toast('اسمح بالمايك من المتصفح');
       };
       rec.onend = function () { V.listening = false; if (V.ok === null) paintVoice('دوس على المايك واتكلم تاني'); };
@@ -388,6 +393,12 @@
     voiceTurn(false);
   }
 
+  YN.voiceType = function () {
+    var el = document.getElementById('vvTxt');
+    if (!el || !el.value.trim()) return;
+    V.said = el.value.trim();
+    gradeVoice();
+  };
   YN.voicePick = function (n) {
     var s = byId(V.id); if (!s) return;
     var t = s.turns[V.n], o = t.opts[n];
