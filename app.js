@@ -700,6 +700,10 @@
           '<button class="dp-go" onclick="YN.deepExplain(' + i + ',' + j + ',' + k + ')">اقرا الشرح التفصيلي</button>' +
           '<button class="dp-comic" onclick="YN.comic(' + i + ',' + j + ',' + k + ')">كوميك الملخص</button></div>';
       }
+      if (window.BRICK3D && i === 2 && j === 2 && k === 8) {
+        h += '<div class="dp-cta"><b>حيطة الطوب 3D</b><small>لف الحيطة بإيدك، قرّب، وشوف ترتيب الطوب في كل نوع ربط.</small>' +
+          '<button class="dp-go" onclick="YN.brick3d()">افتح الموديل 3D</button></div>';
+      }
       h += '<div class="card"><div class="body-text" dir="auto">' + clean(l[1] || '') + '</div></div>';
       try { if (YN.tBar) h += YN.tBar(i, j, k); } catch (e) { }
       h += '<button class="btn gr" onclick="YN.finish()">' + ic('check', 18) + ' خلصت الدرس</button>' +
@@ -1177,7 +1181,36 @@
     try { if (YN.vidHook) YN.vidHook(document.getElementById('vp'), v); } catch (e) { }
   }
 
-  window.YN = { fitNav: fitNav, navHtml: navHtml, go: go, settings: settings, setRow: setRow, googleLink: googleLink, googleSignIn: googleSignIn, phoneLogin: phoneLogin, phoneSend: phoneSend, phoneVerify: phoneVerify, openInChrome: openInChrome, phDigit: phDigit, phKey: phKey, phPaste: phPaste, deleteAccount: deleteAccount, plans: plans, privacy: privacy, c2write: c2write, c2check: c2check, c2quiz: c2quiz, c2ans: c2ans, c2next: c2next, c2back: c2back, card2: card2, c2edit: c2edit, c2flag: c2flag, c2more2: c2more2, c2ask: c2ask, c2sheet: c2sheet, c2act: c2act, afterLogin: afterLogin, home: home, hSearch: hSearch, hAddExam: hAddExam, examClose: examClose, examAdd: examAdd, tasks: tasks, logFile: logFile, planOpen: planOpen, planClose: planClose, planAdd: planAdd, timelineCard: timelineCard, login: login, doLogin: doLogin, guest: guest, read: read, account: account, rename: rename, about: about, clearData: clearData, logout: logout, examPick: examPick, examUnits: examUnits, examStart: examStart, pickAnswer: pickAnswer, submitExam: submitExam, subjects: subjects, subject: subject, lesson: lessonScreen, finish: finish, cardScreen: cardScreen, cardStep: cardStep, flag: flag, correct: correct, studio: studio, play: play, answer: answer, card: cardScreen };
+  /* ===== شاشة حيطة الطوب 3D ===== */
+  function brick3d() {
+    nav(''); ST.screen = 'brick3d';
+    var h = '<div class="hero"><span class="back" onclick="YN.go(function(){YN.lesson(2,2,8)})">' + ic('back', 14) + ' الجصاص</span>' +
+      '<h1>6. Types of Walls and Brick Bonds</h1><p>موديل تفاعلي — لف بإيدك وقرّب</p></div>' +
+      '<div class="b3-bonds">' +
+      '<button class="b3b on" data-b="english" onclick="YN.b3bond(this,\'english\')">English bond</button>' +
+      '<button class="b3b" data-b="flemish" onclick="YN.b3bond(this,\'flemish\')">Flemish bond</button>' +
+      '<button class="b3b" data-b="stretcher" onclick="YN.b3bond(this,\'stretcher\')">Stretcher bond</button></div>' +
+      '<div id="b3stage" class="b3stage"></div>' +
+      '<div class="b3hint">' + ic('move', 15) + ' اسحب بإيدك للف — استخدم إصبعين للتقريب</div>' +
+      '<div class="b3acts"><button class="btn gh" onclick="YN.b3peel()">شيل طبقة</button>' +
+      '<button class="btn gh" onclick="YN.b3reset()">رجّع الزاوية</button></div>' +
+      '<div class="card" style="margin-top:12px"><b style="font-size:13px">إيه اللي بتشوفه؟</b>' +
+      '<div class="b3legend"><span><i style="background:#B4532F"></i>كرسي طولي (Stretcher) — الطوبة بالطول</span>' +
+      '<span><i style="background:#9C4526"></i>كرسي عرضي (Header) — الطوبة بالعرض</span>' +
+      '<span><i style="background:#E8E2D6"></i>طبقة المونة (Mortar bed)</span></div></div>';
+    APP.innerHTML = h;
+    setTimeout(function () { if (window.BRICK3D) BRICK3D.mount('b3stage', 'english'); }, 60);
+  }
+  function b3bond(el, b) {
+    var bs = document.querySelectorAll('.b3b');
+    for (var i = 0; i < bs.length; i++) bs[i].className = 'b3b';
+    if (el) el.className = 'b3b on';
+    if (window.BRICK3D) BRICK3D.setBond(b);
+  }
+  function b3peel() { if (window.BRICK3D) BRICK3D.peel(); }
+  function b3reset() { if (window.BRICK3D) BRICK3D.reset(); }
+
+  window.YN = { fitNav: fitNav, navHtml: navHtml, go: go, settings: settings, setRow: setRow, googleLink: googleLink, googleSignIn: googleSignIn, phoneLogin: phoneLogin, phoneSend: phoneSend, phoneVerify: phoneVerify, brick3d: brick3d, b3bond: b3bond, b3peel: b3peel, b3reset: b3reset, openInChrome: openInChrome, phDigit: phDigit, phKey: phKey, phPaste: phPaste, deleteAccount: deleteAccount, plans: plans, privacy: privacy, c2write: c2write, c2check: c2check, c2quiz: c2quiz, c2ans: c2ans, c2next: c2next, c2back: c2back, card2: card2, c2edit: c2edit, c2flag: c2flag, c2more2: c2more2, c2ask: c2ask, c2sheet: c2sheet, c2act: c2act, afterLogin: afterLogin, home: home, hSearch: hSearch, hAddExam: hAddExam, examClose: examClose, examAdd: examAdd, tasks: tasks, logFile: logFile, planOpen: planOpen, planClose: planClose, planAdd: planAdd, timelineCard: timelineCard, login: login, doLogin: doLogin, guest: guest, read: read, account: account, rename: rename, about: about, clearData: clearData, logout: logout, examPick: examPick, examUnits: examUnits, examStart: examStart, pickAnswer: pickAnswer, submitExam: submitExam, subjects: subjects, subject: subject, lesson: lessonScreen, finish: finish, cardScreen: cardScreen, cardStep: cardStep, flag: flag, correct: correct, studio: studio, play: play, answer: answer, card: cardScreen };
   if (LS('v2_user')) { home(); if (window.maybeFollow) window.maybeFollow(); } else login();
   fbWatch();
 })();
