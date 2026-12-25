@@ -223,8 +223,15 @@
     if (ph.replace(/[^0-9]/g, '').length < 11) return toast('اكتب رقم موبايل صحيح');
     var bs = document.getElementById('phsend'); if (bs) { bs.disabled = true; bs.textContent = 'بنبعت الكود…'; }
     var appVerifier = phRecap;
-    try { if (phRecap && phRecap.clear) phRecap.clear(); } catch (x) { }
-    try { phRecap = new firebase.auth.RecaptchaVerifier('recaptcha', { size: 'invisible' }); appVerifier = phRecap; } catch (x) { }
+    /* الـverifier بيتعمل مرة واحدة بس — إعادة إنشائه بترمي "reCAPTCHA has already been rendered" (خطأ من غير كود) */
+    try {
+      if (!phRecap) {
+        var box = document.getElementById('recaptcha');
+        if (!box) { box = document.createElement('div'); box.id = 'recaptcha'; document.body.appendChild(box); }
+        phRecap = new firebase.auth.RecaptchaVerifier('recaptcha', { size: 'invisible' });
+      }
+      appVerifier = phRecap;
+    } catch (x) { }
     var sendP;
     try { sendP = a.signInWithPhoneNumber(ph, appVerifier); }
     catch (e) {
