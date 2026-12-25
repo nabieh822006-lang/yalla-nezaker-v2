@@ -304,8 +304,8 @@
     chatTool('الإعراب', 'أعرب الجملة دي إعرابًا مبسطًا: كل كلمة وإعرابها في سطر، وبعدها جملة توضيح قصيرة.', 'اكتب الجملة اللي عايز تعربها…', 'v2_erab_hist', 'إعراب مبسّط — مش إعراب كامل زي محرك الإعراب.');
   };
   YN.tlInherit = soon('حاسبة الموارث', 'محتاجة قواعد المواريث كاملة، وهتتبني كأداة مستقلة.');
-  YN.tlPdfTools = soon('أدوات الملفات', 'دمج وتقسيم وضغط PDF محتاج أدوات ملفات، وهي البند السادس.');
-  YN.tlImgPdf = soon('صور الورق PDF', 'محتاجة تحويل صور لمستند، وهي البند السادس.');
+  YN.tlPdfTools = function () { if (YN.filesHub) return YN.filesHub(); };
+  YN.tlImgPdf = function () { if (YN.fxOpen) return YN.fxOpen('img'); };
   YN.tlTimer = function () {
     var S0 = { left: 25 * 60, run: false, total: 25 * 60, iv: null };
     window.__tm = S0;
