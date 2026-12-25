@@ -72,7 +72,7 @@
       '<span class="ch-pill">' + ic(I.coin, 15) + ' عملة ' + ad(s.coins || 0) + '</span>' +
       '</div>' +
       '<div class="ch-sub"><b>اختر مادة</b><button class="ch-chg" onclick="YN.chPick()">غير</button></div>' +
-      '<div class="ch-subname">' + esc((S[si] && (S[si].ar || S[si].n)) || '—') + ' · ' + stars + ' / ' + NODES.length + ' نجمة</div>' +
+      '<div class="ch-subname">' + esc((S[si] && (S[si].ar || S[si].n)) || '—') + ' · ' + ad(stars) + ' من ' + ad(NODES.length) + ' نجمة</div>' +
       '<div class="ch-board">' +
       '<svg class="ch-path" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none"><path d="' + d + '" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/></svg>' +
       NODES.map(function (x, i) {
