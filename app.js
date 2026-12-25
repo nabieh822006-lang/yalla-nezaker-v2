@@ -487,6 +487,7 @@
     h += '<div class="tabs">' + tabs.map(function (t) { return '<button class="' + (t === ST.tab ? 'on' : '') + '" onclick="YN.go(function(){YN.lesson(' + i + ',' + j + ',' + k + ',\'' + t + '\')})">' + t + '</button>'; }).join('') + '</div>';
     if (ST.tab === 'شرح') {
       h += '<div class="card"><div class="body-text" dir="auto">' + clean(l[1] || '') + '</div></div>';
+      try { if (YN.tBar) h += YN.tBar(i, j, k); } catch (e) { }
       h += '<button class="btn gr" onclick="YN.finish()">' + ic('check', 18) + ' خلصت الدرس</button>' +
       '<button class="btn gh" onclick="YN.go(function(){YN.read(' + i + ',' + j + ',' + k + ')})">' + ic('book', 17) + ' اقرا الدرس كصفحة كتاب</button>';
     } else if (ST.tab === 'الكارت') {
@@ -837,6 +838,7 @@
     var prev = pos > 0 ? flat[pos - 1] : null, next = pos < flat.length - 1 ? flat[pos + 1] : null;
     var h = '<div class="hero"><span class="back" onclick="YN.go(function(){YN.lesson(' + i + ',' + j + ',' + k + ')})">' + ic('back', 14) + ' رجوع للدرس</span><h1 dir="auto">' + esc(l[0]) + '</h1><p dir="auto">' + esc(S[i].ar || S[i].n) + ' · ' + esc(S[i].u[j].n) + ' · صفحة ' + (pos + 1) + ' من ' + flat.length + '</p></div>';
     h += '<div class="card"><div class="body-text" dir="auto" style="font-size:15px;line-height:2">' + clean(l[1] || '') + '</div></div>';
+    try { if (YN.tBar) h += YN.tBar(i, j, k); } catch (e) { }
     h += '<div style="display:flex;gap:10px">' +
       (prev ? '<button class="btn gh" style="flex:1" onclick="YN.go(function(){YN.read(' + i + ',' + prev[0] + ',' + prev[1] + ')})">' + ic('chev', 15) + ' السابق</button>' : '') +
       (next ? '<button class="btn gh" style="flex:1" onclick="YN.go(function(){YN.read(' + i + ',' + next[0] + ',' + next[1] + ')})">التالي ' + ic('back', 15) + '</button>' : '') + '</div>';
