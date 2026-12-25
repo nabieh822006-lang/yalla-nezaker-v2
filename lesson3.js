@@ -68,9 +68,13 @@
   function fmt(t) {
     var raw = String(t || ''), out = [], last = 0, re = new RegExp(EQSRC, 'g'), m;
     while ((m = re.exec(raw)) !== null) {
-      out.push(fmtPlain(raw.slice(last, m.index)));
-      out.push('<bdi dir="ltr">' + esc(m[1]) + '</bdi>');
-      last = m.index + m[1].length;
+      var st = m.index, en = m.index + m[1].length;
+      while (st > last && /[(\[]/.test(raw.charAt(st - 1))) st--;
+      while (en < raw.length && /[)\].،,]/.test(raw.charAt(en))) en++;
+      out.push(fmtPlain(raw.slice(last, st)));
+      out.push('<bdi dir="ltr">' + esc(raw.slice(st, en)) + '</bdi>');
+      last = en;
+      re.lastIndex = en;
     }
     out.push(fmtPlain(raw.slice(last)));
     return out.join('');
@@ -86,28 +90,29 @@
   /* ---------- ملخص AI كاش للبنوك ---------- */
   var AI_URL = 'https://yalla-nezaker-ai.yousefsayed1422011.workers.dev';
   var AI_INSTR = 'رجّع كل المحتوى بالعربية الفصحى المبسطة. أي مصطلح إنجليزي اكتبه عربي وبين قوسين إنجليزي لو لازم. اجعل النقاط جمل قصيرة واضحة.\n\n';
-  function aiKey(i, j, k) { return 'v2_ai_' + i + '-' + j + '-' + k; }
-  function aiCache(i, j, k) { return JS(aiKey(i, j, k), null); }
-  function aiFetch(i, j, k, cb) {
-    var c = aiCache(i, j, k);
+  var AI_DEF = 'رجّع تعريفات الدرس في صورة نقاط. كل نقطة في صورة: المصطلح | تعريفه في سطر واحد بالعربية الفصحى. من غير مقدمات ولا تكرار.\n\n';
+  function aiKey(i, j, k, mode) { return 'v2_ai_' + (mode || 'sum') + '_' + i + '-' + j + '-' + k; }
+  function aiFetch(i, j, k, mode, cb) {
+    var c = JS(aiKey(i, j, k, mode), null);
     if (c) return cb(c);
     var l = L(i, j, k); if (!l) return cb(null);
-    var txt = (AI_INSTR + l[0] + '\n' + paras(l[1]).join('\n')).slice(0, 7000);
+    var body = paras(l[1]).join('\n');
+    var qs = (l[2] || []).map(function (q) { return q[0]; }).join('\n');
+    var txt = ((mode === 'def' ? AI_DEF : AI_INSTR) + l[0] + '\n' + body + (mode === 'def' ? '\n' + qs : '')).slice(0, 7000);
     var x = new XMLHttpRequest();
     x.open('POST', AI_URL, true);
     x.setRequestHeader('Content-Type', 'application/json');
-    x.timeout = 40000;
+    x.timeout = 45000;
     x.onload = function () {
       try {
         var r = JSON.parse(x.responseText), sm = r && r.data && r.data.summary;
-        if (r.ok && sm && sm.points && sm.points.length) { LS(aiKey(i, j, k), JSON.stringify(sm.points)); return cb(sm.points); }
+        if (r.ok && sm && sm.points && sm.points.length) { LS(aiKey(i, j, k, mode), JSON.stringify(sm.points)); return cb(sm.points); }
       } catch (e) { }
       cb(null);
     };
     x.onerror = x.ontimeout = function () { cb(null); };
     x.send(JSON.stringify({ text: txt }));
   }
-
   /* ---------- تقدم المحطات ---------- */
   var STATIONS = [
     { id: 'fahm', t: 'فهمي الدرس', d: 'بالأسئلة اللي بتريحك', ic: 'bulb', c: '#F2B544', fn: function (i, j, k) { return 'YN.lsDo(\'full\',' + i + ',' + j + ',' + k + ')'; } },
@@ -182,47 +187,90 @@
   }
 
   /* ---------- البنوك ---------- */
+  function bankTitle(type) { return type === 'def' ? 'بنك التعريفات' : type === 'cmp' ? 'بنك المقارنات' : 'بنك المعلومات'; }
+  function unitWord(type) { return type === 'def' ? 'مصطلح' : type === 'cmp' ? 'مقارنة' : 'معلومة'; }
+
+  /* أزواج مصطلح ← تعريف من نص الدرس: "النسبة: مقارنة..." أو "النسبة هي مقارنة..." */
+  function localPairs(i, j, k) {
+    var out = [];
+    allSents(i, j, k).forEach(function (s) {
+      var m = s.match(/^(.{2,40}?)\s*[:：]\s*(.{6,})$/) || s.match(/^(.{2,40}?)\s+(?:هي|هو)\s+(.{6,})$/);
+      if (m) out.push({ term: m[1].trim(), def: m[2].trim() });
+    });
+    return out;
+  }
+  function splitPairs(points) {
+    var out = [];
+    (points || []).forEach(function (p) {
+      var parts = String(p).split(/\s*[|｜]\s*/);
+      if (parts.length >= 2 && parts[0].trim() && parts[1].trim()) out.push({ term: parts[0].trim(), def: parts.slice(1).join(' | ').trim() });
+      else if (parts.length === 1 && parts[0].length > 12) out.push({ term: '', def: parts[0].trim() });
+    });
+    return out;
+  }
+
+  function renderRows(rows, type) {
+    if (!rows.length) return '';
+    return rows.map(function (r, n) {
+      if (type === 'def' && r.term) {
+        return '<div class="ls3-row pair"><span class="ls3-n">' + ad(n + 1) + '</span><span class="ls3-t" dir="auto">' +
+          '<b class="ls3-term">' + fmt(r.term) + '</b><span class="ls3-def">' + fmt(r.def) + '</span></span></div>';
+      }
+      var t = type === 'def' ? r.def : r;
+      return '<div class="ls3-row"><span class="ls3-n">' + ad(n + 1) + '</span><span class="ls3-t" dir="auto">' + fmt(t) + '</span></div>';
+    }).join('');
+  }
+
   function bank(type, i, j, k) {
     var l = L(i, j, k), all = allSents(i, j, k);
-    var title = type === 'def' ? 'بنك التعريفات' : type === 'cmp' ? 'بنك المقارنات' : 'بنك المعلومات';
     var AR = /[\u0600-\u06FF]/;
     var arabic = all.filter(function (s) { return AR.test(s); });
-    var rows = arabic;
-    if (type === 'def') rows = arabic.filter(function (s) { return DEF.test(s); });
-    if (type === 'cmp') rows = arabic.filter(function (s) { return CMP.test(s); });
-    if (type === 'info') rows = arabic.map(function (s) { return s.length > 140 ? s.slice(0, 138) + '…' : s; });
-    rows = uniqRows(rows);
+    var local = [];
+    if (type === 'def') local = localPairs(i, j, k);
+    else if (type === 'cmp') local = arabic.filter(function (x) { return CMP.test(x); });
+    else local = arabic.map(function (x) { return x.length > 140 ? x.slice(0, 138) + '…' : x; });
+    local = uniqRows(local.map(function (x) { return typeof x === 'string' ? x : x.term + '|' + x.def; })).map(function (x) {
+      if (type !== 'def') return x;
+      var p = x.split('|'); return { term: p[0], def: p[1] || '' };
+    });
+
     YN.go(function () {
       var h = '<div class="ls-top"><button class="ls-back" onclick="YN.ls3Lesson(' + i + ',' + j + ',' + k + ')">' + ic('back', 18) + '</button>' +
-        '<div class="ls-tt"><b>' + title + '</b><small dir="auto">' + esc(l[0]) + '</small></div><span style="width:38px"></span></div>';
+        '<div class="ls-tt"><b>' + bankTitle(type) + '</b><small dir="auto">' + esc(l[0]) + '</small></div><span style="width:38px"></span></div>';
       h += '<div class="ls3-wrap">';
-      h += '<div class="ls3-count" id="ls3Count">' + ad(rows.length) + ' ' + (type === 'def' ? 'مصطلح' : type === 'cmp' ? 'مقارنة' : 'معلومة') + '</div>';
+      h += '<div class="ls3-count" id="ls3Count">' + ad(local.length) + ' ' + unitWord(type) + '</div>';
+      h += '<div id="ls3Body">' + renderRows(local, type) + '</div>';
       h += '<div id="ls3Ai"></div>';
-      if (!rows.length) {
-        h += '<div class="ls3-empty">' + ic('info', 34, 1.6) + '<b>مفيش ' + (type === 'def' ? 'تعريفات صريحة' : type === 'cmp' ? 'مقارنات صريحة' : 'معلومات') + ' في الدرس ده</b>' +
-          '<small>افتح «فهمي الدرس» تقرا الشرح كامل.</small></div>';
-      } else {
-        h += rows.map(function (s, n) {
-          return '<div class="ls3-row"><span class="ls3-n">' + ad(n + 1) + '</span><span class="ls3-t" dir="auto">' + fmt(s) + '</span></div>';
-        }).join('');
-      }
       h += '<button class="ls3-main" onclick="YN.lsDo(\'quiz\',' + i + ',' + j + ',' + k + ')">اختبر نفسك في الدرس</button>';
       h += '</div>';
       APP.innerHTML = h; window.scrollTo(0, 0);
-      syncCount(type);
-      if (rows.length < 3) {
+
+      var enough = type === 'def' ? local.length >= 2 : local.length >= 4;
+      if (!enough) {
         var box = document.getElementById('ls3Ai');
-        if (box) box.innerHTML = '<div class="ls3-ai loading">بيجهز المحتوى بالعربي…</div>';
-        aiFetch(i, j, k, function (pts) {
-          var b2 = document.getElementById('ls3Ai'); if (!b2) return;
-          if (!pts || !pts.length) { b2.innerHTML = '<div class="ls3-ai err">السيرفر مش راضي يرد دلوقتي، جرّب تاني بعد شوية.</div>'; return; }
-          var clean = uniqRows(pts);
-          b2.innerHTML = '<div class="ls3-ai-h">محتوى عربي من ملخص الدرس</div>' + clean.map(function (t, n) {
-            return '<div class="ls3-row"><span class="ls3-n">' + ad(n + 1) + '</span><span class="ls3-t" dir="auto">' + fmt(t) + '</span></div>';
-          }).join('');
+        if (box) box.innerHTML = '<div class="ls3-ai loading">' + (type === 'def' ? 'بيجهز تعريفات المصطلحات…' : 'بيجهز المحتوى بالعربي…') + '</div>';
+        aiFetch(i, j, k, type === 'def' ? 'def' : 'sum', function (pts) {
+          var body = document.getElementById('ls3Body'), ai = document.getElementById('ls3Ai');
+          if (!ai) return;
+          if (!pts || !pts.length) {
+            if (!local.length) body.innerHTML = '<div class="ls3-empty">' + ic('info', 34, 1.6) + '<b>مفيش ' + (type === 'def' ? 'تعريفات صريحة' : 'مقارنات صريحة') + ' في الدرس ده</b><small>افتح «فهمي الدرس» تقرا الشرح كامل.</small></div>';
+            ai.innerHTML = '<div class="ls3-ai err">السيرفر مش راضي يرد دلوقتي، جرّب تاني بعد شوية.</div>';
+            syncCount(type); return;
+          }
+          var rows = type === 'def' ? uniqPairs(splitPairs(pts)) : uniqRows(pts);
+          body.innerHTML = renderRows(rows, type);
+          ai.innerHTML = '<div class="ls3-ai-h">' + (type === 'def' ? 'تعريفات من ملخص الدرس' : 'محتوى عربي من ملخص الدرس') + '</div>';
           syncCount(type);
         });
       }
+    });
+  }
+  function uniqPairs(list) {
+    var seen = {};
+    return list.filter(function (p) {
+      var k = String(p.term || '').replace(/[^\u0600-\u06FFA-Za-z0-9]/g, '').slice(0, 30) + '|' +
+        String(p.def || '').replace(/[^\u0600-\u06FFA-Za-z0-9]/g, '').slice(0, 30);
+      if (seen[k]) return false; seen[k] = 1; return true;
     });
   }
 
