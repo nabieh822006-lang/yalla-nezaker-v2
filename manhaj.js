@@ -32,7 +32,7 @@
   var ST = { tab: 'manhaj', stage: 'sec', grade: 0 };
 
   function tabs() {
-    return '<div class="mj-tabs">' + [['manhaj', 'المناهج'], ['books', 'كتبي'], ['bac', 'البكالوريا']].map(function (x) {
+    return '<div class="mj-tabs">' + [['manhaj', 'المناهج'], ['books', 'كتبي']].map(function (x) {
       return '<button class="' + (ST.tab === x[0] ? 'on' : '') + '" onclick="YN.mjTab(\'' + x[0] + '\')">' + x[1] + '</button>';
     }).join('') + '</div>';
   }
@@ -43,32 +43,15 @@
 
   function home() {
     YN.go(function () {
-      var h = top('منهجي', 'اختار مرحلتك وابدأ من أول درس', null) + tabs();
+      var h = top('منهجي', 'اختار المادة وابدأ من أول درس', null) + tabs();
       h += '<div class="mj-wrap">';
       if (ST.tab === 'manhaj') {
-        h += '<div class="mj-sec"><b>اختار المرحلة</b></div>';
-        h += '<div class="mj-stages">' + STAGES.map(function (s) {
-          return '<button class="mj-stage' + (ST.stage === s.id ? ' on' : '') + '" onclick="YN.mjStage(\'' + s.id + '\')">' +
-            '<span class="mj-si">' + ic('cap', 22) + '</span><b>' + s.t + '</b><small>' + s.d + '</small></button>';
-        }).join('') + '</div>';
-        var st = STAGES.filter(function (x) { return x.id === ST.stage; })[0] || STAGES[1];
-        h += '<div class="mj-sec"><b>اختار الصف</b></div><div class="mj-grades">';
-        st.grades.forEach(function (g, n) {
-          var on = st.has && n === ST.grade;
-          h += '<button class="mj-grade' + (on ? ' on' : '') + (st.has ? '' : ' dis') + '" onclick="YN.mjGrade(' + n + ')">' + g + '</button>';
-        });
-        h += '</div>';
-        if (!st.has) {
-          h += '<div class="mj-empty">' + ic('info', 30, 1.6) + '<b>منهج المرحلة دي لسه مش متحمّل</b><small>المحتوى الموجود دلوقتي للصف الأول الثانوي.</small>' +
-            '<button class="mj-main" onclick="YN.mjStage(\'sec\')">افتح الثانوية</button></div>';
-        } else {
-          h += '<div class="mj-sec"><b>المواد</b><small>' + ad(S.length) + ' مادة</small></div>';
-          h += S.map(function (s, i) {
-            var n = 0; s.u.forEach(function (u) { n += u.l.length; });
-            return '<button class="mj-row" onclick="YN.subject(' + i + ')"><span class="mj-ri" style="background:#0F6E561A;color:#0F6E56">' + ic('book', 18) + '</span>' +
-              '<div><b dir="auto">' + esc(s.ar || s.n) + '</b><small>' + ad(s.u.length) + ' ' + pl(s.u.length, 'وحدة', 'وحدتان', 'وحدات', 'وحدة') + ' · ' + ad(n) + ' ' + pl(n, 'درس', 'درسان', 'دروس', 'درسًا') + '</small></div>' + ic('chev', 16) + '</button>';
-          }).join('');
-        }
+        h += '<div class="mj-sec"><b>المواد</b><small>' + ad(S.length) + ' مادة</small></div>';
+        h += S.map(function (s, i) {
+          var n = 0; s.u.forEach(function (u) { n += u.l.length; });
+          return '<button class="mj-row" onclick="YN.subject(' + i + ')"><span class="mj-ri" style="background:#0F6E561A;color:#0F6E56">' + ic('book', 18) + '</span>' +
+            '<div><b dir="auto">' + esc(s.ar || s.n) + '</b><small>' + cnt(s.u.length, 'وحدة', 'وحدتان', 'وحدات', 'وحدة') + ' · ' + cnt(n, 'درس', 'درسان', 'دروس', 'درسًا') + '</small></div>' + ic('chev', 16) + '</button>';
+        }).join('');
       } else if (ST.tab === 'books') {
         h += '<div class="mj-sec"><b>كتبي</b><small>الدرس كصفحة كتاب</small></div>';
         h += '<div class="mj-note">' + ic('info', 17) + '<span>صفحات الكتاب المدرسي مش متحمّلة عندنا لسه، بس كل درس متاح في وضع «الدرس كصفحة كتاب» من صفحة الدرس.</span></div>';
@@ -76,9 +59,6 @@
           return '<button class="mj-row" onclick="YN.subject(' + i + ')"><span class="mj-ri" style="background:#7B3FE41A;color:#7B3FE4">' + ic('file', 18) + '</span>' +
             '<div><b dir="auto">' + esc(s.ar || s.n) + '</b><small>افتح دروس المادة</small></div>' + ic('chev', 16) + '</button>';
         }).join('');
-      } else {
-        h += '<div class="mj-sec"><b>البكالوريا</b></div>';
-        h += '<div class="mj-empty">' + ic('star', 32, 1.6) + '<b>مسار البكالوريا لسه مش متظبط</b><small>محتاجه من جو يحدد المواد والصف المطلوب للبكالوريا.</small></div>';
       }
       h += '</div>';
       APP.innerHTML = h; window.scrollTo(0, 0);
