@@ -4,9 +4,9 @@
   var APP = document.getElementById('app'), NAV = document.getElementById('nav');
   var YN = window.YN = window.YN || {};
   var CDN = {
-    lib: 'https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js',
-    js: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js',
-    worker: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js'
+    lib: 'vendor/pdf-lib.min.js',
+    js: 'vendor/pdfjs/pdf.min.js',
+    worker: 'vendor/pdfjs/pdf.worker.min.js'
   };
 
   function esc(x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
