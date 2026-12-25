@@ -129,7 +129,7 @@
       '<div class="h2-sh">الأقسام</div>' + secGrid() +
 
       '<button class="h2-lab" onclick="YN.chemLab()"><span class="h2-labico">' + ic(I.flask, 22) + '</span>' +
-      '<span class="h2-labt"><b>Chemistry Lab</b><small>اعمل تجارب المنهج بإيدك</small></span>' + ic(I.arrow, 15) + '</button>' +
+      '<span class="h2-labt"><b>Chemistry Lab</b><small>Hands-on experiments from the curriculum</small></span>' + ic(I.arrow, 15) + '</button>' +
 
       '<div class="h2-sh">ألعاب المذاكرة</div>' +
       '<div class="h2-games">' +
