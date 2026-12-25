@@ -85,7 +85,7 @@
       '<div style="width:74px;height:74px;border-radius:22px;background:var(--nv);color:var(--gold);display:grid;place-items:center;margin:0 auto 16px">' + ic('book', 34) + '</div>' +
       '<h1 style="font-size:24px;margin-bottom:8px">ذاكر معي</h1>' +
       '<p style="font-size:13px;color:var(--mut);line-height:1.8;margin-bottom:20px">رفيقك في المذاكرة — ٩ مواد، ' + totalLessons() + ' درس، و' + VIDS.length + ' فيديو شرح</p>' +
-      '<div class="card" style="text-align:right">' +
+      '<div class="card" style="text-align:right">' + webviewNote() +
       '<button class="btn gsign" onclick="YN.googleSignIn()">' + gi + '<span id="gbtn">الدخول بحساب جوجل</span></button>' +
       '<div class="or"><i></i><span>أو بالاسم</span><i></i></div>' +
       '<b style="font-size:13.5px;display:block;margin-bottom:8px">اسمك إيه؟</b>' +
@@ -157,15 +157,45 @@
       'auth/captcha-check-failed': 'التحقق الأمني فشل — جرّب تاني',
       'auth/missing-verification-code': 'اكتب الكود اللي وصلك',
       'auth/operation-not-allowed': 'الدخول بالرسايل مش مفعّل — كلّم الدعم',
+      'auth/operation-not-supported-in-this-environment': 'الدخول بالرسايل مش مدعوم في المتصفح ده — افتح اللينك في كروم أو سفاري',
+      'auth/app-not-authorized': 'المتصفح ده مش مسموح — افتح اللينك في كروم',
+      'auth/unauthorized-domain': 'الدومين مش مسموح في فايربيز',
+      'auth/missing-phone-number': 'اكتب رقم الموبايل الأول',
+      'auth/invalid-app-credential': 'التحقق الأمني فشل — افتح اللينك في كروم وجرّب تاني',
       'auth/network-request-failed': 'النت فصل — جرّب تاني'
     };
     return m[c] || ('الدخول بالرقم مش شغال' + (c ? ' (' + c + ')' : ''));
+  }
+  function isWebview() {
+    var ua = navigator.userAgent || '';
+    return /FBAN|FBAV|FB_IAB|Instagram|Line\/|Twitter|Snapchat|Pinterest|MicroMessenger|; wv\)|WebView|GSA\/|InstinctApp/i.test(ua);
+  }
+  function openInChrome() {
+    var url = location.href.split('#')[0];
+    var ua = navigator.userAgent || '';
+    if (/Android/i.test(ua)) {
+      var rest = url.replace(/^https?:\/\//, '');
+      location.href = 'intent://' + rest + '#Intent;scheme=https;package=com.android.chrome;end';
+      return;
+    }
+    if (/iPhone|iPad|iPod/i.test(ua)) {
+      location.href = url.replace(/^https:/, 'googlechrome:');
+      return;
+    }
+    toast('افتح اللينك من كروم أو سفاري');
+  }
+  function webviewNote() {
+    if (!isWebview()) return '';
+    return '<div style="background:#FFF4C7;border:1px solid #F2D98A;border-radius:14px;padding:10px 12px;margin-bottom:12px;text-align:right">' +
+      '<b style="font-size:12.5px;display:block;margin-bottom:4px">إنت جوه متصفح تطبيق</b>' +
+      '<small style="font-size:11.5px;color:#7A6A2E;line-height:1.7;display:block">الدخول برقم الموبايل بيحتاج كروم أو سفاري. افتح اللينك فيهم وجرّب تاني.</small>' +
+      '<button class="btn gh" style="margin-top:8px" onclick="YN.openInChrome()">افتح في كروم</button></div>';
   }
   function phoneLogin() {
     NAV.innerHTML = ''; ST.screen = 'login';
     APP.innerHTML = '<div style="padding:26px 6px 0">' +
       '<button class="btn gh" style="width:auto;padding:6px 14px;margin-bottom:14px" onclick="YN.login()">رجوع</button>' +
-      '<div class="card" style="text-align:right">' +
+      '<div class="card" style="text-align:right">' + webviewNote() +
       '<b style="font-size:16px;display:block;margin-bottom:6px">الدخول برقم الموبايل</b>' +
       '<p style="font-size:12px;color:var(--mut);line-height:1.8;margin-bottom:12px">هنبعتلك كود 6 أرقام على رقمك.</p>' +
       '<input id="phnum" type="tel" inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx" value="' + esc(LS('v2_phone') || '') + '">' +
@@ -1086,7 +1116,7 @@
     try { if (YN.vidHook) YN.vidHook(document.getElementById('vp'), v); } catch (e) { }
   }
 
-  window.YN = { fitNav: fitNav, navHtml: navHtml, go: go, settings: settings, setRow: setRow, googleLink: googleLink, googleSignIn: googleSignIn, phoneLogin: phoneLogin, phoneSend: phoneSend, phoneVerify: phoneVerify, deleteAccount: deleteAccount, plans: plans, privacy: privacy, c2write: c2write, c2check: c2check, c2quiz: c2quiz, c2ans: c2ans, c2next: c2next, c2back: c2back, card2: card2, c2edit: c2edit, c2flag: c2flag, c2more2: c2more2, c2ask: c2ask, c2sheet: c2sheet, c2act: c2act, afterLogin: afterLogin, home: home, hSearch: hSearch, hAddExam: hAddExam, examClose: examClose, examAdd: examAdd, tasks: tasks, logFile: logFile, planOpen: planOpen, planClose: planClose, planAdd: planAdd, timelineCard: timelineCard, login: login, doLogin: doLogin, guest: guest, read: read, account: account, rename: rename, about: about, clearData: clearData, logout: logout, examPick: examPick, examUnits: examUnits, examStart: examStart, pickAnswer: pickAnswer, submitExam: submitExam, subjects: subjects, subject: subject, lesson: lessonScreen, finish: finish, cardScreen: cardScreen, cardStep: cardStep, flag: flag, correct: correct, studio: studio, play: play, answer: answer, card: cardScreen };
+  window.YN = { fitNav: fitNav, navHtml: navHtml, go: go, settings: settings, setRow: setRow, googleLink: googleLink, googleSignIn: googleSignIn, phoneLogin: phoneLogin, phoneSend: phoneSend, phoneVerify: phoneVerify, openInChrome: openInChrome, deleteAccount: deleteAccount, plans: plans, privacy: privacy, c2write: c2write, c2check: c2check, c2quiz: c2quiz, c2ans: c2ans, c2next: c2next, c2back: c2back, card2: card2, c2edit: c2edit, c2flag: c2flag, c2more2: c2more2, c2ask: c2ask, c2sheet: c2sheet, c2act: c2act, afterLogin: afterLogin, home: home, hSearch: hSearch, hAddExam: hAddExam, examClose: examClose, examAdd: examAdd, tasks: tasks, logFile: logFile, planOpen: planOpen, planClose: planClose, planAdd: planAdd, timelineCard: timelineCard, login: login, doLogin: doLogin, guest: guest, read: read, account: account, rename: rename, about: about, clearData: clearData, logout: logout, examPick: examPick, examUnits: examUnits, examStart: examStart, pickAnswer: pickAnswer, submitExam: submitExam, subjects: subjects, subject: subject, lesson: lessonScreen, finish: finish, cardScreen: cardScreen, cardStep: cardStep, flag: flag, correct: correct, studio: studio, play: play, answer: answer, card: cardScreen };
   if (LS('v2_user')) { home(); if (window.maybeFollow) window.maybeFollow(); } else login();
   fbWatch();
 })();
