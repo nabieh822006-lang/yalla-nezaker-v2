@@ -1,4 +1,4 @@
-/* يلا نذاكر — v2 (استنساخ كامل) */
+/* ذاكر معي — v2 (استنساخ كامل) */
 (function () {
   'use strict';
   var APP = document.getElementById('app'), NAV = document.getElementById('nav');
@@ -81,7 +81,7 @@
     var gi = '<svg viewBox="0 0 48 48" width="19" height="19"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
     APP.innerHTML = '<div style="padding:34px 6px 0;text-align:center">' +
       '<div style="width:74px;height:74px;border-radius:22px;background:var(--nv);color:var(--gold);display:grid;place-items:center;margin:0 auto 16px">' + ic('book', 34) + '</div>' +
-      '<h1 style="font-size:24px;margin-bottom:8px">يلا نذاكر</h1>' +
+      '<h1 style="font-size:24px;margin-bottom:8px">ذاكر معي</h1>' +
       '<p style="font-size:13px;color:var(--mut);line-height:1.8;margin-bottom:20px">رفيقك في المذاكرة — ٩ مواد، ' + totalLessons() + ' درس، و' + VIDS.length + ' فيديو شرح</p>' +
       '<div class="card" style="text-align:right">' +
       '<button class="btn gsign" onclick="YN.googleSignIn()">' + gi + '<span>الدخول بحساب جوجل</span></button>' +
@@ -822,11 +822,11 @@
       '<div class="accCard click" onclick="YN.rename()"><span class="accIc">' + ic('user', 16) + '</span><b>تعديل البيانات</b><small>الاسم والإيميل</small></div>' +
       '<div class="accCard click" onclick="YN.googleLink()"><span class="accIc">' + ic('lock', 16) + '</span><b>حساب جوجل</b><small>' + (LS('v2_email') ? 'مربوط' : 'مش مربوط') + '</small></div></div>';
     h += '<div class="accCard click" style="margin-top:10px" onclick="YN.go(YN.settings)"><span class="accIc">' + ic('bulb', 16) + '</span><b>الإعدادات</b><small>مذكرتك والشرح والشكل</small><span class="accChev">' + ic('chev', 15) + '</span></div>';
-    h += '<div class="accSec">عن يلا نذاكر</div>';
+    h += '<div class="accSec">عن ذاكر معي</div>';
     h += '<div class="accList">' +
       '<div class="accItem" onclick="YN.go(YN.plans)"><span class="accIc">' + ic('star', 15) + '</span><div><b>الباقات والاشتراك</b><small>النسخة المجانية والمدفوعة</small></div><span class="accChev">' + ic('chev', 15) + '</span></div>' +
       '<div class="accItem" onclick="YN.go(YN.privacy)"><span class="accIc">' + ic('lock', 15) + '</span><div><b>سياسة الخصوصية</b><small>كيف نتعامل مع بياناتك</small></div><span class="accChev">' + ic('chev', 15) + '</span></div>' +
-      '<div class="accItem" onclick="YN.go(YN.about)"><span class="accIc">' + ic('bulb', 15) + '</span><div><b>عن التطبيق</b><small>يلا نذاكر — رفيقك في المذاكرة</small></div><span class="accChev">' + ic('chev', 15) + '</span></div></div>';
+      '<div class="accItem" onclick="YN.go(YN.about)"><span class="accIc">' + ic('bulb', 15) + '</span><div><b>عن التطبيق</b><small>ذاكر معي — رفيقك في المذاكرة</small></div><span class="accChev">' + ic('chev', 15) + '</span></div></div>';
     h += '<div class="accStats"><div><b>' + doneN + '</b><small>درس خلصته</small></div><div><b>' + res.length + '</b><small>امتحان</small></div><div><b>' + pct + '%</b><small>المتوسط</small></div></div>';
     h += '<button class="btn gh" style="margin-top:14px" onclick="YN.logout()">تسجيل الخروج</button>';
     h += '<div class="accDanger"><b>منطقة الخطر</b><small>حذف الحساب نهائي — حسابك وكل بياناتك بيتمسحوا ومالهمش رجوع.</small><button onclick="YN.deleteAccount()">حذف الحساب</button></div>';
@@ -839,8 +839,8 @@
   }
   function about() {
     nav('home'); ST.screen = 'about';
-    APP.innerHTML = '<div class="hero"><span class="back" onclick="YN.go(YN.account)">' + ic('back', 14) + ' حسابي</span><h1>عن البرنامج</h1><p>يلا نذاكر</p></div>' +
-      '<div class="card"><div class="body-text" dir="auto" style="font-size:14px;line-height:2">يلا نذاكر — رفيقك في المذاكرة: شرح لكل درس، كارت تلخيص، أسئلة، فيديوهات، وامتحانات بمؤقت ومراجعة أخطاء.<br><br>' + S.length + ' مواد · ' + S.reduce(function (a, s) { return a + s.u.reduce(function (b, u) { return b + u.l.length; }, 0); }, 0) + ' درس · ' + VIDS.length + ' فيديو شرح.<br><br>النسخة: 2.0</div></div>';
+    APP.innerHTML = '<div class="hero"><span class="back" onclick="YN.go(YN.account)">' + ic('back', 14) + ' حسابي</span><h1>عن البرنامج</h1><p>ذاكر معي</p></div>' +
+      '<div class="card"><div class="body-text" dir="auto" style="font-size:14px;line-height:2">ذاكر معي — رفيقك في المذاكرة: شرح لكل درس، كارت تلخيص، أسئلة، فيديوهات، وامتحانات بمؤقت ومراجعة أخطاء.<br><br>' + S.length + ' مواد · ' + S.reduce(function (a, s) { return a + s.u.reduce(function (b, u) { return b + u.l.length; }, 0); }, 0) + ' درس · ' + VIDS.length + ' فيديو شرح.<br><br>النسخة: 2.0</div></div>';
     window.scrollTo(0, 0);
   }
   function clearData() {
