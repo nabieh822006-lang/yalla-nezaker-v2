@@ -24,7 +24,7 @@
 
   var TOOLS = [
     { id: 'sel', t: 'حدد واشرح', d: 'اشرح أي جزء من درسك', ic: 'sel', c: '#0F6E56', fn: function () { return 'YN.tSel()'; } },
-    { id: 'cover', t: 'غطّي وافكّر', d: 'غطي واحفظ واسترجع', ic: 'eye', c: '#7B3FE4', fn: function () { return 'YN.tCover()'; } },
+    { id: 'cover', t: 'غطّي وافكّر', d: 'غطي واحفظ واسترجع', ic: 'eye', c: '#071A2F', fn: function () { return 'YN.tCover()'; } },
     { id: 'words', t: 'حفظ الكلمات', d: 'كلمات ومصطلحات', ic: 'words', c: '#CF3A4E', fn: function () { return 'YN.tPick()'; } },
     { id: 'essay', t: 'التدريب على المقالي', d: 'تدريب على الأسئلة المقالية', ic: 'essay', c: '#B4552D', fn: function () { return 'YN.tPdf()'; } },
     { id: 'calc', t: 'الآلة الحاسبة العلمية', d: 'زي fx-991 بالظبط', ic: 'calc', c: '#1F6FB2', fn: function () { return 'YN.calc()'; } },
