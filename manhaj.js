@@ -21,7 +21,7 @@
   function cnt(n, one, two, few, many) {
     if (n === 1) return one + ' واحد';
     if (n === 2) return two;
-    return ad(n) + ' ' + (n <= 10 ? few : many);
+    return n + ' ' + (n <= 10 ? few : many);
   }
 
   var STAGES = [
@@ -98,7 +98,7 @@
         u.l.forEach(function (l, k) {
           var ok = d[i + '-' + j + '-' + k];
           h += '<button class="mj-row" onclick="YN.lesson(' + i + ',' + j + ',' + k + ')"><span class="mj-ri" style="background:#F2B5441A;color:#B4552D">' + ic('book', 18) + '</span>' +
-            '<div><b dir="auto">' + esc(l[0]) + '</b><small>' + cnt((l[2] || []).length, 'سؤال', 'سؤالان', 'أسئلة', 'سؤالًا') + '</small></div>' +
+            '<div><b dir="auto">' + esc(l[0]) + '</b><small>' + cnt((window.YN && YN.qCount ? YN.qCount(i, j, k) : (l[2] || []).length), 'سؤال', 'سؤالان', 'أسئلة', 'سؤالًا') + '</small></div>' +
             (ok ? '<span class="mj-ok">' + ic('check', 14, 2.6) + '</span>' : ic('chev', 16)) + '</button>';
         });
       });
