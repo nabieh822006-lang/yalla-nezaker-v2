@@ -1520,3 +1520,28 @@ body{background:#F5F9FC}
 .tr-body p{margin:0;font-size:12.5px;line-height:1.95;color:#2A3F3A;background:#fff;border-radius:10px;padding:10px}
 .tr-body p.tr-wait{color:#7A8A86}
 .tr-body p.tr-fb{background:#FFF8E8;color:#6B5312}
+
+/* ===== معمل الكيمياء ===== */
+.lb-unit{display:flex;align-items:center;justify-content:space-between;margin:16px 0 8px;direction:ltr}
+.lb-unit b{font-size:12.5px;color:#0F6E56}
+.lb-unit small{font-size:10.5px;color:#7A8A86;direction:rtl}
+.lb-list{display:flex;flex-direction:column;gap:8px}
+.lb-row{display:flex;align-items:center;gap:9px;background:#fff;border:1px solid #E7EDEA;border-radius:14px;padding:11px;font:inherit;text-align:right;cursor:pointer}
+.lb-row.on{background:#F2FAF6;border-color:#CFE9DE}
+.lb-ic{width:30px;height:30px;border-radius:10px;background:#EAF3F0;color:#0F6E56;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.lb-t{display:flex;flex-direction:column;gap:2px;min-width:0}
+.lb-t b{font-size:12.5px;color:#14302A;direction:ltr;text-align:right}
+.lb-t small{font-size:10.5px;color:#7A8A86;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb-go{margin-inline-start:auto;font-style:normal;color:#9AA8A4;font-size:18px}
+.lb-goal{display:flex;gap:7px;align-items:flex-start;background:#EAF3F0;color:#0F6E56;border-radius:12px;padding:10px;font-size:11.5px;line-height:1.8;margin:10px 0}
+.lb-card{background:#fff;border:1px solid #E7EDEA;border-radius:16px;padding:14px;margin:10px 0;display:flex;flex-direction:column;gap:8px}
+.lb-card>b{font-size:13.5px;color:#14302A;line-height:1.7}
+.lb-opts{display:flex;flex-direction:column;gap:8px}
+.lb-opt{background:#F7FBF9;border:1px solid #DCEBE4;border-radius:12px;padding:11px;font:inherit;font-size:12.5px;color:#14302A;text-align:right;cursor:pointer}
+.lb-opt:active{background:#EAF3F0}
+.lb-prog{height:6px;background:#EEF3F1;border-radius:20px;overflow:hidden;margin:12px 0}
+.lb-prog i{display:block;height:100%;background:#0F6E56;border-radius:20px}
+.lb-res{display:flex;align-items:center;gap:9px;background:#EAF3F0;border:1px solid #CFE9DE;border-radius:16px;padding:16px;margin:12px 0}
+.lb-res b{font-size:16px;color:#14302A;line-height:1.5}
+.lb-dot{width:14px;height:14px;border-radius:50%;flex:0 0 auto}
+.lb-line{font-size:12.5px;line-height:1.9;color:#2A3F3A;background:#F7FBF9;border-radius:10px;padding:9px 11px}
