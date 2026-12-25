@@ -124,6 +124,7 @@
       '<button class="h2-sec c-r" onclick="YN.govExam()"><span class="h2-sico">' + ic(I.exam, 19) + '</span><b>امتحان بتايمر</b><small>ورقة كاملة بعدّاد ودرجة</small><i class="h2-sarrow">' + ic(I.arrow, 13) + '</i></button>' +
       '<button class="h2-sec c-b" onclick="YN.autoPlan()"><span class="h2-sico">' + ic(I.plan, 19) + '</span><b>جدول بيظبط نفسه</b><small>اللي فات بيتوزع لوحده</small><i class="h2-sarrow">' + ic(I.arrow, 13) + '</i></button>' +
       '<button class="h2-sec c-p" onclick="YN.srs()"><span class="h2-sico">' + ic(I.bulb, 19) + '</span><b>مراجعة الأخطاء</b><small>السؤال الغلط يرجعلك بميعاد</small><i class="h2-sarrow">' + ic(I.arrow, 13) + '</i></button>' +
+      '<button class="h2-sec c-t" onclick="YN.conv()"><span class="h2-sico">' + ic(I.mic, 19) + '</span><b>تدريب المحادثة</b><small>English · Deutsch — اسمع ورد</small><i class="h2-sarrow">' + ic(I.arrow, 13) + '</i></button>' +
       '</div>' +
 
       '<div class="h2-sh">الأقسام</div>' + secGrid() +
