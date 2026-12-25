@@ -81,7 +81,7 @@
       ]
     },
     {
-      t: 'منشئ الملازم', ic: 'book', c: '#7B3FE4', tools: [
+      t: 'منشئ الملازم', ic: 'book', c: '#071A2F', tools: [
         { id: 'handExplain', t: 'ملزمة شرح', d: 'شرح الدرس كامل', scope: 'lesson' },
         { id: 'handSolve', t: 'ملزمة حل', d: 'الأسئلة وإجابتها', scope: 'lesson' },
         { id: 'handDrill', t: 'ملزمة تدريبات', d: 'أسئلة للتدريب', scope: 'lesson' }
@@ -174,7 +174,7 @@
       var h = shell(t.t, 'اختار الوحدة', 'YN.smTool(\'' + SM.tool + '\')');
       h += '<div class="sm-wrap">' + steps(1);
       s.u.forEach(function (u, j) {
-        h += '<button class="sm-row" onclick="YN.smUnit(' + j + ')"><span class="sm-ci" style="background:#7B3FE41A;color:#7B3FE4">' + ic('folder', 18) + '</span>' +
+        h += '<button class="sm-row" onclick="YN.smUnit(' + j + ')"><span class="sm-ci" style="background:#071A2F1A;color:#071A2F">' + ic('folder', 18) + '</span>' +
           '<div><b dir="auto">' + esc(u.n) + '</b><small>' + ad(u.l.length) + ' ' + (u.l.length === 1 ? 'درس' : (u.l.length === 2 ? 'درسان' : (u.l.length <= 10 ? 'دروس' : 'درسًا'))) + '</small></div>' + ic('chev', 16) + '</button>';
       });
       h += '</div>';
@@ -228,7 +228,7 @@
       var h = shell(t.t, 'الشكل', 'YN.smContent()');
       h += '<div class="sm-wrap">' + steps(3);
       h += '<div class="sm-sec"><b>الشكل</b><small>بص على المعاينة قبل الحفظ</small></div>';
-      h += '<div class="sm-tones">' + [['green', 'أخضر', '#0F6E56'], ['purple', 'بنفسجي', '#7B3FE4'], ['plain', 'أبيض للطبع', '#5C6B72']].map(function (x) {
+      h += '<div class="sm-tones">' + [['green', 'أخضر', '#0F6E56'], ['purple', 'بنفسجي', '#071A2F'], ['plain', 'أبيض للطبع', '#5C6B72']].map(function (x) {
         return '<button class="sm-tone' + (SM.tone === x[0] ? ' on' : '') + '" onclick="YN.smTone(\'' + x[0] + '\')"><i style="background:' + x[2] + '"></i>' + x[1] + '</button>';
       }).join('') + '</div>';
       h += '<button class="sm-main" onclick="YN.smBuild()">اعمل الملخص</button></div>';
@@ -403,7 +403,7 @@
       h += '<div class="sm-wrap">';
       if (!list.length) h += '<div class="sm-empty">' + ic('folder', 34, 1.6) + '<b>لسه مفيش ملفات</b><small>اعمل أول ملخص من القسم اللي فوق وهيظهر هنا.</small></div>';
       list.forEach(function (d) {
-        h += '<button class="sm-row" onclick="YN.smOpen(\'' + d.id + '\')"><span class="sm-ci" style="background:#7B3FE41A;color:#7B3FE4">' + ic('note', 18) + '</span>' +
+        h += '<button class="sm-row" onclick="YN.smOpen(\'' + d.id + '\')"><span class="sm-ci" style="background:#071A2F1A;color:#071A2F">' + ic('note', 18) + '</span>' +
           '<div><b dir="auto">' + esc(d.title) + '</b><small>' + esc(d.toolName) + ' · ' + new Date(d.at).toLocaleDateString('ar-EG') + '</small></div>' + ic('chev', 16) + '</button>';
       });
       h += '</div>';
