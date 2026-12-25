@@ -1,5 +1,5 @@
-/* يلا نذاكر — offline shell */
-var C = 'yn-v2-3';
+/* ذاكر معي — offline shell */
+var C = 'yn-v2-4';
 var SHELL = ['./', 'index.html', 'app.css', 'curriculum.js', 'videos.js', 'follow.js', 'app.js', 'strings.js', 'card.js', 'library.js', 'bag.js', 'tools.js', 'faheem.js', 'rooms.js', 'manifest.webmanifest',
   'vendor/pdfjs/pdf.min.js', 'vendor/pdfjs/pdf.worker.min.js', 'vendor/firebase/firebase-app-compat.js', 'vendor/firebase/firebase-auth-compat.js', 'fonts/sans-arabic.woff2', 'fonts/sans-latin.woff2'];
 self.addEventListener('install', function (e) {
