@@ -1,4 +1,4 @@
-/* يلا نذاكر — فهيم: المساعد الذكي (شات بيتحفظ) */
+/* ذاكر معي — فهيم: المساعد الذكي (شات بيتحفظ) */
 (function () {
   'use strict';
   var APP = document.getElementById('app'), NAV = document.getElementById('nav');
