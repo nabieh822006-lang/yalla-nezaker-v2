@@ -73,7 +73,7 @@
       if (d.comic.art) {
         h += '<div class="cm-art">' + d.comic.art.map(function (a, n) {
           return '<figure class="cm-fig"><img src="' + a.img + '" width="' + a.w + '" height="' + a.h + '" loading="lazy" alt="' + esc(a.cap) + '">' +
-            '<figcaption><b>' + (n + 1) + '</b>' + esc(a.cap) + '</figcaption></figure>';
+            '<figcaption><b>' + (n + 1) + '</b><span class="cm-cap"><i dir="ltr">' + esc(a.cap) + '</i>' + (a.ar ? '<em>' + esc(a.ar) + '</em>' : '') + '</span></figcaption></figure>';
         }).join('') + '</div>';
         if (d.comic.formula) h += '<div class="cm-formula" dir="ltr">' + esc(d.comic.formula) + '</div>';
       } else {
