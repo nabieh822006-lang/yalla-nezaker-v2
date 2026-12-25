@@ -13,6 +13,7 @@
   function clean(h) { return String(h == null ? '' : h).replace(/^\s+/, ''); }
   function plain(h) { return String(h == null ? '' : h).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(); }
   var IC = {
+    video: '<rect x="2.5" y="6" width="12.5" height="12" rx="3"/><path d="M15 10.5l5.5-3v9l-5.5-3"/>',
     home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V21h13V9.5"/><path d="M10 21v-6h4v6"/>',
     book: '<rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="M12 3.5v17"/><path d="M7 8h2.5M14.5 8H17M7 12h2.5M14.5 12H17"/>',
     card: '<rect x="2.5" y="5.5" width="19" height="13" rx="3"/><path d="M6.5 10h6M6.5 14h9"/>',
@@ -52,7 +53,7 @@
   function go(fn) { try { fn(); } catch (e) { toast('حصلت مشكلة'); } }
 
   /* ===== nav ===== */
-  var NAVITEMS = [['home', 'الرئيسية', 'home'], ['library', 'مكتبتي', 'card'], ['community', 'المجتمع', 'people'], ['account', 'حسابي', 'user']];
+  var NAVITEMS = [['home', 'الرئيسية', 'home'], ['library', 'مكتبتي', 'card'], ['community', 'المجتمع', 'people'], ['rooms', 'ذاكر مع الآخرين', 'video'], ['account', 'حسابي', 'user']];
   function navHtml(on) {
     if (!NAVITEMS.some(function (x) { return x[0] === on; })) on = 'home';
     return NAVITEMS.map(function (x) {
