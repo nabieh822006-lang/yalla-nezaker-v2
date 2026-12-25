@@ -279,6 +279,9 @@
     var r = EX.run, score = 0;
     r.qs.forEach(function (item, n) { if (r.ans[n] === item[1]) score++; });
     var res = JS('v2_results', []);
+    try {
+      if (YN.srsAdd) r.qs.forEach(function (item, n) { if (r.ans[n] !== item[1]) YN.srsAdd(item[0], item[1], r.ans[n] || '', r.name); });
+    } catch (e) { }
     res.push({ name: r.name, score: score, total: r.qs.length, at: Date.now() });
     LS('v2_results', JSON.stringify(res.slice(-30)));
     YN.go(function () {
