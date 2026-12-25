@@ -176,17 +176,18 @@
     } else if (SUM.lvl === 'ملخص عادي') {
       h += d.mid.map(function (p) {
         n++;
-        var ss = sents(p), head = ss[0] || p, rest = ss.slice(1).join(' ');
+        var ss = sents(p), head = ss[0] || p, rest = p.slice(head.length).trim();
+        if (!rest || rest.length < 3) rest = '';
         return '<div class="sm-sec"><span class="sm-num">' + n + '</span><div><b class="sm-h2" dir="auto">' + esc(head.slice(0, 80)) + '</b>' +
           (rest ? '<div class="sm-tx" dir="auto">' + esc(rest) + '</div>' : '') + '</div></div>';
       }).join('');
       d.memo.slice(0, 2).forEach(function (m) { h += memoBox(m); });
     } else {
       d.full.forEach(function (p, idx) {
-        var ss = sents(p);
+        var ss = sents(p), head = (ss[0] || p).slice(0, 90);
         n++;
-        h += '<div class="sm-fp"><div class="sm-fh"><span class="sm-num">' + n + '</span><b dir="auto">' + esc((ss[0] || p).slice(0, 90)) + '</b></div>';
-        var rest = ss.slice(1).join(' ') || p;
+        h += '<div class="sm-fp"><div class="sm-fh"><span class="sm-num">' + n + '</span><b dir="auto">' + esc(head) + '</b></div>';
+        var rest = p.slice(head.length).trim() || p;
         h += '<p dir="auto">' + esc(rest) + '</p></div>';
         if (d.memo[idx]) h += memoBox(d.memo[idx]);
       });
