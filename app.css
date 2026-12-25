@@ -1452,3 +1452,59 @@ body{background:#F5F9FC}
 .sm-sec{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid #E7EDEA;border-radius:14px;padding:12px;margin-bottom:9px}
 .sm-h2{display:block;font-size:13.5px;color:#0F6E56;margin-bottom:4px;line-height:1.6}
 .sm-sec .sm-tx{font-size:12.5px;line-height:1.9;color:#2A3F3A}
+
+/* ===== تقرير ولي الأمر ===== */
+.pr-hero{background:linear-gradient(135deg,#0F6E56,#0B5344);color:#fff;border-radius:18px;padding:16px;margin:12px 0;display:flex;flex-direction:column;gap:2px}
+.pr-hero small{font-size:11px;opacity:.85}
+.pr-hero>b{font-size:26px;line-height:1.25}
+.pr-hero>span{font-size:11.5px;opacity:.85}
+.pr-hero-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;background:rgba(255,255,255,.12);border-radius:14px;padding:10px}
+.pr-hero-row div{display:flex;flex-direction:column;align-items:center;gap:2px}
+.pr-hero-row b{font-size:16px}
+.pr-hero-row small{font-size:10px;opacity:.85}
+.pr-list{display:flex;flex-direction:column;gap:9px;margin:10px 0}
+.pr-row{background:#fff;border:1px solid #E7EDEA;border-radius:14px;padding:12px}
+.pr-row.pr-today{border-color:#0F6E56;box-shadow:0 0 0 2px #EAF3F0}
+.pr-r-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.pr-r-top b{font-size:13px;color:#14302A}
+.pr-r-top small{font-size:10.5px;color:#7A8A86;flex:0 0 auto}
+.pr-bar{height:7px;background:#EEF3F1;border-radius:20px;overflow:hidden}
+.pr-bar i{display:block;height:100%;background:#0F6E56;border-radius:20px}
+.pr-r-bot{display:flex;justify-content:space-between;margin-top:5px;font-size:10.5px;color:#7A8A86}
+.pr-ok{color:#0F6E56;font-weight:700}
+.pr-weak{color:#CF3A4E;font-weight:700}
+.pr-na{color:#9AA8A4}
+.pr-card{background:#fff;border:1px solid #E7EDEA;border-radius:16px;padding:14px;margin:12px 0;display:flex;flex-direction:column;gap:8px}
+.pr-card>b{font-size:13.5px;color:#14302A}
+.pr-card>small{font-size:11px;color:#7A8A86;line-height:1.7}
+.pr-in{border:1px solid #E7EDEA;border-radius:12px;padding:11px;font:inherit;background:#FAFCFB;direction:ltr;text-align:left}
+.pr-btn{background:#0F6E56;color:#fff;border:0;border-radius:13px;padding:12px;font:inherit;font-weight:700;display:flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;margin-top:6px}
+.pr-btn.ghost{background:#EAF3F0;color:#0F6E56}
+.pr-seg{display:flex;gap:8px;margin:8px 0 14px}
+.pr-seg button{flex:1;background:#fff;border:1px solid #E7EDEA;border-radius:12px;padding:10px;font:inherit;font-size:12px;color:#3F5350;cursor:pointer}
+.pr-seg button.on{background:#0F6E56;color:#fff;border-color:#0F6E56}
+.pr-pre{white-space:pre-wrap;font:inherit;font-size:12.5px;line-height:1.9;margin:0;color:#2A3F3A}
+/* ===== امتحان بتايمر ===== */
+.gv-note{display:flex;gap:7px;align-items:flex-start;background:#FFF8E8;border:1px solid #F2DFB4;color:#7A5B12;border-radius:12px;padding:10px;font-size:11.5px;line-height:1.8;margin:10px 0}
+.gv-pick{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:10px 0}
+.gv-sub{background:#fff;border:1px solid #E7EDEA;border-radius:14px;padding:12px;text-align:right;font:inherit;cursor:pointer;display:flex;flex-direction:column;gap:2px}
+.gv-sub b{font-size:12.5px;color:#14302A}
+.gv-sub small{font-size:10.5px;color:#7A8A86}
+.gv-time{display:flex;gap:8px;margin:10px 0}
+.gv-time button{flex:1;background:#fff;border:1px solid #E7EDEA;border-radius:12px;padding:10px;font:inherit;font-size:12px;color:#3F5350;cursor:pointer}
+.gv-time button.on{background:#0F6E56;color:#fff;border-color:#0F6E56}
+.gv-clock{font-size:12.5px;font-weight:700;color:#CF3A4E;background:#FDECEF;border-radius:10px;padding:5px 9px;direction:ltr}
+/* ===== سؤال في الفيديو ===== */
+.vq-sheet{max-width:420px}
+.vq-t{display:block;font-size:14px;color:#0F6E56;margin-bottom:6px}
+.vq-q{font-size:13.5px;line-height:1.8;color:#14302A;margin:0 0 10px}
+.vq-opts{display:flex;flex-direction:column;gap:8px}
+.vq-opt{background:#fff;border:1px solid #E7EDEA;border-radius:12px;padding:11px;font:inherit;font-size:12.5px;text-align:right;cursor:pointer}
+.vq-opt.yes{background:#E7F4EF;border-color:#0F6E56;color:#0F6E56;font-weight:700}
+.vq-opt.no{background:#FDECEF;border-color:#CF3A4E;color:#CF3A4E}
+/* ===== جدول المذاكرة ===== */
+.pl-item{display:flex;align-items:center;gap:7px;padding:7px 0;border-top:1px dashed #EEF3F1}
+.pl-dot{width:6px;height:6px;border-radius:50%;background:#0F6E56;flex:0 0 auto}
+.pl-item b{font-size:12px;color:#14302A;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl-item small{font-size:10px;color:#7A8A86;flex:0 0 auto}
+.pl-go{margin-inline-start:auto;background:#EAF3F0;color:#0F6E56;border:0;border-radius:9px;padding:5px 10px;font:inherit;font-size:11px;font-weight:600;cursor:pointer}
