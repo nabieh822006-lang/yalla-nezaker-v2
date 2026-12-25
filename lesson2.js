@@ -165,12 +165,21 @@
     }).join('') + '</div>';
     h += '<div class="sm-body">';
     var n = 0;
+    var PG = (window.PG || {})[i + '-' + j + '-' + k] || [];
+    var zub = (d.mid && d.mid[0]) || (d.bulb && d.bulb[0]) || '';
+    if (zub) h += '<div class="sm-zubda"><div class="sm-zub-h">' + ic('bulb', 13) + ' الزبدة</div><p dir="auto">' + esc(zub.slice(0, 300)) + '</p></div>';
+    if (PG.length) h += '<div class="sm-pgs">' + PG.slice(0, 14).map(function (pg) { return '<span class="sm-pg">ص ' + esc(pg) + '</span>'; }).join('') + '</div>';
     if (SUM.lvl === 'بسولة') {
       h += '<div class="sm-intro">الدرس في ' + d.bulb.length + ' نقط بس.</div>';
       h += d.bulb.filter(function (x) { return x.length > 22; }).map(function (p) { n++; return point(n, p); }).join('');
       if (d.memo.length) h += memoBox(d.memo[0]);
     } else if (SUM.lvl === 'ملخص عادي') {
-      h += d.mid.map(function (p) { n++; return point(n, p); }).join('');
+      h += d.mid.map(function (p) {
+        n++;
+        var ss = sents(p), head = ss[0] || p, rest = ss.slice(1).join(' ');
+        return '<div class="sm-sec"><span class="sm-num">' + n + '</span><div><b class="sm-h2" dir="auto">' + esc(head.slice(0, 80)) + '</b>' +
+          (rest ? '<div class="sm-tx" dir="auto">' + esc(rest) + '</div>' : '') + '</div></div>';
+      }).join('');
       d.memo.slice(0, 2).forEach(function (m) { h += memoBox(m); });
     } else {
       d.full.forEach(function (p, idx) {
