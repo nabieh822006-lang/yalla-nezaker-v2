@@ -197,7 +197,15 @@
       if (bs) { bs.disabled = false; bs.textContent = 'ابعتلي الكود'; }
       return toast(phoneErr(e) + ' — جرّب تحدّث الصفحة');
     }
+    var settled = false;
+    setTimeout(function () {
+      if (settled) return;
+      settled = true;
+      if (bs) { bs.disabled = false; bs.textContent = 'ابعتلي الكود'; }
+      toast('مش قادر أبعت الكود دلوقتي — اتأكد من النت وجرّب تاني');
+    }, 25000);
     sendP.then(function (r) {
+      settled = true;
       phConf = r; phPhone = ph;
       if (bs) { bs.disabled = false; bs.textContent = 'ابعتلي الكود'; }
       var bx = document.getElementById('phcodebox'); if (bx) bx.style.display = 'block';
