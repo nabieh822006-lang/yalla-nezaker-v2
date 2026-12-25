@@ -149,7 +149,7 @@
       h += '<div class="calc-body"><div class="calc-dev">';
       h += '<div class="calc-brand"><span>ذاكر معي</span><span class="calc-model">fx-991</span></div>';
       h += '<div class="calc-lcd"><div class="calc-flags">' + flags() + '</div>' +
-        '<div class="calc-expr" dir="ltr">' + (esc(C.expr) || '&nbsp;') + '</div>' +
+        '<div class="calc-expr" dir="ltr">' + esc(C.expr) + '</div>' +
         '<div class="calc-res" dir="ltr" id="calcRes">0</div></div>';
       h += '<div class="calc-keys">' + keysHtml() + '</div>';
       h += '</div>';
@@ -186,7 +186,7 @@
     return out;
   }
   function refresh() {
-    var e = document.querySelector('.calc-expr'); if (e) e.innerHTML = esc(C.expr) || '&nbsp;';
+    var e = document.querySelector('.calc-expr'); if (e) e.innerHTML = esc(C.expr);
     var f = document.querySelector('.calc-flags');
     if (f) f.innerHTML = flags();
   }
@@ -233,6 +233,15 @@
   YN.calcRcl = function () { C.expr += fmt(C.mem); refresh(); };
 
 
+  /* ---------- تنظيف ماركداون الردود ---------- */
+  function md(t) {
+    var out = esc(t);
+    out = out.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    out = out.replace(/^#{1,4}\s*/gm, '');
+    out = out.replace(/\*\s/g, '• ');
+    return out;
+  }
+
   /* ---------- أداة محادثة (ترجمة/قاموس) ---------- */
   function chatTool(title, instruction, ph, storeKey, note) {
     var hist = JS(storeKey, []);
@@ -243,7 +252,7 @@
         '<button class="ct-go" onclick="YN.ctRun(\'' + esc(title) + '\',\'' + esc(instruction).replace(/'/g, "\\'") + '\',\'' + storeKey + '\')">نفّذ</button></div>';
       if (note) h += '<div class="ct-note">' + esc(note) + '</div>';
       h += '<div id="ctOut">' + (hist.length ? hist.map(function (x) {
-        return '<div class="ct-card"><b dir="auto">' + esc(x.q) + '</b><p dir="auto">' + esc(x.a) + '</p></div>';
+        return '<div class="ct-card"><b dir="auto">' + esc(x.q) + '</b><p dir="auto">' + md(x.a) + '</p></div>';
       }).join('') : '<div class="mj-empty">' + ic('translate', 30, 1.6) + '<b>لسه مفيش نتايج</b><small>اكتب فوق واضغط نفّذ.</small></div>') + '</div>';
       h += '</div>';
       APP.innerHTML = h; window.scrollTo(0, 0);
@@ -273,7 +282,7 @@
       LS(storeKey, JSON.stringify(hist));
       var box = document.getElementById('ctOut');
       if (box) box.innerHTML = hist.map(function (y) {
-        return '<div class="ct-card"><b dir="auto">' + esc(y.q) + '</b><p dir="auto">' + esc(y.a) + '</p></div>';
+        return '<div class="ct-card"><b dir="auto">' + esc(y.q) + '</b><p dir="auto">' + md(y.a) + '</p></div>';
       }).join('');
     }
   };
