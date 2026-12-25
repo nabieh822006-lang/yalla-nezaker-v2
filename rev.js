@@ -22,7 +22,12 @@
     return '<div class="tl-hdr"><button class="tl-back" onclick="' + (back || 'YN.go(YN.home)') + '">' + ic('back', 17) + '</button><b>' + esc(t) + '</b><span style="width:34px"></span></div>' +
       '<div class="tlw-wrap"><p class="tlw-sub">' + esc(s2) + '</p>';
   }
-  function plain(h) { var d = document.createElement('div'); d.innerHTML = String(h || ''); return (d.textContent || '').replace(/\s+/g, ' ').trim(); }
+  function plain(h) {
+    var d = document.createElement('div'); d.innerHTML = String(h || '');
+    var t = (d.textContent || '');
+    t = t.replace(/[\u{1F1E6}-\u{1F1FF}]{2}/gu, '').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, '');
+    return t.replace(/\s+/g, ' ').trim();
+  }
 
   /* كل الدروس اللي عندها ملخص عربي */
   function items() {
@@ -218,7 +223,7 @@
       h += '<div class="lb-box"><label>الطول L: <b id="lbL">1.0</b> م</label><input id="lbLs" type="range" min="0.2" max="2" step="0.05" value="1" oninput="YN.labCalc()">' +
         '<label>الجذب g: <b id="lbG">9.8</b> م/ث²</label><input id="lbGs" type="range" min="1.6" max="24" step="0.1" value="9.8" oninput="YN.labCalc()">' +
         '<div class="lb-out"><b id="lbT">2.01</b><small>الزمن الدوري T (ثانية)</small><i id="lbF">0.50 هرتز</i></div>' +
-        '<p class="lb-note">جرّب g = 1.6 (القمر) و 24 (المشتري) وشوف الفرق.</p></div></div>';
+        '<p class="lb-note">جرّب الجذب 1.6 بتاع القمر، أو 24 بتاع المشتري، وشوف الفرق.</p></div></div>';
       APP.innerHTML = h; YN.labCalc(); window.scrollTo(0, 0);
     });
   };
@@ -248,9 +253,9 @@
   YN.labPH = function () {
     YN.go(function () {
       var h = top('معايرة حمض وقاعدة', 'زوّد القاعدة نقطة نقطة وشوف الـpH ولون الكاشف.', 'YN.lab()');
-      h += '<div class="lb-box"><label>حجم القاعدة المضاف: <b id="lbMl">0</b> مل</label><input id="lbMls" type="range" min="0" max="40" step="1" value="0" oninput="YN.labPHCalc()">' +
+      h += '<div class="lb-box"><label>حجم القاعدة المضاف: <b id="lbMl">0</b> ملليلتر</label><input id="lbMls" type="range" min="0" max="40" step="1" value="0" oninput="YN.labPHCalc()">' +
         '<div class="lb-out" id="lbPhOut"><b id="lbPh">1.0</b><small>الـ pH</small><i id="lbCol">أحمر</i></div>' +
-        '<p class="lb-note">نقطة التعادل عند 20 مل تقريبًا.</p></div></div>';
+        '<p class="lb-note">نقطة التعادل عند 20 ملليلتر تقريبًا.</p></div></div>';
       APP.innerHTML = h; YN.labPHCalc(); window.scrollTo(0, 0);
     });
   };
