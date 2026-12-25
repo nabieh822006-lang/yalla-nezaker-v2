@@ -264,7 +264,7 @@
     if (ml < 18) { ph = 1 + ml * 0.12; col = 'أحمر'; bg = '#E5484D'; }
     else if (ml < 20) { ph = 4 + (ml - 18) * 1.4; col = 'برتقالي'; bg = '#F2B544'; }
     else if (ml < 22) { ph = 7; col = 'أخضر (نقطة التعادل)'; bg = '#0F6E56'; }
-    else { ph = Math.min(13, 8 + (ml - 22) * 0.35); col = 'أزرق بنفسجي'; bg = '#7B3FE4'; }
+    else { ph = Math.min(13, 8 + (ml - 22) * 0.35); col = 'أزرق بنفسجي'; bg = '#071A2F'; }
     document.getElementById('lbMl').textContent = ml;
     document.getElementById('lbPh').textContent = ph.toFixed(1);
     document.getElementById('lbCol').textContent = col;
