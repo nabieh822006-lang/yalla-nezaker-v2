@@ -141,7 +141,7 @@
       '<div class="h2-sh">خططي</div>' +
       '<div class="h2-plan">' + [
         ['رفيق المذاكرة', 'YN.faheem()'], ['جدول مذاكرة', 'YN.planOpen()'],
-        ['ورقة اليوم', 'YN.go(YN.tasks)'], ['عداد الامتحانات', 'YN.examsScreen()'],
+        ['ورقة اليوم', 'YN.go(YN.tasks)'], ['عداد الامتحانات', 'YN.examsScreen()'], ['ليلة الامتحان', 'YN.nightScreen()'], ['عاداتي', 'YN.habitsScreen()'],
         ['ملاحظاتي', 'YN.go(YN.tasks)'], ['خطة المراجعة', 'YN.go(YN.subjects)'],
         ['المتصدرين', 'YN.h2Board()'], ['دفعاتي', 'YN.rooms()']
       ].map(function (x) {
