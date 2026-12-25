@@ -1,4 +1,4 @@
-/* يلا نذاكر — تاب الأدوات: حدد واشرح · غطي وافكر · حفظ الكلمات · التدريب على المقالي */
+/* ذاكر معي — تاب الأدوات: حدد واشرح · غطي وافكر · حفظ الكلمات · التدريب على المقالي */
 (function () {
   'use strict';
   var APP = document.getElementById('app'), NAV = document.getElementById('nav');
