@@ -9,7 +9,7 @@
     var FBC = { apiKey: 'AIzaSyBU-yVhdMtaXyos7CqLsp30CWb3JODPIZI', authDomain: 'yalla-nezaker.firebaseapp.com', projectId: 'yalla-nezaker' };
     var KEYS = ['v2_done', 'v2_results', 'v2_plan', 'v2_exams', 'v2_notes', 'v2_flags', 'v2_chal', 'v2_cardflags', 'v2_set', 'v2_last'];
     var MAX_BYTES = 700000;
-    var db = null, auth = null, uid = null, pushT = null, busy = false, lastOk = 0, gateEl = null, started = false;
+    var db = null, auth = null, uid = null, pushT = null, busy = false, lastOk = 0, gateEl = null, started = false, dirty = false, busyAt = 0;
 
     function LS(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
     function JS(k, d) { try { var v = JSON.parse(LS(k) || 'null'); return v == null ? d : v; } catch (e) { return d; } }
@@ -125,17 +125,20 @@
         var arr = Object.keys(st).map(function (k) { return [k, String(st[k].v).length]; }).sort(function (a, b) { return b[1] - a[1]; });
         for (var i = 0; i < arr.length && total > MAX_BYTES; i++) { total -= arr[i][1]; delete st[arr[i][0]]; }
       }
-      busy = true;
+      busy = true; busyAt = Date.now(); dirty = false;
+      /* لو الرفع اتعلق (نت واقع أو تاب تاني ماسك الاتصال) منسيبش busy عالق */
+      setTimeout(function () { if (busy && Date.now() - busyAt > 12000) { busy = false; dirty = true; } }, 13000);
       progRef().set({ st: st, xp: xp(), done: Object.keys(doneMap()), updatedAt: Date.now(), at: Date.now() }, { merge: true })
         .then(function () {
           lastOk = Date.now(); busy = false;
           return userRef().update({ doneCount: countForDoc(), lastSeen: srv(), updatedAt: Date.now() }).catch(function () { });
         })
-        .catch(function () { busy = false; });
+        .catch(function () { busy = false; dirty = true; });
     }
     function beat() {
       if (!db || !uid || !auth || !auth.currentUser) return;
       userRef().update({ lastSeen: srv(), doneCount: countForDoc(), updatedAt: Date.now() }).catch(function () { });
+      if (dirty) push();
     }
     function schedule() { clearTimeout(pushT); pushT = setTimeout(push, 4000); }
 
@@ -145,7 +148,7 @@
       var set = localStorage.setItem.bind(localStorage);
       localStorage.setItem = function (k, v) {
         set(k, v);
-        if (KEYS.indexOf(k) >= 0) { setTs(k, Date.now()); schedule(); }
+        if (KEYS.indexOf(k) >= 0) { setTs(k, Date.now()); dirty = true; schedule(); }
       };
       localStorage.__ynHooked = true;
       window.addEventListener('pagehide', function () { if (uid) push(); });
