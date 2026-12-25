@@ -325,6 +325,15 @@
       h += '<div class="sm-wrap">';
       if (isNew) h += '<div class="sm-ok">' + ic('check', 17) + '<span>اتحفظ في «ملخصاتي وملازمي».</span></div>';
       h += '<div class="sm-doc ' + tone + '"><div class="sm-doc-h"><b dir="auto">' + esc(doc.title) + '</b><small>' + ad(doc.blocks.length) + ' قسم · ' + new Date(doc.at).toLocaleDateString('ar-EG') + '</small></div>';
+      if (doc.ai && doc.ai !== 'err' && doc.ai !== 'loading') {
+        h += '<div class="sm-ai"><div class="sm-ai-h">' + ic('spark', 16) + '<b dir="auto">' + esc(doc.ai.title || 'ملخص بالذكاء الاصطناعي') + '</b></div>' +
+          '<ul>' + doc.ai.points.map(function (x) { return '<li dir="auto">' + esc(x) + '</li>'; }).join('') + '</ul>' +
+          '<small>متولّد من نص الدرس، راجعه قبل ما تعتمد عليه.</small></div>';
+      } else if (doc.ai === 'loading') {
+        h += '<div class="sm-ai loading">' + ic('spark', 16) + '<span>بيجهز ملخص بالذكاء الاصطناعي…</span></div>';
+      } else if (doc.ai === 'err') {
+        h += '<div class="sm-ai err">' + ic('spark', 16) + '<span>ملخص الـAI مش راضي يرد دلوقتي، الملخص تحت جاهز من نص الدرس.</span></div>';
+      }
       doc.blocks.forEach(function (b) {
         if (b.k === 'h') h += '<h4 dir="auto">' + esc(b.t) + '</h4>';
         else if (b.k === 'p') h += '<p dir="auto">' + esc(b.t) + '</p>';
@@ -337,6 +346,7 @@
       h += '<button class="sm-ghost sm-wide" onclick="YN.smDel(\'' + doc.id + '\')">امسح الملخص ده</button>';
       h += '</div>';
       APP.innerHTML = h; window.scrollTo(0, 0);
+      if (AI_TOOLS[doc.tool] && doc.ai === undefined) aiSummarize(doc);
     });
   }
 
@@ -354,6 +364,51 @@
       APP.innerHTML = h; window.scrollTo(0, 0);
     });
   }
+
+
+  /* ---------- ملخص بالذكاء الاصطناعي (worker) ---------- */
+  var AI_URL = 'https://yalla-nezaker-ai.yousefsayed1422011.workers.dev';
+  var AI_TOOLS = { sumLesson: 1, sumUnit: 1, sumSubject: 1, revBrief: 1, revNight: 1, revFold: 1 };
+  function aiText(doc) {
+    var i = doc.i, j = doc.j, k = doc.k;
+    try {
+      if (k != null) return S[i].u[j].l[k][0] + '\n' + paras(S[i].u[j].l[k][1]).join('\n');
+      if (j != null) {
+        var out = [S[i].u[j].n];
+        S[i].u[j].l.forEach(function (l) { out.push(l[0]); out.push(paras(l[1]).join(' ')); });
+        return out.join('\n');
+      }
+      var o2 = [S[i].ar || S[i].n];
+      S[i].u.forEach(function (u) { o2.push(u.n); u.l.forEach(function (l) { o2.push(l[0]); }); });
+      return o2.join('\n');
+    } catch (e) { return ''; }
+  }
+  function aiSummarize(doc) {
+    var txt = aiText(doc).slice(0, 7000);
+    if (!txt) { doc.ai = 'err'; save(doc); return; }
+    doc.ai = 'loading'; save(doc);
+    var xhr = new XMLHttpRequest();
+    xhr.open('POST', AI_URL, true);
+    xhr.setRequestHeader('Content-Type', 'application/json');
+    xhr.timeout = 45000;
+    xhr.onload = function () {
+      try {
+        var r = JSON.parse(xhr.responseText);
+        var sm = r && r.data && r.data.summary;
+        if (r.ok && sm && sm.points && sm.points.length) {
+          doc.ai = { title: sm.title || '', points: sm.points.slice(0, 12) };
+        } else { doc.ai = 'err'; }
+      } catch (e) { doc.ai = 'err'; }
+      save(doc); redraw(doc);
+    };
+    xhr.onerror = xhr.ontimeout = function () { doc.ai = 'err'; save(doc); redraw(doc); };
+    xhr.send(JSON.stringify({ text: txt }));
+  }
+  function save(doc) {
+    var list = JS('v2_docs', []).map(function (x) { return x.id === doc.id ? doc : x; });
+    LS('v2_docs', JSON.stringify(list));
+  }
+  function redraw(doc) { view(doc, false); }
 
   /* ---------- تصدير ---------- */
   YN.summaries = hub;
