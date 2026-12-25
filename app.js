@@ -164,7 +164,10 @@
       'auth/invalid-app-credential': 'التحقق الأمني فشل — افتح اللينك في كروم وجرّب تاني',
       'auth/network-request-failed': 'النت فصل — جرّب تاني'
     };
-    return m[c] || ('الدخول بالرقم مش شغال' + (c ? ' (' + c + ')' : ''));
+    var extra = c ? (' [' + c + ']') : ' [بدون كود]';
+    var msg = (e && e.message) ? (' — ' + String(e.message).slice(0, 90)) : '';
+    try { console.error('[phone-auth]', c || '(no code)', (e && e.message) || '', e); } catch (x) { }
+    return (m[c] || 'الدخول بالرقم مش شغال') + extra + msg;
   }
   function isWebview() {
     var ua = navigator.userAgent || '';
@@ -205,7 +208,8 @@
       '<input id="phcode" type="tel" inputmode="numeric" dir="ltr" maxlength="6" placeholder="000000">' +
       '<button class="btn" id="phverify" style="margin-top:12px" onclick="YN.phoneVerify()">تأكيد الكود</button>' +
       '<button class="btn gh" style="margin-top:8px" onclick="YN.phoneSend()">مش وصلني — ابعت تاني</button></div></div>' +
-      '<p style="font-size:11.5px;color:var(--mut);margin-top:14px;line-height:1.7">بنستخدم رقمك للدخول بس، وبيتحفظ في حسابك.</p></div>';
+      '<p style="font-size:11.5px;color:var(--mut);margin-top:14px;line-height:1.7">بنستخدم رقمك للدخول بس، وبيتحفظ في حسابك.</p>' +
+      '<div id="phdbg" style="font-size:10.5px;color:#B4384A;margin-top:10px;line-height:1.6;word-break:break-word"></div></div>';
     try {
       var a = fbReady(); if (!a) return;
       if (!document.getElementById('recaptcha')) { var d = document.createElement('div'); d.id = 'recaptcha'; document.body.appendChild(d); }
@@ -244,7 +248,9 @@
     }).catch(function (e) {
       if (bs) { bs.disabled = false; bs.textContent = 'ابعتلي الكود'; }
       try { if (phRecap) { phRecap.reset(); } } catch (x) { }
-      toast(phoneErr(e));
+      var _t = phoneErr(e);
+      var _d = document.getElementById('phdbg'); if (_d) _d.textContent = _t;
+      toast(_t);
     });
   }
   function phoneVerify() {
@@ -261,7 +267,9 @@
       afterLogin(); toast('أهلاً ' + (LS('v2_user') || '') + ' ✓');
     }).catch(function (e) {
       if (bv) { bv.disabled = false; bv.textContent = 'تأكيد الكود'; }
-      toast(phoneErr(e));
+      var _t2 = phoneErr(e);
+      var _d2 = document.getElementById('phdbg'); if (_d2) _d2.textContent = _t2;
+      toast(_t2);
     });
   }
 
