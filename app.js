@@ -1196,9 +1196,9 @@
       '<div class="b3acts"><button class="btn gh" onclick="YN.b3peel()">شيل طبقة</button>' +
       '<button class="btn gh" onclick="YN.b3reset()">رجّع الزاوية</button></div>' +
       '<div class="card" style="margin-top:12px"><b style="font-size:13px">إيه اللي بتشوفه؟</b>' +
-      '<div class="b3legend"><span><i style="background:#B4532F"></i>كرسي طولي (Stretcher) — الطوبة بالطول</span>' +
-      '<span><i style="background:#9C4526"></i>كرسي عرضي (Header) — الطوبة بالعرض</span>' +
-      '<span><i style="background:#E8E2D6"></i>طبقة المونة (Mortar bed)</span></div></div>';
+      '<div class="b3legend"><span><i style="background:#B4532F"></i>الطوبة بالطول — كرسي طولي <span class="ltr" dir="ltr">Stretcher</span></span>' +
+      '<span><i style="background:#9C4526"></i>الطوبة بالعرض — كرسي عرضي <span class="ltr" dir="ltr">Header</span></span>' +
+      '<span><i style="background:#E8E2D6"></i>طبقة المونة بين الطوب <span class="ltr" dir="ltr">Mortar bed</span></span></div></div>';
     APP.innerHTML = h;
     setTimeout(function () { if (window.BRICK3D) BRICK3D.mount('b3stage', 'english'); }, 60);
   }
