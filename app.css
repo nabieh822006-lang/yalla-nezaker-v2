@@ -1442,3 +1442,13 @@ body{background:#F5F9FC}
 .lb-out i{font-style:normal;font-size:11.5px;color:#3F5350;margin-top:2px}
 .lb-note{font-size:11px;color:#7A8A86;margin:4px 0 0;line-height:1.7}
 @media(min-width:700px){.rv-grid{grid-template-columns:repeat(3,1fr)}}
+
+/* ملخصي: الزبدة + شرائح الصفحات + عناوين الأقسام */
+.sm-zubda{background:linear-gradient(135deg,#0F6E56,#0B5344);color:#fff;border-radius:16px;padding:13px 14px;margin:10px 0 12px}
+.sm-zub-h{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;opacity:.9;margin-bottom:6px}
+.sm-zubda p{margin:0;font-size:13.5px;line-height:1.85;color:#EAF5F0}
+.sm-pgs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;margin-bottom:6px}
+.sm-pg{flex:0 0 auto;background:#EEF3F1;color:#3F5350;border-radius:20px;padding:4px 10px;font-size:11px;white-space:nowrap}
+.sm-sec{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid #E7EDEA;border-radius:14px;padding:12px;margin-bottom:9px}
+.sm-h2{display:block;font-size:13.5px;color:#0F6E56;margin-bottom:4px;line-height:1.6}
+.sm-sec .sm-tx{font-size:12.5px;line-height:1.9;color:#2A3F3A}
