@@ -168,7 +168,7 @@
   function keysHtml() {
     return [
       k('SHIFT', 'sm', 'YN.calcShift()'), k('ALPHA', 'sm', 'YN.calcAlpha()'), k('MODE', 'sm', 'YN.calcDeg()'), k('AC', 'sm red', 'YN.calcAC()'), k('DEL', 'sm red', 'YN.calcDel()'),
-      k('x²', 'fn', 'YN.calcIns(\'^\')', 'SHIFT √'), k('x^', 'fn', 'YN.calcIns(\'^\')'), k('√', 'fn', 'YN.calcIns(\'√(\')'), k('log', 'fn', 'YN.calcIns(\'log(\')'), k('ln', 'fn', 'YN.calcIns(\'ln(\')'),
+      k('x²', 'fn', 'YN.calcIns(\'^\')'), k('x^', 'fn', 'YN.calcIns(\'^\')'), k('√', 'fn', 'YN.calcIns(\'√(\')'), k('log', 'fn', 'YN.calcIns(\'log(\')'), k('ln', 'fn', 'YN.calcIns(\'ln(\')'),
       k('sin', 'fn', 'YN.calcIns(\'sin(\')'), k('cos', 'fn', 'YN.calcIns(\'cos(\')'), k('tan', 'fn', 'YN.calcIns(\'tan(\')'), k('(', 'op', 'YN.calcIns(\'(\')'), k(')', 'op', 'YN.calcIns(\')\')'),
       k('a b/c', 'fn', 'YN.calcIns(\'/\')'), k('×10^x', 'fn', 'YN.calcIns(\'×10^\')'), k('π', 'fn', 'YN.calcIns(\'π\')'), k('e', 'fn', 'YN.calcIns(\'e\')'), k('%', 'op', 'YN.calcIns(\'%\')'),
       k('7', 'num', 'YN.calcIns(\'7\')'), k('8', 'num', 'YN.calcIns(\'8\')'), k('9', 'num', 'YN.calcIns(\'9\')'), k('÷', 'op', 'YN.calcIns(\'/\')'), k('M+', 'sm', 'YN.calcMPlus()'),
@@ -234,13 +234,14 @@
 
 
   /* ---------- أداة محادثة (ترجمة/قاموس) ---------- */
-  function chatTool(title, instruction, ph, storeKey) {
+  function chatTool(title, instruction, ph, storeKey, note) {
     var hist = JS(storeKey, []);
     YN.go(function () {
       var h = '<div class="tl-hdr"><button class="tl-back" onclick="YN.tools()">' + ic('back', 17) + '</button><b>' + title + '</b><span style="width:34px"></span></div>';
       h += '<div class="tlw-wrap">';
       h += '<div class="ct-box"><textarea id="ctIn" placeholder="' + esc(ph) + '"></textarea>' +
         '<button class="ct-go" onclick="YN.ctRun(\'' + esc(title) + '\',\'' + esc(instruction).replace(/'/g, "\\'") + '\',\'' + storeKey + '\')">نفّذ</button></div>';
+      if (note) h += '<div class="ct-note">' + esc(note) + '</div>';
       h += '<div id="ctOut">' + (hist.length ? hist.map(function (x) {
         return '<div class="ct-card"><b dir="auto">' + esc(x.q) + '</b><p dir="auto">' + esc(x.a) + '</p></div>';
       }).join('') : '<div class="mj-empty">' + ic('translate', 30, 1.6) + '<b>لسه مفيش نتايج</b><small>اكتب فوق واضغط نفّذ.</small></div>') + '</div>';
@@ -290,7 +291,9 @@
   }
   YN.tlTranslate = function () { chatTool('الترجمة', 'ترجم النص ده للعربية لو إنجليزي، وللإنجليزي لو عربي. اكتب الترجمة بس من غير شرح.', 'اكتب كلمة أو جملة وعايز ترجمتها…', 'v2_tr_hist'); };
   YN.tlDict = function () { chatTool('قاموس الكلمات', 'اشرح الكلمة دي بالعربي في سطرين: المعنى، وبعدها مثال جملة قصيرة.', 'اكتب الكلمة وعايز معناها…', 'v2_dict_hist'); };
-  YN.tlErab = soon('الإعراب', 'محتاج محرك إعراب عربي.');
+  YN.tlErab = function () {
+    chatTool('الإعراب', 'أعرب الجملة دي إعرابًا مبسطًا: كل كلمة وإعرابها في سطر، وبعدها جملة توضيح قصيرة.', 'اكتب الجملة اللي عايز تعربها…', 'v2_erab_hist', 'إعراب مبسّط — مش إعراب كامل زي محرك الإعراب.');
+  };
   YN.tlInherit = soon('حاسبة الموارث', 'محتاجة قواعد المواريث كاملة، وهتتبني كأداة مستقلة.');
   YN.tlPdfTools = soon('أدوات الملفات', 'دمج وتقسيم وضغط PDF محتاج أدوات ملفات، وهي البند السادس.');
   YN.tlImgPdf = soon('صور الورق PDF', 'محتاجة تحويل صور لمستند، وهي البند السادس.');
