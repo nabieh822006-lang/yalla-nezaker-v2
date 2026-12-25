@@ -1,4 +1,4 @@
-/* يلا نذاكر — غرفة المذاكرة: Jitsi + طبقة الدرس + تحكم صاحب الغرفة */
+/* ذاكر معي — غرفة المذاكرة: Jitsi + طبقة الدرس + تحكم صاحب الغرفة */
 (function () {
   'use strict';
   var APP = document.getElementById('app'), NAV = document.getElementById('nav');
@@ -196,7 +196,7 @@
     paintBar();
   }
   function roomShare() {
-    var txt = 'يلا نذاكر — ادخل غرفة المذاكرة بكود: ' + R.code;
+    var txt = 'ذاكر معي — ادخل غرفة المذاكرة بكود: ' + R.code;
     if (navigator.share) { navigator.share({ title: 'غرفة المذاكرة', text: txt }).catch(function () {}); return; }
     if (navigator.clipboard) navigator.clipboard.writeText(R.code).then(function () { toast('الكود اتنسخ'); }, function () { toast('الكود: ' + R.code); });
     else toast('الكود: ' + R.code);
