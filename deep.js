@@ -28,17 +28,15 @@
       { h: '8. Mistakes to avoid', p: 'Do not mix units inside a ratio. Do not add the same number to the numerator only. And remember that simplifying a ratio changes the numbers but never the comparison — if you simplify you must simplify both terms by the same factor.' }
     ],
     comic: {
-      title: 'الملخص في لوحتين',
-      art: (window.COMIC_ART_OK ? [
-        { img: 'img/comic/0-0-0/p1.webp', w: 648, h: 346, cap: 'النسبة بتقارن كميتين من نفس النوع: كوب صغير وكوب كبير من نفس العصير — نفس التركيز، كمية مختلفة.' }
-      ] : null),
-      formula: 'a/b = c/d  ⇒  ad = bc',
-      panels: [
-        { cap: 'النسبة بتقارن كميتين من نفس النوع.', bubble: '12 ولد : 18 بنت', who: 'a' },
-        { cap: 'بنقسم الطرفين على نفس الرقم، النسبة متتغيرش.', bubble: '12 : 18 = 2 : 3', who: 'b' }
-      ]
-    }
-  };
+      title: 'The lesson in 4 panels',
+      art: [
+        { img: 'img/comic/0-0-0/p1.webp', w: 760, h: 265, cap: 'A ratio compares two quantities of the same kind.', ar: 'النسبة بتقارن كميتين من نفس النوع.' },
+        { img: 'img/comic/0-0-0/p2.webp', w: 760, h: 382, cap: 'Balance 12 blocks against 18 blocks.', ar: 'الميزان: 12 مكعب مقابل 18 مكعب.' },
+        { img: 'img/comic/0-0-0/p3.webp', w: 760, h: 405, cap: 'Divide both sides by 6: 2 blocks against 3.', ar: 'نقسم الطرفين على 6: 2 مقابل 3 — نفس النسبة.' },
+        { img: 'img/comic/0-0-0/p4.webp', w: 760, h: 407, cap: 'Cross multiply, solve for x, then check.', ar: 'اضرب الطرفين في الوسطين، طلّع x، وتأكد من إجابتك.' }
+      ],
+      formula: 'a/b = c/d  ⇒  ad = bc'
+    }  };
 
   /* ===== رسم الكوميك: SVG خفيف بدون أي صور ===== */
   function face(kind) {
