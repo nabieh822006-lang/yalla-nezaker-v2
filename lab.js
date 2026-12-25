@@ -12,13 +12,13 @@
     for (n = 0; n < t.length; n++) { if (/[A-Za-z]/.test(t[n])) { i = n; break; } }
     if (i < 0) return esc(t);
     var j = -1;
-    for (n = t.length - 1; n >= i; n--) { if (/[A-Za-z0-9\u2080-\u2089)\]]/.test(t[n])) { j = n; break; } }
+    for (n = t.length - 1; n >= i; n--) { if (/[A-Za-z0-9\u2080-\u2089\u2070-\u207F)\]]/.test(t[n])) { j = n; break; } }
     if (j < i) j = t.length - 1;
     while (i > 0 && /[0-9=\u00d7\u00f7\u21d2+\-.,()\s\u2080-\u2089]/.test(t[i - 1])) i--;
     var pre = t.slice(0, i), mid = t.slice(i, j + 1), post = t.slice(j + 1);
     function sub(x) { return x.replace(/[\u2080-\u2089]/g, function (c) { return '<sub>' + ('\u2080\u2081\u2082\u2083\u2084\u2085\u2086\u2087\u2088\u2089'.indexOf(c)) + '</sub>'; }); }
     if (pre) pre = pre.replace(/\s+$/, '') + ' ';
-    return (pre ? esc(pre) : '') + '<span class="fx-ltr" dir="ltr">' + sub(esc(mid)) + '</span>' + (post ? ' ' + esc(post.replace(/^\s+/, '')) : '');
+    return (pre ? esc(pre) : '') + '<span class="fx-ltr" dir="ltr">' + sub(esc(mid)) + '</span>' + (post ? (/^[.,:;!?)\]]/.test(post.replace(/^\s+/, '')) ? '' : ' ') + esc(post.replace(/^\s+/, '')) : '');
   }
   function toast(m) { if (YN.toast) return YN.toast(m); }
   var IC = {
