@@ -140,6 +140,14 @@
     } catch (e) { return false; }
   }
   setTimeout(readHashReport, 900);
+  try {
+    var _home = YN.home;
+    YN.home = function () {
+      var r = _home ? _home.apply(null, arguments) : null;
+      if ((location.hash || '').indexOf('#rep=') === 0) setTimeout(readHashReport, 60);
+      return r;
+    };
+  } catch (e) { }
 
   /* ============ ٢) امتحان وزاري بتايمر ============ */
   var GOV = { i: 0, mins: 90, n: 20, run: null, iv: null };
