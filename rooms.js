@@ -45,7 +45,7 @@
         });
       });
     });
-    var h = '<div class="rm-page"><div class="rm-hdr"><button class="rm-ico" onclick="YN.home()">' + ic('back', 17) + '</button><div class="rm-ht"><b>غرفة المذاكرة</b><small>ذاكر مع أصحابك في نفس الدرس</small></div></div>';
+    var h = '<div class="rm-page"><div class="rm-hdr"><button class="rm-ico" onclick="YN.home()">' + ic('back', 17) + '</button><div class="rm-ht"><b>ذاكر مع الآخرين</b><small>فيديو كول زي زووم — ذاكر مع أصحابك في نفس الدرس</small></div></div>';
     h += '<div class="rm-card"><label class="rm-lbl">الدرس اللي هتذاكروه</label><select class="rm-sel" id="rmLesson">' + opts + '</select>' +
       '<button class="rm-primary" onclick="YN.roomCreate()">افتح غرفة</button></div>';
     h += '<div class="rm-card"><label class="rm-lbl">أو ادخل بكود</label><div class="rm-row"><input id="rmCode" class="rm-in" placeholder="كود الغرفة" maxlength="6" dir="ltr" style="text-align:center;letter-spacing:3px;font-weight:700">' +
