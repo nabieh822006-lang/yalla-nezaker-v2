@@ -168,7 +168,7 @@
   }
   function keysHtml() {
     return [
-      k('SHIFT', 'sm', 'YN.calcShift()'), k('ALPHA', 'sm', 'YN.calcAlpha()'), k('MODE', 'sm', 'YN.calcDeg()'), k('ON', 'sm red', 'YN.calcAC()'), k('DEL', 'sm red', 'YN.calcDel()'),
+      k('SHIFT', 'sm', 'YN.calcShift()'), k('ALPHA', 'sm', 'YN.calcAlpha()'), k('MODE', 'sm', 'YN.calcDeg()'), k('AC', 'sm red', 'YN.calcAC()'), k('DEL', 'sm red', 'YN.calcDel()'),
       k('x²', 'fn', 'YN.calcIns(\'^\')', 'SHIFT √'), k('x^', 'fn', 'YN.calcIns(\'^\')'), k('√', 'fn', 'YN.calcIns(\'√(\')'), k('log', 'fn', 'YN.calcIns(\'log(\')'), k('ln', 'fn', 'YN.calcIns(\'ln(\')'),
       k('sin', 'fn', 'YN.calcIns(\'sin(\')'), k('cos', 'fn', 'YN.calcIns(\'cos(\')'), k('tan', 'fn', 'YN.calcIns(\'tan(\')'), k('(', 'op', 'YN.calcIns(\'(\')'), k(')', 'op', 'YN.calcIns(\')\')'),
       k('a b/c', 'fn', 'YN.calcIns(\'/\')'), k('×10^x', 'fn', 'YN.calcIns(\'×10^\')'), k('π', 'fn', 'YN.calcIns(\'π\')'), k('e', 'fn', 'YN.calcIns(\'e\')'), k('%', 'op', 'YN.calcIns(\'%\')'),
@@ -178,14 +178,23 @@
       k('0', 'num', 'YN.calcIns(\'0\')'), k('.', 'num', 'YN.calcIns(\'.\')'), k('Ans', 'fn', 'YN.calcIns(\'ans\')'), k('+', 'op', 'YN.calcIns(\'+\')'), k('=', 'eq', 'YN.calcEq()')
     ].join('');
   }
+  function flags() {
+    var out = '';
+    if (C.shift) out += '<span class="on">S</span>';
+    if (C.alpha) out += '<span class="on">A</span>';
+    out += '<span class="on">' + (C.deg ? 'D' : 'R') + '</span>';
+    if (C.mem) out += '<span class="on">M</span>';
+    return out;
+  }
   function refresh() {
     var e = document.querySelector('.calc-expr'); if (e) e.innerHTML = esc(C.expr) || '<span class="calc-ph">0</span>';
     var f = document.querySelector('.calc-flags');
-    if (f) f.innerHTML = '<span class="' + (C.shift ? 'on' : '') + '">S</span><span class="' + (C.alpha ? 'on' : '') + '">A</span><span>' + (C.deg ? 'D' : 'R') + '</span><span class="' + (C.mem ? 'on' : '') + '">M</span>';
+    if (f) f.innerHTML = flags();
   }
 
   /* ---------- أفعال ---------- */
   YN.tools = hub;
+  if (window.addEventListener) window.addEventListener('load', function () { YN.tools = hub; });
   YN.calc = calcScreen;
   YN.calcIns = function (t) {
     if (t === '×10^') t = '*10^';
