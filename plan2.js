@@ -89,7 +89,7 @@
       var total = 0; GROUPS.forEach(function (g) { total += g.items.length; });
       var n = Object.keys(done).length;
       var h = top('عاداتي', 'علّم على اللي عملته النهارده، والسلسلة بتزيد.', 'YN.go(YN.home)');
-      h += '<div class="pc-hb"><div class="pc-hb-l"><b>سلسلتك</b><small>' + ad(streak()) + ' يوم متتابع</small></div>' +
+      h += '<div class="pc-hb"><div class="pc-hb-l"><b>سلسلتك</b><small>' + streak() + ' يوم متتابع</small></div>' +
         '<div class="pc-hb-r"><b>' + n + ' / ' + total + '</b><small>عادات النهارده</small></div></div>';
       GROUPS.forEach(function (g, gi) {
         h += '<div class="pc-gt"><span style="background:' + g.c + '1A;color:' + g.c + '">' + ic('habit', 15) + '</span><b>' + g.t + '</b></div>';
