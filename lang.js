@@ -55,7 +55,10 @@
         var r = JSON.parse(x.responseText);
         out = (r && r.data && (r.data.reply || (r.data.summary && r.data.summary.points && r.data.summary.points.join(' ')))) || '';
       } catch (e) { out = ''; }
-      out = String(out || '').replace(/\s+/g, ' ').trim();
+      out = String(out || '').trim();
+      out = out.replace(/^(يا أهلاً[^\n]*|أهلاً[^\n]*|اتفضل[^\n]*|تحت أمرك[^\n]*|الترجمة\s*:?)\n?/i, '');
+      out = out.split('\n').filter(function (l2) { return l2.trim(); }).join(' ');
+      out = out.replace(/\s+/g, ' ').trim();
       if (!out) return fallback(i, j, k);
       LS(key(i, j, k), out);
       paint(out, false);
@@ -64,7 +67,7 @@
     try {
       x.send(JSON.stringify({
         mode: 'chat',
-        messages: [{ role: 'user', content: 'ترجم النص الإنجليزي ده للعربية المصرية المبسطة، ترجمة أمينة سطر ورا سطر، من غير أي شرح أو إضافة أو تلخيص. النص:\n' + txt.slice(0, 2200) }]
+        messages: [{ role: 'user', content: 'ترجم النص ده للعربية المصرية المبسطة. اكتب الترجمة بس من غير أي مقدمة أو تعليق أو كلمة زيادة، من غير شرح ومن غير تلخيص. النص:\n' + txt.slice(0, 2200) }]
       }));
     } catch (e) { fallback(i, j, k); }
   }
