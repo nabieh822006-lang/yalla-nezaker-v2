@@ -118,6 +118,14 @@
       '<button class="h2-tile blu" onclick="YN.go(YN.tasks)"><span class="h2-tico">' + ic(I.plan, 20) + '</span><b>مهامي</b><small>رتّب مهام يومك</small><i>' + ic(I.arrow, 12) + '</i></button>' +
       '</div>' +
 
+      '<div class="h2-sh">جديد</div>' +
+      '<div class="h2-grid">' +
+      '<button class="h2-sec c-g" onclick="YN.parentReport(7)"><span class="h2-sico">' + ic(I.people, 19) + '</span><b>تقرير ولي الأمر</b><small>أرقام مذاكرة ابنك أسبوعي وشهري</small><i class="h2-sarrow">' + ic(I.arrow, 13) + '</i></button>' +
+      '<button class="h2-sec c-r" onclick="YN.govExam()"><span class="h2-sico">' + ic(I.exam, 19) + '</span><b>امتحان بتايمر</b><small>ورقة كاملة بعدّاد ودرجة</small><i class="h2-sarrow">' + ic(I.arrow, 13) + '</i></button>' +
+      '<button class="h2-sec c-b" onclick="YN.autoPlan()"><span class="h2-sico">' + ic(I.plan, 19) + '</span><b>جدول بيظبط نفسه</b><small>اللي فات بيتوزع لوحده</small><i class="h2-sarrow">' + ic(I.arrow, 13) + '</i></button>' +
+      '<button class="h2-sec c-p" onclick="YN.srs()"><span class="h2-sico">' + ic(I.bulb, 19) + '</span><b>مراجعة الأخطاء</b><small>السؤال الغلط يرجعلك بميعاد</small><i class="h2-sarrow">' + ic(I.arrow, 13) + '</i></button>' +
+      '</div>' +
+
       '<div class="h2-sh">الأقسام</div>' + secGrid() +
 
       '<button class="h2-lab" onclick="YN.labScreen()"><span class="h2-labico">' + ic(I.flask, 22) + '</span>' +
