@@ -128,7 +128,7 @@
             SHOW_WATERMARK_FOR_GUESTS: false, SHOW_POWERED_BY: false,
             DISABLE_JOIN_LEAVE_NOTIFICATIONS: true, MOBILE_APP_PROMO: false,
             HIDE_INVITE_MORE_HEADER: true, DISABLE_FOCUS_INDICATOR: true,
-            DEFAULT_BACKGROUND: '#081B31', GENERATE_ROOMNAMES_ON_WELCOME_PAGE: false
+            DEFAULT_BACKGROUND: '#0B5A45', GENERATE_ROOMNAMES_ON_WELCOME_PAGE: false
           }
         });
         R.cam = false; R.mic = false;
