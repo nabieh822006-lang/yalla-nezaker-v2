@@ -181,10 +181,14 @@
     if (NAV) NAV.style.display = 'none';
     window.scrollTo(0, 0);
     if (window.YN.qEnsure) {
+      var chip = document.getElementById('ls3Qc');
+      if (chip) chip.textContent = 'بيجهز أسئلة أكتر…';
       window.YN.qEnsure(i, j, k, function (list) {
         var el = document.getElementById('ls3Qc'); if (!el) return;
-        var n = ((L(i, j, k) || [])[2] || []).length + (list ? list.length : 0);
-        el.textContent = ad(n) + ' سؤال في بنك الدرس';
+        var base = ((L(i, j, k) || [])[2] || []).length;
+        var n = base + (list ? list.length : 0);
+        if (n > base) { el.textContent = ad(n) + ' سؤال في بنك الدرس'; }
+        else { el.innerHTML = '<button class="ls3-retry" onclick="YN.ls3More(' + i + ',' + j + ',' + k + ')">السيرفر مشغول — دوس لتوليد أسئلة أكتر</button>'; }
       });
     }
   }
@@ -313,4 +317,14 @@
   };
   YN.ls3Bank = function (type, i, j, k) { mark(i, j, k, type); bank(type, i, j, k); };
   YN.ls3Mind = function (i, j, k) { mark(i, j, k, 'map'); mind(i, j, k); };
+  YN.ls3More = function (i, j, k) {
+    var el = document.getElementById('ls3Qc');
+    if (el) el.textContent = 'بيجهز أسئلة أكتر…';
+    if (window.YN.qEnsure) window.YN.qEnsure(i, j, k, function (list) {
+      var b2 = document.getElementById('ls3Qc'); if (!b2) return;
+      var base = ((L(i, j, k) || [])[2] || []).length;
+      var n = base + (list ? list.length : 0);
+      b2.textContent = ad(n) + ' سؤال في بنك الدرس';
+    });
+  };
 })();
