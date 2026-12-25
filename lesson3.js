@@ -55,6 +55,34 @@
   }
 
 
+
+  /* ---------- تنسيق النص: عزل المعادلات ---------- */
+  var EQSRC = '([A-Za-z0-9\u03C0\u03B8\u00B0\u00B2\u00B3\/\^_.]{1,10}\\s*=\\s*[A-Za-z0-9\u03C0\u03B8\u00B0\u00B2\u00B3\/\^_.]{1,10})';
+  var TOK = /([A-Za-z0-9\u03C0\u03B8\u00B0\u00B2\u00B3+\-\u2212=<>()\/\^_.\[\]{}]{2,24})/g;
+  function fmtPlain(s) {
+    return esc(s).replace(TOK, function (w) {
+      if (!/[0-9=+\-\/^()]/.test(w)) return w;
+      return '<bdi dir="ltr">' + w + '</bdi>';
+    });
+  }
+  function fmt(t) {
+    var raw = String(t || ''), out = [], last = 0, re = new RegExp(EQSRC, 'g'), m;
+    while ((m = re.exec(raw)) !== null) {
+      out.push(fmtPlain(raw.slice(last, m.index)));
+      out.push('<bdi dir="ltr">' + esc(m[1]) + '</bdi>');
+      last = m.index + m[1].length;
+    }
+    out.push(fmtPlain(raw.slice(last)));
+    return out.join('');
+  }
+  function uniqRows(list) {
+    var seen = {};
+    return list.filter(function (x) {
+      var k = String(x).replace(/[^\u0600-\u06FFA-Za-z0-9]/g, '').slice(0, 45);
+      if (!k || seen[k]) return false;
+      seen[k] = 1; return true;
+    });
+  }
   /* ---------- ملخص AI كاش للبنوك ---------- */
   var AI_URL = 'https://yalla-nezaker-ai.yousefsayed1422011.workers.dev';
   var AI_INSTR = 'رجّع كل المحتوى بالعربية الفصحى المبسطة. أي مصطلح إنجليزي اكتبه عربي وبين قوسين إنجليزي لو لازم. اجعل النقاط جمل قصيرة واضحة.\n\n';
@@ -94,9 +122,9 @@
   function done(i, j, k) { return JS(stKey(i, j, k), {}); }
   function mark(i, j, k, id) { var d = done(i, j, k); d[id] = 1; LS(stKey(i, j, k), JSON.stringify(d)); }
 
-  function ring(pct, size) {
+  function ring(pct, size, label) {
     size = size || 52;
-    return '<span class="ls3-ring" style="--p:' + pct + ';width:' + size + 'px;height:' + size + 'px"><b>' + ad(pct) + '٪</b></span>';
+    return '<span class="ls3-ring" style="--p:' + pct + ';width:' + size + 'px;height:' + size + 'px"><b>' + (label || ad(pct) + '٪') + '</b></span>';
   }
 
   /* ---------- الصفحة ---------- */
@@ -115,7 +143,7 @@
     h += '<div class="ls3-prog"><div class="ls3-prog-l"><b>رحلتك في الدرس</b>' +
       '<small>' + ad(n) + ' من ٧ محطات</small>' +
       '<p>' + (n === 7 ? 'خلصت كل المحطات، تمام!' : 'كمّل الرحلة لحد ما تختبرها') + '</p></div>' +
-      ring(pct, 62) + '</div>';
+      ring(pct, 62, ad(n) + '/' + ad(7)) + '</div>';
 
     /* شبكة المحطات */
     h += '<div class="ls3-sec"><b>محطات الدرس</b><small>كل محطة بتتحسب لما تفتحها</small></div>';
@@ -147,6 +175,12 @@
     window.scrollTo(0, 0);
   }
 
+  function syncCount(type) {
+    var c = document.getElementById('ls3Count'); if (!c) return;
+    var n = document.querySelectorAll('.ls3-wrap .ls3-row').length;
+    c.textContent = ad(n) + ' ' + (type === 'def' ? 'مصطلح' : type === 'cmp' ? 'مقارنة' : 'معلومة');
+  }
+
   /* ---------- البنوك ---------- */
   function bank(type, i, j, k) {
     var l = L(i, j, k), all = allSents(i, j, k);
@@ -157,6 +191,7 @@
     if (type === 'def') rows = arabic.filter(function (s) { return DEF.test(s); });
     if (type === 'cmp') rows = arabic.filter(function (s) { return CMP.test(s); });
     if (type === 'info') rows = arabic.map(function (s) { return s.length > 140 ? s.slice(0, 138) + '…' : s; });
+    rows = uniqRows(rows);
     YN.go(function () {
       var h = '<div class="ls-top"><button class="ls-back" onclick="YN.ls3Lesson(' + i + ',' + j + ',' + k + ')">' + ic('back', 18) + '</button>' +
         '<div class="ls-tt"><b>' + title + '</b><small dir="auto">' + esc(l[0]) + '</small></div><span style="width:38px"></span></div>';
@@ -168,22 +203,24 @@
           '<small>افتح «فهمي الدرس» تقرا الشرح كامل.</small></div>';
       } else {
         h += rows.map(function (s, n) {
-          return '<div class="ls3-row"><i>' + ad(n + 1) + '</i><span dir="auto">' + esc(s) + '</span></div>';
+          return '<div class="ls3-row"><span class="ls3-n">' + ad(n + 1) + '</span><span class="ls3-t" dir="auto">' + fmt(s) + '</span></div>';
         }).join('');
       }
       h += '<button class="ls3-main" onclick="YN.lsDo(\'quiz\',' + i + ',' + j + ',' + k + ')">اختبر نفسك في الدرس</button>';
       h += '</div>';
       APP.innerHTML = h; window.scrollTo(0, 0);
+      syncCount(type);
       if (rows.length < 3) {
         var box = document.getElementById('ls3Ai');
         if (box) box.innerHTML = '<div class="ls3-ai loading">بيجهز المحتوى بالعربي…</div>';
         aiFetch(i, j, k, function (pts) {
           var b2 = document.getElementById('ls3Ai'); if (!b2) return;
           if (!pts || !pts.length) { b2.innerHTML = '<div class="ls3-ai err">السيرفر مش راضي يرد دلوقتي، جرّب تاني بعد شوية.</div>'; return; }
-          b2.innerHTML = '<div class="ls3-ai-h">محتوى عربي من ملخص الدرس</div>' + pts.map(function (t, n) {
-            return '<div class="ls3-row"><i>' + ad(n + 1) + '</i><span dir="auto">' + esc(t) + '</span></div>';
+          var clean = uniqRows(pts);
+          b2.innerHTML = '<div class="ls3-ai-h">محتوى عربي من ملخص الدرس</div>' + clean.map(function (t, n) {
+            return '<div class="ls3-row"><span class="ls3-n">' + ad(n + 1) + '</span><span class="ls3-t" dir="auto">' + fmt(t) + '</span></div>';
           }).join('');
-          var c2 = document.getElementById('ls3Count'); if (c2) c2.textContent = ad(pts.length) + ' ' + (type === 'def' ? 'مصطلح' : type === 'cmp' ? 'مقارنة' : 'معلومة');
+          syncCount(type);
         });
       }
     });
