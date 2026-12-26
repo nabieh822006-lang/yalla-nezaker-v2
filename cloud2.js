@@ -58,6 +58,7 @@
       return userRef().get().then(function (s) {
         var d = (s.exists && s.data()) || {};
         if (d.banned === true) return 'banned';
+        if (d.pendingReview === true) return 'pending';
         var st = d.status || 'approved';
         return st === 'approved' ? 'approved' : st;
       }).catch(function () { return 'approved'; });
@@ -81,12 +82,12 @@
         if (d) {
           baseCount = Array.isArray(d.done) ? d.done.length : (+d.doneCount || 0);
           userRef().update({ name: name, email: email, photo: photo, doneCount: countForDoc(), lastSeen: srv(), updatedAt: Date.now() }).catch(function () { });
-          return { status: d.status || 'approved', banned: d.banned === true };
+          return { status: (d.pendingReview === true ? 'pending' : (d.status || 'approved')), banned: d.banned === true };
         }
         return userRef().set({
           v: 1, name: name, email: email, photo: photo,
           provider: (u.providerData && u.providerData[0] && u.providerData[0].providerId) || 'google.com',
-          createdAt: Date.now(), status: 'approved', banned: false, vip: '', badge: '',
+          createdAt: Date.now(), status: 'approved', pendingReview: true, banned: false, vip: '', badge: '',
           doneCount: countForDoc(), lastSeen: srv(), updatedAt: Date.now(), _srv: srv()
         }).then(function () { return { status: 'approved', banned: false }; });
       });
