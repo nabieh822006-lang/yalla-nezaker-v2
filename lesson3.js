@@ -150,6 +150,14 @@
       '<p>' + (n === 7 ? 'خلصت كل المحطات، تمام!' : 'كمّل الرحلة لحد ما تختبرها') + '</p></div>' +
       ring(pct, 62, n + '/7') + '</div>';
 
+    /* فيديو الدرس */
+    var _vids = (window.VIDS || []).filter(function (v) { return v.s_i === i && v.u === j && v.l === k; });
+    if (_vids.length) {
+      h += '<button class="ls3-vid" onclick="YN.play(\'' + _vids[0].id + '\')"><span class="ls3-vid-i">' + ic('play', 20) + '</span>' +
+        '<span style="flex:1;text-align:right"><b>فيديو الدرس</b><small>' + _vids[0].len + ' · شرح كامل + حل أسئلة في الآخر</small></span>' +
+        '<span class="ls3-vid-go">شاهد</span></button>';
+    }
+
     /* شبكة المحطات */
     h += '<div class="ls3-sec"><b>محطات الدرس</b><small>كل محطة بتتحسب لما تفتحها</small></div>';
     h += '<div class="ls3-grid">' + STATIONS.map(function (x) {
