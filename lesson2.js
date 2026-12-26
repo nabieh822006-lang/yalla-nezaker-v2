@@ -116,7 +116,7 @@
     h += stars(i, j, k);
     /* كارت فيديو الدرس */
     if (_vs.length) {
-      h += '<button class="ls3-vid" onclick="YN.play(\'' + _vs[0].id + '\')"><span class="ls3-vid-i">' + ic('play', 20) + '</span>' +
+      h += '<button class="ls3-vid" onclick="YN.play(\'' + _vs[0].id + '\')"><span class="ls3-vid-i">' + ic('eye', 20) + '</span>' +
         '<span style="flex:1;text-align:right"><b>فيديو الدرس</b><small>' + _vs[0].len + ' · شرح كامل + حل أسئلة في الآخر</small></span>' +
         '<span class="ls3-vid-go">شاهد</span></button>';
     }
