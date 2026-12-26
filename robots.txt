@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Disallow: /admin2/
+Sitemap: https://nabieh822006-lang.github.io/yalla-nezaker-v2/sitemap.xml

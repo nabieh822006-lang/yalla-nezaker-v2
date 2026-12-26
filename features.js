@@ -151,7 +151,20 @@
     document.body.appendChild(b);
   }
 
+  function checkMaint() {
+    try {
+      fetch('maint.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
+        if (!d || !d.on) return;
+        var el = document.createElement('div');
+        el.id = 'ynMaint';
+        el.style.cssText = 'position:fixed;inset:0;z-index:10001;background:#F8F8F8;display:grid;place-items:center;padding:24px;direction:rtl;font-family:system-ui,Tahoma';
+        el.innerHTML = '<div style="max-width:380px;background:#fff;border:1px solid #E3E8EF;border-radius:22px;padding:26px 20px;text-align:center"><h2 style="font-size:19px;margin:0 0 8px">بنحدّث البرنامج دلوقتي</h2><p style="font-size:13.5px;color:#6B7A8F;line-height:2;margin:0">' + esc(d.msg || 'جرّب تاني بعد شوية.') + '</p></div>';
+        document.body.appendChild(el);
+      }).catch(function () { });
+    } catch (e) { }
+  }
   function boot() {
+    checkMaint();
     wrapDelete();
     maybeUndo();
     maybeTour();
