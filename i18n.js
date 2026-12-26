@@ -34,6 +34,22 @@
     'فيديو': 'Video', 'ابحث': 'Search', 'بحث': 'Search', 'دوّر في مكتبتك': 'Search your library', 'المواد': 'Subjects',
     'رجّعني للتطبيق': 'Back to the app', 'إغلاق': 'Close', 'موافقة': 'Approve', 'رفض': 'Reject', 'حظر': 'Block', 'فك الحظر': 'Unblock'
   };
+  var RX = [
+    [/^صباح الخير يا (.+)$/, function (m) { return 'Good morning, ' + m[1]; }],
+    [/^مساء الخير يا (.+)$/, function (m) { return 'Good evening, ' + m[1]; }],
+    [/^هدف النهارده (.+)$/, function (m) { return "Today's goal " + m[1]; }],
+    [/^رتّب مهام يومك$/, function () { return 'Plan your tasks'; }],
+    [/^اكتب… «عندي امتحان بكرة» أو اسم أداة$/, function () { return 'Type… “I have an exam tomorrow” or a tool name'; }],
+    [/^دوّر بالاسم أو الإيميل$/, function () { return 'Search by name or email'; }],
+    [/^دوّر في مكتبتك$/, function () { return 'Search your library'; }],
+    [/^مهام يومك$/, function () { return 'Your day tasks'; }],
+    [/^سلسلة كل مادة$/, function () { return 'A series for every subject'; }],
+    [/^كل جديد ونصايح المذاكرة أول بأول$/, function () { return 'All news and study tips'; }],
+    [/^الدرس كصفحة كتاب$/, function () { return 'Lesson as a book page'; }],
+    [/^الشرح الكامل$/, function () { return 'Full explanation'; }],
+    [/^اختبرني$/, function () { return 'Test me'; }],
+    [/^التقدم$/, function () { return 'Progress'; }]
+  ];
   function lang() { try { return localStorage.getItem('v2_lang') || 'ar'; } catch (e) { return 'ar'; } }
   function setLang(l) { try { localStorage.setItem('v2_lang', l); } catch (e) { } apply(); }
   function apply() {
@@ -50,7 +66,12 @@
       var c = kids[i];
       if (c.nodeType === 3) {
         var t = c.nodeValue, k = (t || '').trim();
-        if (k && M[k]) { c.nodeValue = t.replace(k, M[k]); c.parentNode.setAttribute('data-i18n', '1'); }
+        if (!k) continue;
+        if (M[k]) { c.nodeValue = t.replace(k, M[k]); c.parentNode.setAttribute('data-i18n', '1'); continue; }
+        for (var r = 0; r < RX.length; r++) {
+          var mm = k.match(RX[r][0]);
+          if (mm) { c.nodeValue = t.replace(k, RX[r][1](mm)); c.parentNode.setAttribute('data-i18n', '1'); break; }
+        }
       } else if (c.nodeType === 1 && !/^(SCRIPT|STYLE|TEXTAREA|INPUT|SVG)$/.test(c.nodeName)) {
         walk(c);
       }
