@@ -7,7 +7,7 @@
   'use strict';
   try {
     var FBC = { apiKey: 'AIzaSyBU-yVhdMtaXyos7CqLsp30CWb3JODPIZI', authDomain: 'yalla-nezaker.firebaseapp.com', projectId: 'yalla-nezaker' };
-    var KEYS = ['v2_done', 'v2_results', 'v2_plan', 'v2_exams', 'v2_notes', 'v2_flags', 'v2_chal', 'v2_cardflags', 'v2_set', 'v2_last'];
+    var KEYS = ['v2_done', 'v2_results', 'v2_plan', 'v2_exams', 'v2_notes', 'v2_flags', 'v2_chal', 'v2_cardflags', 'v2_set', 'v2_last', 'v2_reports', 'v2_pv'];
     var MAX_BYTES = 700000;
     var db = null, auth = null, uid = null, pushT = null, busy = false, lastOk = 0, gateEl = null, started = false, dirty = false, busyAt = 0;
 

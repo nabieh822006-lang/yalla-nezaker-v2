@@ -163,7 +163,25 @@
       }).catch(function () { });
     } catch (e) { }
   }
+  /* ---------- ٢٨: عدّادات الاستخدام (بتظهر في لوحة الإدارة) ---------- */
+  function bump(k) {
+    try {
+      var m = JS('v2_pv', {}); m[k] = (m[k] || 0) + 1; LS('v2_pv', JSON.stringify(m));
+      var ts = JS('v2_sync_ts', {}); ts.v2_pv = Date.now(); LS('v2_sync_ts', JSON.stringify(ts));
+    } catch (e) { }
+  }
+  function wrapCounters() {
+    var pairs = [['lesson', 'lesson'], ['card2', 'card'], ['examStart', 'exam'], ['studio', 'video'], ['library', 'library'], ['subjects', 'subjects'], ['home', 'home']];
+    pairs.forEach(function (pr) {
+      var k = pr[0], nm = pr[1], f = YN[k];
+      if (typeof f !== 'function' || f.__cnt) return;
+      YN[k] = function () { bump(nm); return f.apply(null, arguments); };
+      YN[k].__cnt = 1;
+    });
+    window.addEventListener('pagehide', function () { bump('exit'); });
+  }
   function boot() {
+    wrapCounters();
     checkMaint();
     wrapDelete();
     maybeUndo();
