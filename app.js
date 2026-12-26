@@ -551,7 +551,13 @@
     } else {
       var vs = videosFor(i, j, k);
       if (!vs.length) h += '<div class="empty">مفيش فيديو للدرس ده لسه</div>';
-      else if (vs.length === 1) h += '<div class="card" style="padding:8px"><video controls playsinline preload="metadata" src="' + vs[0].src + '"></video></div>';
+      else if (vs.length === 1) {
+        var v0 = vs[0], y0 = (v0.src || '').indexOf('yt:') === 0 ? v0.src.slice(3) : '';
+        h += y0
+          ? '<div class="card" style="padding:8px"><div class="ytwrap"><iframe src="https://www.youtube.com/embed/' + y0 + '?rel=0&modestbranding=1" title="' + esc(v0.t) + '" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div></div>' +
+            '<div class="card" style="margin-top:10px"><b dir="auto" style="font-size:13px">' + esc(v0.t) + '</b><small style="color:var(--mut)"> · ' + v0.len + '</small><div style="font-size:12.5px;color:var(--mut);margin-top:6px">شرح كامل للدرس + حل أسئلة في آخر الفيديو.</div></div>'
+          : '<div class="card" style="padding:8px"><video controls playsinline preload="metadata" src="' + v0.src + '"></video></div>';
+      }
       else h += vs.map(function (v) { return '<div class="row click" onclick="YN.go(function(){YN.play(\'' + v.id + '\')})"><span class="ic">' + ic('play', 16) + '</span><div style="flex:1"><b dir="auto">' + esc(v.t) + '</b><small>' + v.len + '</small></div></div>'; }).join('');
     }
     APP.innerHTML = h; window.scrollTo(0, 0);
