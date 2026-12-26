@@ -103,7 +103,8 @@
     var s = window.S[i], st = steps(i, j, k);
     var done = (st.read ? 1 : 0) + (st.card ? 1 : 0) + (st.quiz ? 1 : 0);
     var pct = Math.round(done / 3 * 100);
-    var hasVid = (window.videosFor ? videosFor(i, j, k).length : 0) > 0;
+    var _vs = (window.VIDS || []).filter(function (v) { return v.s_i === i && v.u === j && v.l === k; });
+    var hasVid = _vs.length > 0;
     var h = '<div class="ls-page">';
     /* الهيدر */
     h += '<div class="ls-top"><button class="ls-back" onclick="YN.go(function(){YN.subject(' + i + ')})">' + ic('back', 18) + '</button>' +
@@ -113,13 +114,19 @@
     h += '<div class="ls-ban"><div class="ls-ban-in"><span class="ls-ban-chip" dir="auto">' + esc(s.u[j].n || '') + '</span>' +
       '<b dir="auto">' + esc(l[0]) + '</b><small>' + cnt((l[2] || []).length, 'سؤال', 'سؤالان', 'أسئلة') + ' · ' + cnt(paras(l[1]).length, 'فقرة', 'فقرتان', 'فقرات') + '</small></div></div>';
     h += stars(i, j, k);
+    /* كارت فيديو الدرس */
+    if (_vs.length) {
+      h += '<button class="ls3-vid" onclick="YN.play(\'' + _vs[0].id + '\')"><span class="ls3-vid-i">' + ic('play', 20) + '</span>' +
+        '<span style="flex:1;text-align:right"><b>فيديو الدرس</b><small>' + _vs[0].len + ' · شرح كامل + حل أسئلة في الآخر</small></span>' +
+        '<span class="ls3-vid-go">شاهد</span></button>';
+    }
     /* الرحلة */
     h += '<div class="ls-jh"><b>رحلتك في الدرس</b><span class="ls-ring">' + ring(pct, 46) + '</span></div>';
     h += '<div class="ls-j">';
     /* 1 اتفرج واسمع */
     h += '<div class="ls-step s1"><div class="ls-node gold">' + ic('eye', 26) + '</div>' +
       '<b>اتفرج واسمع</b><small>' + (hasVid ? 'فيديو شرح الدرس' : 'اقرأ الدرس كصفحة كتاب') + '</small>' +
-      '<button class="ls-go" onclick="YN.lsDo(\'read\',' + i + ',' + j + ',' + k + ')">يلا بينا</button></div>';
+      '<button class="ls-go" onclick="' + (hasVid ? "YN.play('" + _vs[0].id + "')" : "YN.lsDo('read'," + i + ',' + j + ',' + k + ")") + '">يلا بينا</button></div>';
     h += '<i class="ls-dash"></i>';
     /* 2 العب واتعلم */
     h += '<div class="ls-step s2"><div class="ls-node green">' + ic('game', 26) + '</div>' +
