@@ -1005,6 +1005,7 @@
         ['bulb', 'الأسئلة الشائعة', 'إجابات سريعة لأكتر اللي بيتسأل', 'faq'],
         ['flag', 'بلّغ عن مشكلة', 'ابعتلنا اللي حصل في التطبيق', 'report'],
         ['timer', 'الإشعارات', 'تذكير يومي بالمذاكرة', 'notif'],
+        ['star', 'اللغة', (typeof YN.lang === 'function' && YN.lang() === 'en') ? 'English' : 'عربي', 'lang'],
         ['lock', 'الأمان والنسخ الاحتياطي', 'البصمة وربط جوجل ونسخة على درايف', 'backup']
       ]]
     ];
@@ -1024,6 +1025,7 @@
     if (k === 'faq' && YN.faq) { return YN.faq(); }
     if (k === 'report' && YN.report) { return YN.report(); }
     if (k === 'notif' && YN.notif) { return YN.notif(); }
+    if (k === 'lang' && YN.setLang) { YN.setLang(YN.lang() === 'en' ? 'ar' : 'en'); toast(YN.lang() === 'en' ? 'English' : 'عربي'); return settings(); }
     if (k === 'tour' && YN.tour) { return YN.tour(0); }
     if (k === 'backup') { toast('النسخة الاحتياطية بتحصل تلقائياً على الجهاز'); return; }
     var v = prompt('اكتب القيمة:', (JS('v2_set', {}) || {})[k] || '');
