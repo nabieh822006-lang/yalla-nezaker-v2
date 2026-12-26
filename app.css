@@ -1629,3 +1629,10 @@ body{background:#F5F9FC}
 /* youtube embed */
 .ytwrap{position:relative;width:100%;padding-top:56.25%;border-radius:12px;overflow:hidden;background:#000}
 .ytwrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+
+/* lesson video card */
+.ls3-vid{display:flex;align-items:center;gap:12px;width:100%;background:#fff;border:1px solid #EDF1F0;border-radius:16px;padding:12px 14px;margin:12px 0;font-family:inherit;cursor:pointer;text-align:right}
+.ls3-vid-i{width:38px;height:38px;border-radius:12px;background:rgba(15,110,86,.1);color:#0F6E56;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.ls3-vid b{display:block;font-size:13px;color:#12211D}
+.ls3-vid small{display:block;font-size:11.5px;color:#7B8A85;margin-top:2px}
+.ls3-vid-go{background:#0F6E56;color:#fff;border-radius:10px;padding:8px 14px;font-size:12px;flex:0 0 auto}
