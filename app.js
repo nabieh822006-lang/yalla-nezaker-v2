@@ -958,7 +958,7 @@
     h += '<div class="accBody">';
     h += '<div class="accRow2">' +
       '<div class="accCard click" onclick="YN.rename()"><span class="accIc">' + ic('user', 16) + '</span><b>تعديل البيانات</b><small>الاسم والإيميل</small></div>' +
-      '<div class="accCard click" onclick="YN.googleLink()"><span class="accIc">' + ic('lock', 16) + '</span><b>حساب جوجل</b><small>' + (LS('v2_email') ? 'مربوط' : 'مش مربوط') + '</small></div>' +
+      '<div class="accCard click" onclick="YN.googleLink()"><span class="accIc">' + ic('lock', 16) + '</span><b>حساب جوجل</b><small>' + (LS('v2_email') ? esc(LS('v2_email')) : 'مش مربوط') + '</small></div>' +
       '</div>';
     h += '<div class="accCard click" style="margin-top:10px" onclick="YN.go(YN.settings)"><span class="accIc">' + ic('bulb', 16) + '</span><b>الإعدادات</b><small>مذكرتك والشرح والشكل</small><span class="accChev">' + ic('chev', 15) + '</span></div>';
     h += '<div class="accSec">عن ذاكر معي</div>';
@@ -1031,7 +1031,11 @@
     var st = JS('v2_set', {}); st[k] = v.trim(); LS('v2_set', JSON.stringify(st)); settings();
   }
   function googleLink() {
-    if (LS('v2_email')) return toast('حسابك مربوط بجوجل: ' + LS('v2_email'));
+    if (LS('v2_email')) {
+      if (!confirm('حسابك مربوط بجوجل: ' + LS('v2_email') + '\n\nالإيميل والباسورد بيتغيروا من حساب جوجل نفسه، مش من التطبيق.\nأفتح صفحة حساب جوجل؟')) return;
+      window.open('https://myaccount.google.com/', '_blank', 'noopener');
+      return;
+    }
     googleSignIn();
   }
   function deleteAccount() {
@@ -1040,7 +1044,7 @@
     localStorage.clear(); login();
   }
   function plans() { nav('home'); APP.innerHTML = '<div class="c2hdr"><span onclick="YN.go(YN.account)" style="cursor:pointer;color:#5C6B72">' + ic('back', 15) + '</span><i class="c2bar"></i><div class="c2path"><b>الباقات والاشتراك</b></div></div><div class="accBody"><div class="accCard"><b>النسخة المجانية</b><small>كل الدروس والفيديوهات والكارت والامتحانات — بدون مقابل.</small></div><div class="accCard" style="margin-top:10px"><b>النسخة المدفوعة</b><small>قيد التجهيز — هتعرف أول ما تفتح.</small></div></div>'; window.scrollTo(0, 0); }
-  function privacy() { nav('home'); APP.innerHTML = '<div class="c2hdr"><span onclick="YN.go(YN.account)" style="cursor:pointer;color:#5C6B72">' + ic('back', 15) + '</span><i class="c2bar"></i><div class="c2path"><b>سياسة الخصوصية</b></div></div><div class="accBody"><div class="accCard"><div class="body-text" dir="auto" style="font-size:13.5px;line-height:2">بياناتك (اسمك، تقدّمك، نتائج امتحاناتك) بتتخزن على جهازك. مش بنبيع بياناتك ولا بنشاركها مع أي حد. لو مسحت التطبيق أو مسحت بيانات التقدّم، البيانات بتتمسح نهائياً.</div></div></div>'; window.scrollTo(0, 0); }
+  function privacy() { nav('home'); APP.innerHTML = '<div class="c2hdr"><span onclick="YN.go(YN.account)" style="cursor:pointer;color:#5C6B72">' + ic('back', 15) + '</span><i class="c2bar"></i><div class="c2path"><b>سياسة الخصوصية</b></div></div><div class="accBody"><div class="accCard"><div class="body-text" dir="auto" style="font-size:13.5px;line-height:2">بياناتك (اسمك، تقدمك، نتائج امتحاناتك) بتتخزن على جهازك، ولو دخلت بحساب جوجل بتتحفظ كمان على حسابك عشان تفتحها من أي جهاز. مش بنبيع بياناتك ولا بنشاركها مع أي حد. لو مسحت التطبيق أو مسحت بيانات التقدم، البيانات بتتمسح نهائياً.</div></div><div class="accList"><a class="accItem" href="https://nabieh822006-lang.github.io/yalla-nezaker/privacy.html" target="_blank" rel="noopener"><span class="accIc">' + ic('lock', 15) + '</span><div><b>سياسة الخصوصية الكاملة</b><small>الصفحة الرسمية</small></div><span class="accChev">' + ic('chev', 15) + '</span></a><a class="accItem" href="https://nabieh822006-lang.github.io/yalla-nezaker/terms.html" target="_blank" rel="noopener"><span class="accIc">' + ic('check', 15) + '</span><div><b>شروط الاستخدام</b><small>القواعد اللي بتنظم استخدام البرنامج</small></div><span class="accChev">' + ic('chev', 15) + '</span></a></div></div>'; window.scrollTo(0, 0); }
   function logout() {
     if (!confirm('تسجيل الخروج؟ بيانات التقدّم هتفضل محفوظة على الجهاز.')) return;
     var a = fbReady(); if (a) { try { a.signOut().catch(function () { }); } catch (e) { } }
