@@ -175,6 +175,13 @@
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
     setTimeout(start, 2500);
-    window.YNCloud = { start: start, push: push, pull: pull, beat: beat, state: function () { return { uid: uid, db: !!db, lastOk: lastOk }; } };
+    function wipe() {
+      if (!db || !uid || !auth || !auth.currentUser) return;
+      try {
+        progRef().set({ st: {}, done: [], xp: 0, reports: [], wipedAt: Date.now(), updatedAt: Date.now() }, { merge: true }).catch(function () { });
+        userRef().update({ name: '', photo: '', doneCount: 0, updatedAt: Date.now() }).catch(function () { });
+      } catch (e) { }
+    }
+    window.YNCloud = { start: start, push: push, pull: pull, beat: beat, wipe: wipe, state: function () { return { uid: uid, db: !!db, lastOk: lastOk }; } };
   } catch (e) { /* لو حصل أي خطأ التطبيق يفضل شغال على localStorage */ }
 })();

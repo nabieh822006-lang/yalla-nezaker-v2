@@ -29,6 +29,7 @@
     NAV.style.display = '';
     NAV.innerHTML = YN.navHtml ? YN.navHtml('library') : '';
     var h = '<div class="lib-hdr"><h1>مكتبتي</h1></div>';
+    h += '<div class="row" style="display:flex;gap:8px;margin:0 0 8px"><select onchange="YN.libSort(this.value)" style="flex:1;border:1px solid #E3E8EF;border-radius:12px;padding:8px 10px;font:13px system-ui"><option value="def">ترتيب: زي المنهج</option><option value="name">ترتيب: بالاسم</option><option value="prog">ترتيب: بالأقل تقدمًا</option></select></div>';
     h += '<div class="lib-search">' + ic('search', 17) + '<input id="libQ" placeholder="دوّر في مكتبتك" oninput="YN.libSearch(this.value)"></div>';
     h += '<div class="lib-tabs">' + TABS.map(function (t) {
       return '<button class="lib-tab' + (TAB === t[0] ? ' on' : '') + '" onclick="YN.library(\'' + t[0] + '\')">' + t[1] + '</button>';
@@ -47,7 +48,11 @@
   function body(q) {
     var s = S(), d = JS('v2_done', {}), fl = JS('v2_cardflags', {});
     if (TAB === 'book') {
-      var rows = s.map(function (sub, i) {
+      var order = s.map(function (sub, i) { return i; });
+      var srt = (function () { try { return localStorage.getItem('v2_libsort') || 'def'; } catch (e) { return 'def'; } })();
+      if (srt === 'name') order.sort(function (a, b) { return String(s[a].ar || s[a].n).localeCompare(String(s[b].ar || s[b].n), 'ar'); });
+      if (srt === 'prog') order.sort(function (a, b) { var ta = lessonsOf(s[a]) || 1, tb = lessonsOf(s[b]) || 1; return (doneIn(a) / ta) - (doneIn(b) / tb); });
+      var rows = order.map(function (i) { var sub = s[i];
         var tot = lessonsOf(sub), dn = doneIn(i);
         return '<div class="lib-sub" onclick="YN.subject(' + i + ')"><span class="lib-sico">' + ic('book', 17) + '</span>' +
           '<div class="lib-sbody"><b>' + esc(sub.ar || sub.n) + '</b><small>' + (sub.u || []).length + ' وحدات · ' + tot + ' درس</small>' +

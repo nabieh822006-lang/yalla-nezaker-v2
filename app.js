@@ -1002,6 +1002,9 @@
       ]],
       ['التطبيق والحساب', [
         ['user', 'التطبيق والمساعدة', 'الدليل والجولة التعريفية والمشاركة', 'help'],
+        ['bulb', 'الأسئلة الشائعة', 'إجابات سريعة لأكتر اللي بيتسأل', 'faq'],
+        ['flag', 'بلّغ عن مشكلة', 'ابعتلنا اللي حصل في التطبيق', 'report'],
+        ['timer', 'الإشعارات', 'تذكير يومي بالمذاكرة', 'notif'],
         ['lock', 'الأمان والنسخ الاحتياطي', 'البصمة وربط جوجل ونسخة على درايف', 'backup']
       ]]
     ];
@@ -1018,6 +1021,10 @@
   function setRow(k) {
     if (k === 'theme') { toast('الوضع الفاتح هو الوحيد المتاح حالياً'); return; }
     if (k === 'help') { return about(); }
+    if (k === 'faq' && YN.faq) { return YN.faq(); }
+    if (k === 'report' && YN.report) { return YN.report(); }
+    if (k === 'notif' && YN.notif) { return YN.notif(); }
+    if (k === 'tour' && YN.tour) { return YN.tour(0); }
     if (k === 'backup') { toast('النسخة الاحتياطية بتحصل تلقائياً على الجهاز'); return; }
     var v = prompt('اكتب القيمة:', (JS('v2_set', {}) || {})[k] || '');
     if (v == null) return;
